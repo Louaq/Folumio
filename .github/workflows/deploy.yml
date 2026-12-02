@@ -21,15 +21,14 @@ jobs:
           node-version: 24
           cache: pnpm
 
-      # postinstall 下载 cn-font-split 的 WASM 库
-      - name: Install dependencies and font WASM
+      - name: Install dependencies
         run: pnpm install --frozen-lockfile --prod=false
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      # Python 负责合并源字体；切片由 cn-font-split WASM 完成
+      # Python 负责合并源字体，切片由 cn-font-split 完成
       - name: Install font merge dependencies
         run: python -m pip install -r scripts/font-requirements.txt
 

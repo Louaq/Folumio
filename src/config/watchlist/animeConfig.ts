@@ -368,4 +368,14 @@ export const animeItems: WatchlistItem[] = [
 		tags: ["动作", "动画", "奇幻"],
 		enabled: true,
 	},
+	{
+		title: "武动乾坤 第七季",
+		cover: "https://ss1.tupinayun.cn/autoupload/pzwl0/20261202/595h/0X0/p2937880318.webp",
+		type: "anime",
+		status: "watching",
+		rating: 0,
+		startDate: "2026-11-29",
+		tags: ["动作", "动画", "奇幻", "冒险"],
+		enabled: true,
+	},
 ];

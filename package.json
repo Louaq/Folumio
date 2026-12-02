@@ -14,8 +14,7 @@
     "prune-pdfjs": "node scripts/prune-pdfjs.js",
     "format": "biome format --write ./src",
     "lint": "biome check --write ./src",
-    "preinstall": "npx only-allow pnpm",
-    "postinstall": "cn-font-split i wasm32-wasip1"
+    "preinstall": "npx only-allow pnpm"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -30,7 +29,7 @@
     "@iconify-json/fa6-brands": "^1.2.6",
     "@iconify-json/fa6-regular": "^1.2.4",
     "@iconify-json/fa6-solid": "^1.2.4",
-    "@iconify-json/lucide": "^1.2.157",
+    "@iconify-json/lucide": "^1.2.162",
     "@iconify-json/material-symbols": "^1.2.101",
     "@iconify-json/mingcute": "^1.2.10",
     "@iconify-json/ri": "^1.2.6",
@@ -39,10 +38,10 @@
     "@swup/astro": "^1.8.0",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "^19.2.7",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.3",
-    "@videojs/hlsjs-video": "10.5.0",
-    "@videojs/html": "10.5.0",
+    "@videojs/hlsjs-video": "10.7.0",
+    "@videojs/html": "10.7.0",
     "astro": "7.4.13",
     "astro-expressive-code": "^0.44.4",
     "astro-icon": "^1.2.0",
@@ -66,23 +65,23 @@
     "remark-math": "^6.0.0",
     "remark-sectionize": "^2.1.0",
     "sanitize-html": "^2.18.2",
-    "sharp": "^0.35.5",
-    "svelte": "^5.58.0",
-    "tailwind-merge": "^3.7.1",
+    "sharp": "^0.35.6",
+    "svelte": "^5.59.2",
+    "tailwind-merge": "^3.7.2",
     "tailwindcss": "^4.3.5",
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
     "@astrojs/ts-plugin": "^1.11.0",
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.9",
     "@iconify-json/fluent-emoji-flat": "^1.2.6",
     "@types/mdast": "^4.0.4",
     "@types/sanitize-html": "^2.16.2",
-    "cn-font-split": "7.4.3",
+    "cn-font-split": "8.0.0",
     "typescript": "^6.0.3"
   },
   "engines": {
     "node": "24.x"
   },
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.25.1"
 }

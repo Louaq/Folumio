@@ -80,11 +80,12 @@ const hasNotice = popupConfig.content.trim().length > 0;
     }
 
     dialog {
+        --popup-top: clamp(1rem, 8vh, 4rem);
         position: fixed;
-        inset: 0;
-        margin: auto;
+        inset: var(--popup-top) 0 auto;
+        margin: 0 auto;
         width: min(32rem, calc(100vw - 2rem));
-        max-height: calc(100dvh - 2rem);
+        max-height: calc(100dvh - var(--popup-top) - 1rem);
         padding: 1.5rem;
         border: none;
         border-radius: var(--radius-large);
