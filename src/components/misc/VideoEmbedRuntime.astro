@@ -14,6 +14,8 @@ async function initVideos() {
 		const isHls = new URL(videoSrc!, location.href).pathname.endsWith(".m3u8");
 		hasHls ||= isHls;
 		const media = document.createElement(isHls ? "hlsjs-video" : "video");
+		media.setAttribute("muted", "");
+		if (media instanceof HTMLVideoElement) media.muted = true;
 		media.setAttribute("src", videoSrc!);
 		media.setAttribute("playsinline", "");
 		if (videoTitle) media.setAttribute("title", videoTitle);

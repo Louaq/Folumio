@@ -53,7 +53,7 @@ const getDefaultFancyboxConfig = (): FancyboxConfig => ({
 	},
 });
 
-export function open(images: { src: string; thumbSrc: string; thumbEl: HTMLImageElement; caption: string }[], startIndex: number) {
+export function open(images: { src: string; thumbSrc: string; thumbEl: HTMLImageElement; alt: string }[], startIndex: number) {
     const config = getDefaultFancyboxConfig();
     Fancybox.show(images, {
         ...config,

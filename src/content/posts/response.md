@@ -6,6 +6,8 @@ mathjax: true
 category: 模板
 tags: [Response Template]
 description: 回复审稿人模板
+image: /assets/coverImage/5.webp
+pinned: true
 ---
 
 ## point-to-point response

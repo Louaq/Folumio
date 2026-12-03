@@ -22,7 +22,7 @@
           src: image.dataset.zoomSrc || anchor?.dataset.src || anchor?.href || image.currentSrc || image.src,
           thumbSrc: image.currentSrc || image.src,
           thumbEl: image,
-          caption: image.alt.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"),
+          alt: image.alt,
         };
       },
     );
