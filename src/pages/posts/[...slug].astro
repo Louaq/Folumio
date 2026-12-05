@@ -39,7 +39,7 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content, headings } = await render(entry);
+const { Content } = await render(entry);
 
 
 const shareUrl = new URL(Astro.url.pathname, Astro.site).href;
@@ -86,7 +86,6 @@ const jsonLd = {
   lang={entry.data.lang}
   setOGTypeArticle={true}
   postSlug={getResolvedPostPath(entry.id, entry.data)}
-  headings={headings}
 >
   <script
     is:inline

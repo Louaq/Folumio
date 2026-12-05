@@ -1,16 +1,14 @@
 ---
-import type { MarkdownHeading } from "astro";
 import "@/styles/toc.css";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 
 interface Props {
-	headings: MarkdownHeading[];
 	class?: string;
 	style?: string;
 }
 
-const { headings: _headings = [], class: className, style } = Astro.props;
+const { class: className, style } = Astro.props;
 ---
 
 <aside class:list={["post-page-toc-wrap", className]} style={style}>

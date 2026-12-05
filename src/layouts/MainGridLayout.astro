@@ -3,7 +3,6 @@ import Footer from "@components/layout/Footer.astro";
 import LeftSideBar from "@components/layout/LeftSideBar.astro";
 import Navbar from "@components/layout/Navbar.astro";
 import HomeBanner from "@components/layout/HomeBanner.astro";
-import type { MarkdownHeading } from "astro";
 import { siteConfig } from "@/config";
 import { showSidebarOnMobile } from "@/utils/widget-manager";
 import Layout from "./Layout.astro";
@@ -14,7 +13,6 @@ interface Props {
 	lang?: string;
 	setOGTypeArticle?: boolean;
 	postSlug?: string;
-	headings?: MarkdownHeading[];
 	hideSidebar?: boolean;
 	wideContent?: boolean;
 }
@@ -25,7 +23,6 @@ const {
 	lang,
 	setOGTypeArticle,
 	postSlug,
-	headings = [],
 	hideSidebar = false,
 	wideContent = false,
 } = Astro.props;
@@ -65,7 +62,6 @@ const gridCols = isSingleColumnLayout
             <div id="left-sidebar-wrapper" class="contents">
                 {!isSingleColumnLayout && (
                     <LeftSideBar
-                        headings={headings}
                         isPostPage={isPostPageCheck}
                         class="hidden lg:flex lg:flex-col lg:row-start-[var(--content-row)] lg:row-span-1 lg:col-start-1 lg:col-end-2 lg:self-stretch transition-swup-fade transition-main"
                     />
@@ -88,7 +84,7 @@ const gridCols = isSingleColumnLayout
                     {isPostPageCheck ? (
                         <div class="post-content-layout">
                             <div class="min-w-0"><slot /></div>
-                            {PostPageTOC && <PostPageTOC headings={headings} />}
+                            {PostPageTOC && <PostPageTOC />}
                         </div>
                     ) : <slot />}
                 </div>

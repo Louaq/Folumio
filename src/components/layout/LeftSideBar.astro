@@ -1,5 +1,4 @@
 ---
-import type { MarkdownHeading } from "astro";
 import Announcement from "@/components/widget/Announcement.astro";
 import Categories from "@/components/widget/Categories.astro";
 import Profile from "@/components/widget/Profile.astro";
@@ -14,11 +13,10 @@ import {
 
 interface Props {
 	class?: string;
-	headings?: MarkdownHeading[];
 	isPostPage?: boolean;
 }
 
-const { class: className, headings: _headings, isPostPage = false } = Astro.props;
+const { class: className, isPostPage = false } = Astro.props;
 
 const topComponents = getComponentsByPosition("top", isPostPage);
 const stickyComponents = getComponentsByPosition("sticky", isPostPage);
@@ -41,7 +39,6 @@ const componentMap = {
 function renderComponent(
 	component: WidgetComponentConfig,
 	index: number,
-	_components: WidgetComponentConfig[],
 ) {
 	const ComponentToRender =
 		componentMap[component.type as keyof typeof componentMap];
@@ -52,7 +49,6 @@ function renderComponent(
 		props: {
 			class: component.class ?? "",
 			style: getComponentStyle(component, index),
-			headings: undefined,
 			...component.customProps,
 		},
 	};
@@ -65,7 +61,7 @@ function renderComponent(
     scrollingComponents.length > 0 && (
       <div class="flex flex-col w-full gap-5 shrink-0">
         {scrollingComponents.map((component, index) => {
-          const renderData = renderComponent(component, index, scrollingComponents);
+          const renderData = renderComponent(component, index);
           if (!renderData) return null;
 
           const { Component, props } = renderData;
@@ -83,11 +79,7 @@ function renderComponent(
         class="sticky top-[calc(var(--navbar-height)+1rem)] flex flex-col w-full gap-5 shrink-0"
       >
         {pinnedComponents.map((component, index) => {
-          const renderData = renderComponent(
-            component,
-            index,
-            pinnedComponents
-          );
+          const renderData = renderComponent(component, index);
           if (!renderData) return null;
 
           const { Component, props } = renderData;

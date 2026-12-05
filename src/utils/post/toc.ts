@@ -128,10 +128,6 @@ export class TOCManager {
 			const depthLevel =
 				depth === this.minDepth ? 0 : depth === this.minDepth + 1 ? 1 : 2;
 
-			if (!heading.id) {
-				return;
-			}
-
 			let headingText = this.getCleanTextContent(heading)
 				.replace(/#+\s*$/, "")
 				.trim();

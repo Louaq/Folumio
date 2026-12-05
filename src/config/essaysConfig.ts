@@ -11,7 +11,12 @@ export const essaysConfig: {
 } = {
 	title: "随笔",
 	description: "记录日常的片刻与想法。",
-	items: [	
+	items: [
+		{
+			date: "2026-12-05",
+			content: "6666",
+			//images: ["https://ss1.tupinayun.cn/autoupload/pzwl0/20261121/TSLC/10019X1080/1794790865724.jpg/webp"],
+		},	
 		{
 			date: "2026-11-22",
 			content: "斗破苍穹完结 (2017-2026) \n 三十年河东, 三十年河西, 莫欺少年穷",
