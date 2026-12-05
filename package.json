@@ -21,7 +21,7 @@
     "@astrojs/markdown-remark": "7.3.10",
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/react": "^7.1.9",
-    "@astrojs/rss": "^4.0.19",
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/svelte": "^9.1.6",
     "@expressive-code/plugin-line-numbers": "^0.44.4",
     "@fancyapps/ui": "6.1.15",
@@ -29,8 +29,8 @@
     "@iconify-json/fa6-brands": "^1.2.6",
     "@iconify-json/fa6-regular": "^1.2.4",
     "@iconify-json/fa6-solid": "^1.2.4",
-    "@iconify-json/lucide": "^1.2.162",
-    "@iconify-json/material-symbols": "^1.2.101",
+    "@iconify-json/lucide": "^1.2.164",
+    "@iconify-json/material-symbols": "^1.2.102",
     "@iconify-json/mingcute": "^1.2.10",
     "@iconify-json/ri": "^1.2.6",
     "@iconify/react": "^6.0.4",
@@ -40,9 +40,9 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.3",
-    "@videojs/hlsjs-video": "10.7.0",
-    "@videojs/html": "10.7.0",
-    "astro": "7.4.13",
+    "@videojs/hlsjs-video": "10.7.1",
+    "@videojs/html": "10.7.1",
+    "astro": "7.4.14",
     "astro-expressive-code": "^0.44.4",
     "astro-icon": "^1.2.0",
     "clsx": "^2.1.1",
@@ -66,23 +66,23 @@
     "remark-sectionize": "^2.1.0",
     "sanitize-html": "^2.18.2",
     "sharp": "^0.35.6",
-    "svelte": "^5.59.2",
-    "tailwind-merge": "^3.7.2",
+    "svelte": "^5.60.2",
+    "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5",
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
     "@astrojs/ts-plugin": "^1.11.0",
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@iconify-json/fluent-emoji-flat": "^1.2.6",
     "@types/mdast": "^4.0.4",
     "@types/sanitize-html": "^2.16.2",
     "cn-font-split": "8.0.0",
-    "esbuild": "0.28.1",
+    "esbuild": "0.28.2",
     "typescript": "^6.0.3"
   },
   "engines": {
     "node": "24.x"
   },
-  "packageManager": "pnpm@12.25.1"
+  "packageManager": "pnpm@12.26.0"
 }
