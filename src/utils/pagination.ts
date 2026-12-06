@@ -22,11 +22,11 @@ export function buildPageItems(current: number, last: number): PageItem[] {
 	return items;
 }
 
-// ClientPagination 的页码按钮：模板渲染与客户端重建共用
-const clientPageNumBase =
+// SSR 分页与客户端重建共用的按钮样式
+const pageNumBase =
 	"inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-medium tabular-nums";
-export const clientPageNumIdle = `${clientPageNumBase} border-(--juejin-border) bg-(--card-bg) text-(--juejin-text-primary) hover:bg-(--btn-plain-bg-hover)`;
-export const clientPageNumActive = `${clientPageNumBase} border-(--primary) bg-(--primary) text-white shadow-xs`;
+export const pageNumIdle = `${pageNumBase} border-(--juejin-border) bg-(--card-bg) text-(--juejin-text-primary) hover:bg-(--btn-plain-bg-hover)`;
+export const pageNumActive = `${pageNumBase} border-(--primary) bg-(--primary) text-white shadow-xs`;
 
 export const ellipsisClass =
 	"flex h-9 items-center px-1 text-sm text-(--juejin-text-tertiary) select-none";

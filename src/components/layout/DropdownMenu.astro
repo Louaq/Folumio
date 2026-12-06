@@ -2,57 +2,25 @@
 import { Icon } from "astro-icon/components";
 import DropdownItem from "@/components/common/DropdownItem.astro";
 import DropdownPanel from "@/components/common/DropdownPanel.astro";
-import { LinkPresets } from "@/constants/link-presets";
-import { LinkPreset, type NavBarLink } from "@/types/config";
+import type { ResolvedNavBarLink } from "@/types/config";
 import { isNavPathActive, url } from "@/utils/navigation";
 
 interface Props {
-	link: NavBarLink;
+	link: ResolvedNavBarLink;
 	groupIndex: number;
 	active: boolean;
 	class?: string;
 }
 
 const { link, groupIndex, active, class: className } = Astro.props;
-
-if (!link) {
-	return null;
-}
-
-const processedLink = {
-	...link,
-	children: link.children
-		?.map((child: NavBarLink | LinkPreset): NavBarLink | null => {
-			if (child === undefined || child === null) {
-				return null;
-			}
-			if (typeof child === "number") {
-				if (child in LinkPresets) {
-					const preset = LinkPresets[child as LinkPreset];
-					if (preset?.url) {
-						return preset;
-					}
-				}
-				return null;
-			}
-			if (child && typeof child === "object" && child.url) {
-				return child;
-			}
-			return null;
-		})
-		.filter(
-			(child): child is NavBarLink => child !== null && child !== undefined,
-		),
-};
-
-const hasChildren = processedLink.children && processedLink.children.length > 0;
+const { children = [] } = link;
 const currentPath = Astro.url.pathname;
 const isCurrentLink =
-	active && !processedLink.external && isNavPathActive(currentPath, processedLink.url);
+	active && !link.external && isNavPathActive(currentPath, link.url);
 ---
 
 <div class:list={["dropdown-container", className]} data-dropdown data-nav-group={groupIndex}>
-	{hasChildren ? (
+	{children.length ? (
 		<button 
 			class:list={[
 				"btn-plain scale-animation rounded-lg h-11 px-5 dropdown-trigger",
@@ -63,24 +31,21 @@ const isCurrentLink =
 			data-dropdown-trigger
 		>
 			<div class="flex items-center">
-				{processedLink.icon && <Icon name={processedLink.icon} class="text-[1.1rem] mr-2 navbar-icon" />}
-				{processedLink.name}
+				{link.icon && <Icon name={link.icon} class="text-[1.1rem] mr-2 navbar-icon" />}
+				{link.name}
 				<Icon name="material-symbols:keyboard-arrow-down-rounded" class="text-[1rem] transition-transform duration-200 dropdown-arrow ml-1" />
 			</div>
 		</button>
 		<div class="dropdown-menu" data-dropdown-menu>
 			<DropdownPanel class="dropdown-content">
-				{processedLink.children?.map((child, index) => {
-					if (!child || !child.url) {
-						return null;
-					}
+				{children.map((child, index) => {
 					const isChildCurrent =
 						active && !child.external && isNavPathActive(currentPath, child.url);
 					return (
 						<DropdownItem
 							href={child.external ? child.url : url(child.url)}
 							target={child.external ? "_blank" : undefined}
-							isLast={index === (processedLink.children?.length || 0) - 1}
+							isLast={index === children.length - 1}
 							class={`dropdown-item ${isChildCurrent ? "navbar-link-active" : ""}`.trim()}
 							dataNavPath={!child.external ? child.url : undefined}
 						>
@@ -96,19 +61,19 @@ const isCurrentLink =
 		</div>
 	) : (
 		<a 
-			aria-label={processedLink.name} 
-			href={processedLink.external ? processedLink.url : url(processedLink.url)} 
-			target={processedLink.external ? "_blank" : null}
-			data-nav-path={!processedLink.external ? processedLink.url : undefined}
+			aria-label={link.name}
+			href={link.external ? link.url : url(link.url)}
+			target={link.external ? "_blank" : null}
+			data-nav-path={!link.external ? link.url : undefined}
 			class:list={[
 				"btn-plain scale-animation rounded-lg h-11 px-5",
 				isCurrentLink && "navbar-link-active",
 			]}
 		>
 			<div class="flex items-center">
-				{processedLink.icon && <Icon name={processedLink.icon} class="text-[1.1rem] mr-2 navbar-icon" />}
-				{processedLink.name}
-				{processedLink.external && <Icon name="material-symbols:arrow-outward-rounded" class="text-[0.875rem] ml-1" />}
+				{link.icon && <Icon name={link.icon} class="text-[1.1rem] mr-2 navbar-icon" />}
+				{link.name}
+				{link.external && <Icon name="material-symbols:arrow-outward-rounded" class="text-[0.875rem] ml-1" />}
 			</div>
 		</a>
 	)}

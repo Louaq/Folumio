@@ -62,10 +62,6 @@ const showHomeTopNotice = homeTopNoticeItems.length > 0;
   });
 
   function getDeviceType() {
-    if (typeof window === "undefined") return "desktop";
-
-    const width = window.innerWidth;
-    if (width < 1024) return "mobile";
-    return "desktop";
+    return window.innerWidth < 1024 ? "mobile" : "desktop";
   }
 </script>

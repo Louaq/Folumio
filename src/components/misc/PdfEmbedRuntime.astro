@@ -1,7 +1,7 @@
 <script>
 (function () {
-	function loadPdfViewers(root: ParentNode) {
-		(root || document)
+	function scan() {
+		document
 			.querySelectorAll("iframe.pdf-embed-viewer[data-pdf-viewer-src]")
 			.forEach(function (el: Element) {
 				var viewerSrc = el.getAttribute("data-pdf-viewer-src");
@@ -10,9 +10,6 @@
 			});
 	}
 
-	function scan() {
-		loadPdfViewers(document);
-	}
 	document.addEventListener("astro:page-load", scan);
 
 	if (document.readyState === "loading") {

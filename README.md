@@ -126,7 +126,7 @@ tags: [标签A, 标签B]
 category: 分类
 draft: false               # true 时不发布
 pinned: false              # 置顶
-slug: custom-path          # 自定义 URL，不填则按 siteConfig.postPathMode 生成短 hash
+slug: custom-path          # 自定义 URL，不填则自动生成稳定的短 hash
 comment: true              # 是否开启评论
 author: ""                 # 转载文章的作者、来源与许可证
 sourceLink: ""

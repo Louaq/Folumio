@@ -16,9 +16,7 @@ export const getStaticPaths = (async ({ paginate }) => {
 	return tags.flatMap((tagItem) => {
 		const name = tagItem.name.trim();
 		const filtered = allPosts.filter(
-			(p) =>
-				Array.isArray(p.tags) &&
-				p.tags.some((t) => t.trim() === name),
+			(post) => post.tags.some((tag) => tag.trim() === name),
 		);
 		return paginate(filtered, {
 			pageSize,

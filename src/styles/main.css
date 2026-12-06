@@ -76,12 +76,6 @@
   }
 }
 
-@utility search-panel {
-  & mark {
-    @apply bg-transparent text-(--primary);
-  }
-}
-
 @utility btn-plain {
   @apply relative flex items-center justify-center bg-none
         text-black/75 hover:text-(--primary) dark:text-white/75 dark:hover:text-(--primary);
@@ -108,14 +102,6 @@
 @utility btn-regular {
   @apply flex items-center justify-center bg-(--btn-regular-bg) hover:bg-(--btn-regular-bg-hover) active:bg-(--btn-regular-bg-active)
         text-(--btn-content) dark:text-white/75;
-}
-
-@utility hide-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
 }
 
 @utility text-90 {

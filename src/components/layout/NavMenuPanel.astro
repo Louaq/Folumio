@@ -2,41 +2,16 @@
 import { Icon } from "astro-icon/components";
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
 import { profileConfig } from "@/config/profileConfig";
-import { LinkPresets } from "@/constants/link-presets";
-import { LinkPreset, type NavBarLink } from "@/types/config";
+import type { ResolvedNavBarLink } from "@/types/config";
 import { getSortedPosts, getTagList, getCategoryList } from "@/utils/content-utils";
 import { isNavPathActive, url } from "@/utils/navigation";
 
 interface Props {
-	links: NavBarLink[];
+	links: ResolvedNavBarLink[];
 	activeGroup: number;
 }
 
-const processedLinks = Astro.props.links.map((link: NavBarLink) => ({
-	...link,
-	children: link.children
-		?.map((child: NavBarLink | LinkPreset): NavBarLink | null => {
-			if (child === undefined || child === null) {
-				return null;
-			}
-			if (typeof child === "number") {
-				if (child in LinkPresets) {
-					const preset = LinkPresets[child as LinkPreset];
-					if (preset?.url) {
-						return preset;
-					}
-				}
-				return null;
-			}
-			if (child && typeof child === "object" && child.url) {
-				return child;
-			}
-			return null;
-		})
-		.filter(
-			(child): child is NavBarLink => child !== null && child !== undefined,
-		),
-}));
+const { links, activeGroup } = Astro.props;
 const currentPath = Astro.url.pathname;
 const [posts, tags, categories] = await Promise.all([
     getSortedPosts(), getTagList(), getCategoryList(),
@@ -63,8 +38,8 @@ const stats = [
         </svg>
     </div>
     <div class="mobile-nav-links">
-    {processedLinks.map((link, index) => {
-        const active = index === Astro.props.activeGroup;
+    {links.map((link, index) => {
+        const active = index === activeGroup;
         const isCurrentLink = active && !link.external && isNavPathActive(currentPath, link.url);
 
         return (
@@ -90,9 +65,6 @@ const stats = [
                     </button>
                     <div class="mobile-submenu" data-mobile-submenu>
                         {link.children?.map((child) => {
-                            if (!child || !child.url) {
-                                return null;
-                            }
                             const isChildCurrent =
                                 active && !child.external && isNavPathActive(currentPath, child.url);
                             return (

@@ -43,27 +43,13 @@ initPageFeatures().then(() => {
 // Swup 导航后初始化页面功能。
 document.addEventListener("astro:page-load", initPageFeatures);
 
-function setClickOutsideToClose(panel: string, ignores: string[]) {
-	document.addEventListener("click", (event) => {
-		let panelDom = document.getElementById(panel);
-		if (!panelDom) return;
-		let tDom = event.target;
-		if (!(tDom instanceof Node)) return; // Ensure the event target is an HTML Node
-		for (let ig of ignores) {
-			let ie = document.getElementById(ig);
-			if (ie == tDom || ie?.contains(tDom)) {
-				return;
-			}
-		}
-		panelDom.classList.add("float-panel-closed");
-	});
-}
-setClickOutsideToClose("nav-menu-panel", ["nav-menu-panel", "nav-menu-switch"]);
-setClickOutsideToClose("search-panel", [
-	"search-panel",
-	"search-bar",
-	"search-switch",
-]);
+document.addEventListener("click", (event) => {
+	const panel = document.getElementById("nav-menu-panel");
+	const target = event.target;
+	if (!panel || !(target instanceof Node) || panel.contains(target)) return;
+	if (document.getElementById("nav-menu-switch")?.contains(target)) return;
+	panel.classList.add("float-panel-closed");
+});
 
 // Navigation lifecycle ported from LyraVoid/Shirone Layout.astro (MIT).
 let navigationBound = false;

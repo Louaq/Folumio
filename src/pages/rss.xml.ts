@@ -38,10 +38,10 @@ export async function GET(context: APIContext): Promise<Response> {
 			link: getPostUrlForEntry(post),
 		};
 
-		if (rssMode === "full") {
+		if (container) {
 			const { Content } = await render(post);
-			const rawContent = await container?.renderToString(Content);
-			const cleanedContent = stripInvalidXmlChars(rawContent ?? "");
+			const rawContent = await container.renderToString(Content);
+			const cleanedContent = stripInvalidXmlChars(rawContent);
 			baseItem.content = sanitizeHtml(cleanedContent, {
 				allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
 			});

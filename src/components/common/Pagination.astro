@@ -10,6 +10,8 @@ import {
 	jumpInputClass,
 	jumpInputSlotClass,
 	jumpShellClass,
+	pageNumActive,
+	pageNumIdle,
 } from "@/utils/pagination";
 import { url } from "@/utils/navigation";
 
@@ -41,10 +43,6 @@ const navArrowClass =
 	"inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-(--juejin-border) bg-(--juejin-tag-bg) text-(--juejin-text-secondary) hover:bg-(--btn-plain-bg-hover)";
 const navArrowDisabledClass =
 	"inline-flex h-9 w-9 shrink-0 cursor-not-allowed items-center justify-center rounded-lg border border-(--juejin-border) bg-(--juejin-tag-bg) text-(--juejin-text-tertiary) opacity-70";
-const pageNumBase =
-	"inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-medium tabular-nums";
-const pageNumIdle = `${pageNumBase} border-(--juejin-border) bg-(--card-bg) text-(--juejin-text-primary) hover:bg-(--btn-plain-bg-hover)`;
-const pageNumActive = `${pageNumBase} border-(--primary) bg-(--primary) text-white shadow-xs`;
 const jumpSubmitClass =
 	"inline-flex h-9 shrink-0 items-center justify-center border-l border-(--juejin-border) bg-(--juejin-tag-bg) px-2 text-(--primary) hover:bg-(--btn-plain-bg-hover)";
 ---
@@ -217,45 +215,34 @@ const jumpSubmitClass =
 				: pageNum === 1
 					? `/${root}/`
 					: `/${root}/${pageNum}/`;
-			return joinUrlParts("", baseUrl || "/", path);
+			return joinUrlParts("", baseUrl, path);
 		}
 		function bindJump(wrap) {
 			const input = wrap.querySelector("[data-pagination-jump-input]");
 			const btn = wrap.querySelector("[data-pagination-jump-go]");
 			const errEl = wrap.querySelector("[data-pagination-jump-error]");
-			if (!(input instanceof HTMLInputElement) || !btn) return;
-			const invalidMsg = wrap.dataset.paginationJumpInvalidMsg || "";
-			const root = wrap.dataset.paginationRoot || "";
-			const lastPage = Math.max(
-				1,
-				parseInt(String(wrap.dataset.paginationLastPage || "1"), 10) || 1,
-			);
-			const currentPage = Math.max(
-				1,
-				parseInt(String(wrap.dataset.paginationCurrentPage || "1"), 10) || 1,
-			);
-			const baseUrl = wrap.dataset.paginationBaseUrl || "/";
+			const invalidMsg = wrap.dataset.paginationJumpInvalidMsg;
+			const root = wrap.dataset.paginationRoot;
+			const lastPage = Number(wrap.dataset.paginationLastPage);
+			const currentPage = Number(wrap.dataset.paginationCurrentPage);
+			const baseUrl = wrap.dataset.paginationBaseUrl;
 			const jumpGroup = wrap.querySelector("[data-pagination-jump-shell]");
 			ensureJumpTouchOutsideClose();
-			if (jumpGroup instanceof HTMLElement) {
-				jumpGroup.addEventListener("click", function (e) {
-					if (!isCoarsePointer()) return;
-					if (jumpGroup.classList.contains("jump-touch-expanded")) return;
-					const t = e.target;
-					if (t instanceof Node && (btn.contains(t) || t === btn)) return;
-					jumpGroup.classList.add("jump-touch-expanded");
-					input.focus();
-				});
-			}
+			jumpGroup.addEventListener("click", function (e) {
+				if (!isCoarsePointer()) return;
+				if (jumpGroup.classList.contains("jump-touch-expanded")) return;
+				const t = e.target;
+				if (t instanceof Node && btn.contains(t)) return;
+				jumpGroup.classList.add("jump-touch-expanded");
+				input.focus();
+			});
 			function hideError() {
-				if (errEl instanceof HTMLElement) {
-					errEl.textContent = "";
-					errEl.classList.add("hidden");
-				}
+				errEl.textContent = "";
+				errEl.classList.add("hidden");
 				input.removeAttribute("aria-invalid");
 			}
 			function showError() {
-				if (errEl instanceof HTMLElement && invalidMsg) {
+				if (invalidMsg) {
 					errEl.textContent = invalidMsg;
 					errEl.classList.remove("hidden");
 				}
@@ -263,8 +250,8 @@ const jumpSubmitClass =
 			}
 			function go() {
 				hideError();
-				const v = String(input.value).trim();
-				if (v === "" || !/^\d+$/.test(v)) {
+				const v = input.value.trim();
+				if (!/^\d+$/.test(v)) {
 					showError();
 					return;
 				}
@@ -279,7 +266,6 @@ const jumpSubmitClass =
 			}
 			btn.addEventListener("click", function () {
 				if (
-					jumpGroup instanceof HTMLElement &&
 					isCoarsePointer() &&
 					!jumpGroup.classList.contains("jump-touch-expanded")
 				) {

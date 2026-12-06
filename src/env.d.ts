@@ -2,10 +2,6 @@
 /// <reference path="../.astro/types.d.ts" />
 
 declare global {
-	interface ImportMetaEnv {
-		readonly MEILI_MASTER_KEY: string;
-	}
-
 	interface Window {
 		backToTop: () => void;
 		backToBottom: () => void;

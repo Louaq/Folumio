@@ -73,21 +73,8 @@ export const zh_CN: Translation = {
 	[Key.notFoundDescription]: "抱歉，您访问的页面不存在或已被移动。",
 	[Key.backToHome]: "返回首页",
 
-	// RSS页面
 	[Key.rss]: "RSS 订阅",
-	[Key.rssDescription]: "订阅获取最新更新",
-	[Key.rssSubtitle]: "通过 RSS 订阅，第一时间获取最新文章和动态",
-	[Key.rssLink]: "RSS 链接",
 	[Key.rssCopyLink]: "复制链接",
-	[Key.rssLatestPosts]: "最新文章",
-	[Key.rssWhatIsRSS]: "什么是 RSS？",
-	[Key.rssWhatIsRSSDescription]:
-		"RSS（Really Simple Syndication）是一种用于发布经常更新内容的标准格式。通过 RSS，你可以：",
-	[Key.rssBenefit1]: "及时获取网站最新内容，无需手动访问",
-	[Key.rssBenefit2]: "在一个地方管理多个网站的订阅",
-	[Key.rssBenefit3]: "避免错过重要更新和文章",
-	[Key.rssBenefit4]: "享受无广告的纯净阅读体验",
-	[Key.rssHowToUse]: "推荐使用 Feedly、Inoreader 或其他 RSS 阅读器来订阅本站。",
 
 	//最后编辑时间卡片
 	[Key.lastModifiedPrefix]: "最后更新于 ",
@@ -98,7 +85,6 @@ export const zh_CN: Translation = {
 
 	// 访问量统计
 	[Key.pageViews]: "浏览量",
-	[Key.pageViewsLoading]: "加载中...",
 
 	// 置顶
 	[Key.pinned]: "置顶",
@@ -130,11 +116,6 @@ export const zh_CN: Translation = {
 	// 页脚访客计数
 	[Key.visitorSitePv]: "总访问量",
 	[Key.visitorSiteUv]: "总访客数",
-
-	// 站点地图
-	[Key.sitemap]: "站点地图",
-	[Key.sitemapDescription]: "全站页面、分类、标签与文章索引",
-	[Key.sitemapPages]: "页面",
 
 	// 代码块折叠配置
 	[Key.codeCollapsibleExpanded]: "代码块已展开",

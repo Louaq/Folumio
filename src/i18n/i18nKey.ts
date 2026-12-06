@@ -76,20 +76,8 @@ enum I18nKey {
 	notFoundDescription = "notFoundDescription",
 	backToHome = "backToHome",
 
-	// RSS页面
 	rss = "rss",
-	rssDescription = "rssDescription",
-	rssSubtitle = "rssSubtitle",
-	rssLink = "rssLink",
 	rssCopyLink = "rssCopyLink",
-	rssLatestPosts = "rssLatestPosts",
-	rssWhatIsRSS = "rssWhatIsRSS",
-	rssWhatIsRSSDescription = "rssWhatIsRSSDescription",
-	rssBenefit1 = "rssBenefit1",
-	rssBenefit2 = "rssBenefit2",
-	rssBenefit3 = "rssBenefit3",
-	rssBenefit4 = "rssBenefit4",
-	rssHowToUse = "rssHowToUse",
 
 	//最后编辑时间卡片
 	lastModifiedPrefix = "lastModifiedPrefix",
@@ -102,7 +90,6 @@ enum I18nKey {
 
 	// 访问量统计
 	pageViews = "pageViews",
-	pageViewsLoading = "pageViewsLoading",
 
 	// 置顶
 	pinned = "pinned",
@@ -131,11 +118,6 @@ enum I18nKey {
 	// 页脚访客计数
 	visitorSitePv = "visitorSitePv",
 	visitorSiteUv = "visitorSiteUv",
-
-	// 站点地图
-	sitemap = "sitemap",
-	sitemapDescription = "sitemapDescription",
-	sitemapPages = "sitemapPages",
 
 	// 代码块折叠
 	codeCollapsibleExpanded = "codeCollapsibleExpanded",

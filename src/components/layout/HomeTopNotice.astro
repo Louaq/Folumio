@@ -13,7 +13,9 @@ const { items } = Astro.props;
 const DEFAULT_SWITCH_INTERVAL = 8000;
 const configuredInterval = homeTopNoticeConfig.switchInterval;
 const switchInterval =
-	typeof configuredInterval === "number" && configuredInterval >= 1000
+	configuredInterval !== undefined &&
+	Number.isFinite(configuredInterval) &&
+	configuredInterval >= 1000
 		? configuredInterval
 		: DEFAULT_SWITCH_INTERVAL;
 ---
@@ -86,20 +88,6 @@ const switchInterval =
 </div>
 
 <script>
-	function pruneLegacyDismissKeys() {
-		try {
-			const prefix = "homeTopNoticeDismissed:";
-			const removable: string[] = [];
-			for (let i = 0; i < localStorage.length; i++) {
-				const k = localStorage.key(i);
-				if (k && k.startsWith(prefix)) removable.push(k);
-			}
-			for (const k of removable) localStorage.removeItem(k);
-		} catch (_e) {
-			// localStorage 不可用时静默忽略
-		}
-	}
-
 	const noticeCycleTimers = new WeakMap<HTMLElement, number>();
 
 	function initHomeTopNoticeCycle() {
@@ -121,12 +109,6 @@ const switchInterval =
 				0
 			);
 
-			const parsedInterval = Number(container.dataset.switchInterval);
-			const interval =
-				Number.isFinite(parsedInterval) && parsedInterval >= 1000
-					? parsedInterval
-					: 8000;
-
 			const timer = window.setInterval(() => {
 				const nextIndex = (activeIndex + 1) % rows.length;
 				const current = rows[activeIndex];
@@ -141,21 +123,16 @@ const switchInterval =
 				next.removeAttribute("tabindex");
 
 				activeIndex = nextIndex;
-			}, interval);
+			}, Number(container.dataset.switchInterval));
 
 			noticeCycleTimers.set(container, timer);
 		}
 	}
 
-	function setupHomeTopNotice() {
-		pruneLegacyDismissKeys();
-		initHomeTopNoticeCycle();
-	}
-
 	// 本脚本被 Astro 打包为 type="module"（defer），执行时 DOM 已解析完毕，
 	// 首屏直接调用即可；swup 导航不会重新执行脚本，靠 astro:page-load 续上。
-	setupHomeTopNotice();
-	document.addEventListener("astro:page-load", setupHomeTopNotice);
+	initHomeTopNoticeCycle();
+	document.addEventListener("astro:page-load", initHomeTopNoticeCycle);
 </script>
 
 <style is:global>

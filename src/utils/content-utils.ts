@@ -21,9 +21,7 @@ export function getSortedPosts(): Promise<PostEntry[]> {
 			if (a.data.pinned && !b.data.pinned) return -1;
 			if (!a.data.pinned && b.data.pinned) return 1;
 
-			const dateA = new Date(a.data.published);
-			const dateB = new Date(b.data.published);
-			return dateA > dateB ? -1 : 1;
+			return a.data.published > b.data.published ? -1 : 1;
 		});
 
 		return sorted;
@@ -33,7 +31,6 @@ export function getSortedPosts(): Promise<PostEntry[]> {
 }
 
 export type ArchivePost = {
-	id: string;
 	pathSlug: string;
 	title: string;
 	published: Date;
@@ -43,11 +40,10 @@ export type ArchivePost = {
 export async function getArchivePostsList(): Promise<ArchivePost[]> {
 	const posts = await getSortedPosts();
 	return posts.map(({ id, data }) => ({
-		id,
 		pathSlug: getResolvedPostPath(id, data),
 		title: data.title,
 		published: data.published,
-		tags: data.tags ?? [],
+		tags: data.tags,
 		category: data.category?.trim() ?? "",
 	}));
 }

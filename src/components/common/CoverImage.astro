@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import * as path from "node:path";
+import { getLocalImage, isLocalImage } from "./local-image";
 import { url } from "@/utils/navigation";
 
 interface Props {
@@ -27,34 +27,10 @@ const {
 } = Astro.props;
 const className = Astro.props.class;
 
-const isLocal = !(
-	src.startsWith("/") ||
-	src.startsWith("http") ||
-	src.startsWith("https") ||
-	src.startsWith("data:")
-);
+const isLocal = isLocalImage(src);
 const isPublic = src.startsWith("/");
 
-// TODO temporary workaround for images dynamic import
-// https://github.com/withastro/astro/issues/3373
-let img: ImageMetadata | null = null;
-if (isLocal) {
-	const files = import.meta.glob<ImageMetadata>(
-		"../../**/*.{png,jpg,jpeg,webp,gif,avif,svg}",
-		{
-			import: "default",
-		},
-	);
-	let normalizedPath = path
-		.normalize(path.join("../../", basePath, src))
-		.replace(/\\/g, "/");
-	const file = files[normalizedPath];
-	if (!file) {
-		img = null; // 设置为 null 而不是继续调用
-	} else {
-		img = await file();
-	}
-}
+const img = isLocal ? await getLocalImage(src, basePath)?.() : undefined;
 
 // 图片样式
 const imageClass = "w-full h-full object-cover";

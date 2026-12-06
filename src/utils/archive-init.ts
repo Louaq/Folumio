@@ -14,10 +14,7 @@
  * 的公共入口按需导入，并在首载和 `astro:page-load` 时调用；Swup 在 `page:view`
  * 钩子派发该事件，因此无需依赖归档页自身脚本重新执行。
  */
-export function initArchivePage(): void {
-	const list = document.getElementById("archive-list");
-	if (!list) return;
-
+export function initArchivePage(list: HTMLElement): void {
 	const groupsOf = () =>
 		document.querySelectorAll<HTMLDetailsElement>(".archive-year-group");
 
@@ -65,8 +62,8 @@ export function initArchivePage(): void {
 
 		if (!tags.length && !categories.length && !uncategorized) return;
 
-		const labelS = list?.dataset.labelSingular || "";
-		const labelP = list?.dataset.labelPlural || "";
+		const labelS = list.dataset.labelSingular;
+		const labelP = list.dataset.labelPlural;
 
 		for (const row of document.querySelectorAll<HTMLElement>(
 			".archive-row-link",

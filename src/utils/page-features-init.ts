@@ -3,7 +3,7 @@ export async function initPageFeatures(): Promise<void> {
 	const archive = document.getElementById("archive-list");
 	if (archive) {
 		void import("./archive-init").then(({ initArchivePage }) => {
-			if (archive.isConnected) initArchivePage();
+			if (archive.isConnected) initArchivePage(archive);
 		});
 	}
 

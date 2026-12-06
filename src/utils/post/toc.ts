@@ -390,11 +390,10 @@ export class TOCManager {
 }
 
 export function initPostPageTOC(): void {
+	if (!document.getElementById("post-page-toc-content")) return;
+
 	window.PostPageTOC ??= { manager: null };
 	const store = window.PostPageTOC;
-
-	const tocContent = document.getElementById("post-page-toc-content");
-	if (!tocContent) return;
 
 	try {
 		store.manager?.cleanup();

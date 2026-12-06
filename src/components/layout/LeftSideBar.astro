@@ -40,12 +40,8 @@ function renderComponent(
 	component: WidgetComponentConfig,
 	index: number,
 ) {
-	const ComponentToRender =
-		componentMap[component.type as keyof typeof componentMap];
-	if (!ComponentToRender) return null;
-
 	return {
-		Component: ComponentToRender,
+		Component: componentMap[component.type],
 		props: {
 			class: component.class ?? "",
 			style: getComponentStyle(component, index),
@@ -61,10 +57,7 @@ function renderComponent(
     scrollingComponents.length > 0 && (
       <div class="flex flex-col w-full gap-5 shrink-0">
         {scrollingComponents.map((component, index) => {
-          const renderData = renderComponent(component, index);
-          if (!renderData) return null;
-
-          const { Component, props } = renderData;
+          const { Component, props } = renderComponent(component, index);
           return <Component {...props} />;
         })}
       </div>
@@ -79,10 +72,7 @@ function renderComponent(
         class="sticky top-[calc(var(--navbar-height)+1rem)] flex flex-col w-full gap-5 shrink-0"
       >
         {pinnedComponents.map((component, index) => {
-          const renderData = renderComponent(component, index);
-          if (!renderData) return null;
-
-          const { Component, props } = renderData;
+          const { Component, props } = renderComponent(component, index);
           return <Component {...props} />;
         })}
         {isPostPage && <slot />}

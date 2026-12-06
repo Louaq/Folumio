@@ -15,13 +15,8 @@ export const getStaticPaths = (async ({ paginate }) => {
 	const uncategorizedLabel = i18n(I18nKey.uncategorized);
 
 	return categories.flatMap((cat) => {
-		const filtered = allPosts.filter((p) => {
-			const c = p.category?.trim();
-			if (cat.name === uncategorizedLabel) {
-				return !c;
-			}
-			return c === cat.name;
-		});
+		const category = cat.name === uncategorizedLabel ? "" : cat.name;
+		const filtered = allPosts.filter((post) => post.category === category);
 		return paginate(filtered, {
 			pageSize,
 			params: { category: cat.name },

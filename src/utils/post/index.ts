@@ -47,6 +47,6 @@ export function initPostPage(post: HTMLElement): void {
 	initPostShare(post);
 	initCustomScrollbar();
 
-	if (document.getElementById("post-page-toc-content")) initPostPageTOC();
+	initPostPageTOC();
 	initPostRendering(post);
 }

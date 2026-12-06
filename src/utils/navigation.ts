@@ -120,12 +120,7 @@ export const isHomePage = (pathname: string): boolean => {
 	return false;
 };
 
-export function navigateToPage(
-	url: string,
-	options?: {
-		replace?: boolean;
-	},
-): void {
+export function navigateToPage(url: string): void {
 	if (!url || typeof url !== "string") {
 		return;
 	}
@@ -149,28 +144,11 @@ export function navigateToPage(
 
 	if (typeof window !== "undefined" && window.swup) {
 		try {
-			if (options?.replace) {
-				window.swup.navigate(url, { history: false });
-			} else {
-				window.swup.navigate(url);
-			}
+			window.swup.navigate(url);
+			return;
 		} catch {
-			fallbackNavigation(url, options);
+			// Swup 导航失败时使用浏览器导航。
 		}
-	} else {
-		fallbackNavigation(url, options);
 	}
-}
-
-function fallbackNavigation(
-	url: string,
-	options?: {
-		replace?: boolean;
-	},
-): void {
-	if (options?.replace) {
-		window.location.replace(url);
-	} else {
-		window.location.href = url;
-	}
+	window.location.href = url;
 }

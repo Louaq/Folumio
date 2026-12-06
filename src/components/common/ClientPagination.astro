@@ -4,8 +4,8 @@ import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import {
 	buildPageItems,
-	clientPageNumActive,
-	clientPageNumIdle,
+	pageNumActive,
+	pageNumIdle,
 	ellipsisClass,
 	jumpGroupClass,
 	jumpInputClass,
@@ -74,7 +74,7 @@ const jumpInvalidMsg = i18n(I18nKey.paginationJumpInvalid);
 							</span>
 						) : item.num === currentPage ? (
 							<span
-								class={clientPageNumActive}
+								class={pageNumActive}
 								aria-current="page"
 								aria-label={`${i18n(I18nKey.paginationPage)} ${item.num}`}
 							>
@@ -83,7 +83,7 @@ const jumpInvalidMsg = i18n(I18nKey.paginationJumpInvalid);
 						) : (
 							<button
 								type="button"
-								class:list={[clientPageNumIdle, "pagination-page-btn"]}
+								class:list={[pageNumIdle, "pagination-page-btn"]}
 								data-page-num={item.num}
 								aria-label={`${i18n(I18nKey.paginationPage)} ${item.num}`}
 							>
@@ -153,8 +153,8 @@ const jumpInvalidMsg = i18n(I18nKey.paginationJumpInvalid);
 <script>
 	import {
 		buildPageItems,
-		clientPageNumActive,
-		clientPageNumIdle,
+		pageNumActive,
+		pageNumIdle,
 		ellipsisClass,
 	} from "@/utils/pagination";
 
@@ -232,7 +232,7 @@ const jumpInvalidMsg = i18n(I18nKey.paginationJumpInvalid);
 					frag.appendChild(span);
 				} else if (it.num === currentPage) {
 					const span = document.createElement("span");
-					span.className = clientPageNumActive;
+					span.className = pageNumActive;
 					span.setAttribute("aria-current", "page");
 					span.setAttribute("aria-label", `${pageLabel} ${it.num}`);
 					span.textContent = String(it.num);
@@ -240,7 +240,7 @@ const jumpInvalidMsg = i18n(I18nKey.paginationJumpInvalid);
 				} else {
 					const button = document.createElement("button");
 					button.type = "button";
-					button.className = `${clientPageNumIdle} pagination-page-btn`;
+					button.className = `${pageNumIdle} pagination-page-btn`;
 					button.dataset.pageNum = String(it.num);
 					button.setAttribute("aria-label", `${pageLabel} ${it.num}`);
 					button.textContent = String(it.num);
@@ -283,8 +283,8 @@ const jumpInvalidMsg = i18n(I18nKey.paginationJumpInvalid);
 
 		function applyJump() {
 			hideJumpError();
-			const v = String(jumpInput.value).trim();
-			if (v === "" || !/^\d+$/.test(v)) {
+			const v = jumpInput.value.trim();
+			if (!/^\d+$/.test(v)) {
 				showJumpError();
 				return;
 			}

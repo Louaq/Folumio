@@ -369,7 +369,7 @@ export const profileConfig: ProfileConfig = {
 | 选项 | 配置位置 | 用途 |
 | --- | --- | --- |
 | `pagination.postsPerPage` | `siteConfig.ts` | 文章列表的每页数量 |
-| `postPathMode` | `siteConfig.ts` | URL 生成模式；修改前确认对既有链接的影响 |
+| `slug` | 文章 Frontmatter | 自定义文章 URL。不填时自动生成稳定的短 hash |
 | `license` | `siteConfig.ts` | 默认文章许可，与代码仓库的许可证分开配置 |
 | `showLastModified`、`outdatedThreshold` | `siteConfig.ts` | 更新信息及过期提醒 |
 | `rss.mode` | `siteConfig.ts` | RSS 内容模式，可在 `/rss.xml` 查看结果 |
