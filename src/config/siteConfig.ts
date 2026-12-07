@@ -11,8 +11,7 @@ export const siteConfig: SiteConfig = {
 		hitokoto: true, // 是否启用首页一言，false 时显示 subtitle
 		waves: true, // 是否显示横幅底部波浪，false 关闭
 		desktop: [
-			"/assets/coverImage/2.webp",  // 单张使用字符串，多张使用非空数组，按顺序循环播放。
-			"/assets/coverImage/1.webp", 
+			"/assets/coverImage/2.webp",
 			"/assets/coverImage/3.webp", 
 			"/assets/coverImage/5.webp", 
 			"/assets/coverImage/7.webp",
@@ -20,7 +19,6 @@ export const siteConfig: SiteConfig = {
 			"/assets/coverImage/9.webp",
 			"/assets/coverImage/10.webp",
 			"/assets/coverImage/12.webp",
-			"/assets/coverImage/13.webp",
 
 		],
 		mobile: "/assets/images/banner-mobile.webp",
