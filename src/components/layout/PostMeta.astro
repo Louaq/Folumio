@@ -18,7 +18,6 @@ export interface Props {
 	className?: string;
 	id?: string;
 	words?: number;
-	minutes?: number;
 	showWordCount?: boolean; // 是否显示字数统计，默认false显示标签
 	pinned?: boolean;
 }
@@ -34,15 +33,12 @@ const {
 	className = "",
 	id,
 	words,
-	minutes,
 	showWordCount = false,
 	pinned,
 } = Astro.props;
 
 const wordLabel =
 	words === 1 ? i18n(I18nKey.wordCount) : i18n(I18nKey.wordsCount);
-const minuteLabel =
-	minutes === 1 ? i18n(I18nKey.minuteCount) : i18n(I18nKey.minutesCount);
 ---
 
 <div
@@ -133,11 +129,6 @@ const minuteLabel =
         <span class="text-50 text-sm font-medium whitespace-nowrap">
           {words ?? 0} {wordLabel}
         </span>
-        {minutes != null && (
-          <span class="with-divider text-50 text-sm font-medium whitespace-nowrap">
-            {minutes} {minuteLabel}
-          </span>
-        )}
       </div>
     )
   }

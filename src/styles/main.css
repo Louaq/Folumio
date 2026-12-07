@@ -185,11 +185,6 @@
         text-(--btn-content) mr-2;
 }
 
-@utility with-divider {
-  @apply before:content-['/'] before:ml-1.5 before:mr-1.5 before:text-(--meta-divider) before:text-sm
-        before:font-medium first-of-type:before:hidden;
-}
-
 @layer utilities {
   .icon-scale {
     transform-origin: center;

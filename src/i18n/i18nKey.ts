@@ -26,8 +26,6 @@ enum I18nKey {
 
 	wordCount = "wordCount",
 	wordsCount = "wordsCount",
-	minuteCount = "minuteCount",
-	minutesCount = "minutesCount",
 	postCount = "postCount",
 	postsCount = "postsCount",
 

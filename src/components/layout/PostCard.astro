@@ -6,7 +6,7 @@ import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { getCategoryUrl, getPostRenderMetadata } from "@/utils/content-utils";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
-import { getFileDirFromPath, getTagUrl } from "@/utils/navigation";
+import { getFileDirFromPath } from "@/utils/navigation";
 
 interface Props {
 	class?: string;
@@ -15,7 +15,6 @@ interface Props {
 	url: string;
 	published: Date;
 	updated?: Date;
-	tags: string[];
 	category: string | null;
 	image: string;
 	description: string;
@@ -30,7 +29,6 @@ const {
 	url,
 	published,
 	category,
-	tags,
 	image,
 	description,
 	pinned,
@@ -41,10 +39,7 @@ const className = Astro.props.class;
 const coverLoading = index === 0 ? "eager" : "lazy";
 
 const remarkPluginFrontmatter = await getPostRenderMetadata(entry);
-const minutes = remarkPluginFrontmatter.minutes as number | undefined;
 const basePath = getFileDirFromPath(entry.filePath || "");
-const minuteLabel =
-	minutes === 1 ? i18n(I18nKey.minuteCount) : i18n(I18nKey.minutesCount);
 const words = remarkPluginFrontmatter.words as number | undefined;
 const wordLabel =
 	words === 1 ? i18n(I18nKey.wordCount) : i18n(I18nKey.wordsCount);
@@ -92,36 +87,16 @@ const wordLabel =
           {words} {wordLabel}
         </span>
       )}
-      {minutes != null && (
-        <span class="hero-card-meta-item inline-flex items-center gap-2 text-xs whitespace-nowrap">
-          <span class="hero-card-meta-icon-box"><Icon name="material-symbols:schedule-outline-rounded" class="hero-card-meta-icon size-3.5" /></span>
-          {minutes} {minuteLabel}
-        </span>
-      )}
     </div>
 
     <div class="hero-card-desc text-sm line-clamp-1 md:line-clamp-2 xl:line-clamp-3 text-center sm:text-left">
       {description || remarkPluginFrontmatter.excerpt}
     </div>
-
-    {tags.length > 0 && (
-      <div class="hero-card-tags flex flex-nowrap gap-2 overflow-hidden justify-center sm:justify-start">
-        {tags.map((tag) => (
-          <a
-            href={getTagUrl(tag)}
-            aria-label={`View all posts with the ${tag.trim()} tag`}
-            class="hero-card-tag shrink-0 rounded-md px-2 py-0.5 text-xs whitespace-nowrap bg-(--btn-regular-bg)"
-          >
-            # {tag.trim()}
-          </a>
-        ))}
-      </div>
-    )}
   </div>
 
   {
     image && (
-      <div class="hero-card-side hidden sm:block relative w-[30%] shrink-0 my-3 mr-3 rounded-(--radius-large) overflow-hidden z-10">
+      <div class="hero-card-side hidden sm:block absolute inset-y-0 right-0 z-10 w-[44%]">
         <CoverImage
           src={image}
           basePath={basePath}
@@ -157,7 +132,7 @@ const wordLabel =
 <style is:global>
   /* =============================================================
    * Hero 文章卡片（参考 ThriveX-Blog ArticleLayout/Classics）：
-   * 封面图统一在右侧（内嵌圆角）+ 文字区落在半透明卡片底色上
+   * 封面贴齐卡片右侧，左缘渐隐到卡片底色
    * ============================================================= */
   .post-card-wrapper.hero-card {
     height: 160px;
@@ -183,8 +158,7 @@ const wordLabel =
     color: var(--juejin-text-primary);
   }
   .hero-card-desc,
-  .hero-card-meta-item,
-  .hero-card-tag {
+  .hero-card-meta-item {
     color: var(--juejin-text-secondary);
   }
   .hero-card-meta-icon {
@@ -201,8 +175,7 @@ const wordLabel =
     border-radius: 0.375rem;
     background: var(--btn-regular-bg);
   }
-  a.hero-card-meta-item:hover,
-  a.hero-card-tag:hover {
+  a.hero-card-meta-item:hover {
     color: var(--primary);
   }
 
@@ -220,6 +193,16 @@ const wordLabel =
     .post-card-wrapper.hero-card {
       height: 13rem;
     }
+  }
+
+  @media (min-width: 640px) {
+    .hero-card.has-cover .hero-card-content {
+      width: 64%;
+    }
+  }
+
+  .hero-card-side {
+    mask-image: linear-gradient(to right, transparent, black 45%);
   }
 
   .hero-card-side-img,
