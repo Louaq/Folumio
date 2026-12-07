@@ -113,7 +113,7 @@ export const PlayerPreview = memo(function PlayerPreview({
 			{/* Song info + lyrics */}
 			<div className="audio-player-info">
 				<div className="audio-player-song-name" title={track?.name}>
-					{track?.name || "No track"}
+					{track?.name || "—"}
 				</div>
 				<div className="audio-player-artist" title={track?.artist}>
 					{track?.artist || ""}

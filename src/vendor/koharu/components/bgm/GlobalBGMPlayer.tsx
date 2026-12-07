@@ -141,46 +141,12 @@ export default function GlobalBGMPlayer({ songsUrl }: GlobalBGMPlayerProps) {
 	const role = useRole(context, { role: "dialog" });
 	const { getFloatingProps } = useInteractions([dismiss, role]);
 
-	const renderPanelContent = () => {
+	const renderPlaylist = () => {
 		if (loading) {
 			return (
-				<output className="audio-player audio-player-loading bgm-panel-player">
-					<div className="audio-player-preview">
-						<div className="audio-player-disc-wrapper" aria-hidden="true">
-							<div className="bgm-panel-placeholder bgm-panel-placeholder-cover" />
-						</div>
-						<div className="audio-player-info">
-							<div className="audio-player-song-name bgm-panel-loading-label">
-								<div className="audio-player-spinner" />
-								<span>{t("audio.loading")}</span>
-							</div>
-							<div className="audio-player-artist" aria-hidden="true">
-								<span className="bgm-panel-placeholder bgm-panel-placeholder-artist" />
-							</div>
-						</div>
-					</div>
-					<div className="audio-player-controls" aria-hidden="true">
-						<div className="audio-player-buttons">
-							{[0, 1, 2, 3].map((button) => (
-								<span
-									key={button}
-									className="bgm-panel-placeholder bgm-panel-placeholder-button"
-								/>
-							))}
-						</div>
-						<div className="audio-player-progress" />
-					</div>
-					<div className="audio-player-playlist" aria-hidden="true">
-						<div className="audio-player-tabs">
-							<span className="bgm-panel-placeholder bgm-panel-placeholder-tab" />
-							<span className="bgm-panel-placeholder bgm-panel-placeholder-tab" />
-						</div>
-						<div className="audio-player-song-list bgm-panel-placeholder-list">
-							{[0, 1, 2, 3].map((row) => (
-								<span key={row} className="bgm-panel-placeholder" />
-							))}
-						</div>
-					</div>
+				<output className="audio-player-playlist audio-player-loading bgm-playlist-status">
+					<span className="audio-player-spinner" aria-hidden="true" />
+					<span>{t("audio.loading")}</span>
 				</output>
 			);
 		}
@@ -188,7 +154,7 @@ export default function GlobalBGMPlayer({ songsUrl }: GlobalBGMPlayerProps) {
 		if (error) {
 			return (
 				<div
-					className="audio-player audio-player-error bgm-panel-player"
+					className="audio-player-playlist audio-player-error bgm-playlist-status"
 					role="alert"
 				>
 					<span>{t("audio.loadError", { error })}</span>
@@ -205,54 +171,59 @@ export default function GlobalBGMPlayer({ songsUrl }: GlobalBGMPlayerProps) {
 
 		if (tracks.length === 0) {
 			return (
-				<div className="audio-player audio-player-empty bgm-panel-player">
+				<div className="audio-player-playlist audio-player-empty bgm-playlist-status">
 					<span>{t("audio.empty")}</span>
 				</div>
 			);
 		}
 
 		return (
-			<div className="audio-player not-prose bgm-panel-player bgm-panel-ready">
-				<PlayerPreview
-					track={currentTrack}
-					playing={player.state.playing}
-					timeStore={player.timeStore}
-					lrcContainerHeight={64}
-					reserveLyrics
-				/>
-				<MediaControls
-					playing={player.state.playing}
-					loading={player.state.loading}
-					mode={player.state.mode}
-					volume={player.state.volume}
-					muted={player.state.muted}
-					timeStore={player.timeStore}
-					onTogglePlay={player.togglePlay}
-					onPrev={player.prevTrack}
-					onNext={player.nextTrack}
-					onSeek={player.seek}
-					onSetMode={player.setMode}
-					onSetVolume={player.setVolume}
-					onToggleMute={player.toggleMute}
-				/>
-				{player.state.error && (
-					<p className="koharu-playback-error" role="alert">
-						{player.state.error}
-					</p>
-				)}
-				<PlayerPlaylist
-					tracks={tracks}
-					groups={groups}
-					currentIndex={player.state.currentIndex}
-					timeStore={player.timeStore}
-					activeTab={activeTab}
-					onTabChange={setActiveTab}
-					onTrackSelect={player.play}
-					onSeek={player.seek}
-				/>
-			</div>
+			<PlayerPlaylist
+				tracks={tracks}
+				groups={groups}
+				currentIndex={player.state.currentIndex}
+				timeStore={player.timeStore}
+				activeTab={activeTab}
+				onTabChange={setActiveTab}
+				onTrackSelect={player.play}
+				onSeek={player.seek}
+			/>
 		);
 	};
+
+	const renderPanelContent = () => (
+		<div className="audio-player not-prose bgm-panel-player">
+			<PlayerPreview
+				track={currentTrack}
+				playing={player.state.playing}
+				timeStore={player.timeStore}
+				lrcContainerHeight={64}
+				reserveLyrics
+			/>
+			<MediaControls
+				playing={player.state.playing}
+				loading={player.state.loading}
+				playbackDisabled={tracks.length === 0}
+				mode={player.state.mode}
+				volume={player.state.volume}
+				muted={player.state.muted}
+				timeStore={player.timeStore}
+				onTogglePlay={player.togglePlay}
+				onPrev={player.prevTrack}
+				onNext={player.nextTrack}
+				onSeek={player.seek}
+				onSetMode={player.setMode}
+				onSetVolume={player.setVolume}
+				onToggleMute={player.toggleMute}
+			/>
+			{player.state.error && (
+				<p className="koharu-playback-error" role="alert">
+					{player.state.error}
+				</p>
+			)}
+			{renderPlaylist()}
+		</div>
+	);
 
 	return (
 		<LazyMotionProvider>
@@ -279,10 +250,7 @@ export default function GlobalBGMPlayer({ songsUrl }: GlobalBGMPlayerProps) {
 									: { duration: 0.18, ease: "easeOut" }
 							}
 						>
-							<div
-								className="bgm-panel rounded-2xl shadow-xl"
-								aria-busy={loading}
-							>
+							<div className="bgm-panel rounded-2xl shadow-xl">
 								{/* Close button */}
 								<button
 									type="button"

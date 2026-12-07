@@ -20,6 +20,7 @@ import type { PlayMode } from "@/vendor/koharu/store/player";
 export interface MediaControlsProps {
 	playing: boolean;
 	loading: boolean;
+	playbackDisabled?: boolean;
 	mode: PlayMode;
 	volume: number;
 	muted: boolean;
@@ -62,6 +63,7 @@ function getVolumeIcon(volume: number, muted: boolean): string {
 export const MediaControls = memo(function MediaControls({
 	playing,
 	loading,
+	playbackDisabled = false,
 	mode,
 	volume,
 	muted,
@@ -89,6 +91,13 @@ export const MediaControls = memo(function MediaControls({
 			Math.min(1, (e.clientX - rect.left) / rect.width),
 		);
 		onSeek(ratio * timeStore.getDuration());
+	};
+
+	const handleProgressKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+		const ct = timeStore.getCurrentTime();
+		const dur = timeStore.getDuration();
+		if (e.key === "ArrowRight") onSeek(Math.min(dur, ct + 5));
+		else if (e.key === "ArrowLeft") onSeek(Math.max(0, ct - 5));
 	};
 
 	const cycleMode = () => {
@@ -119,6 +128,7 @@ export const MediaControls = memo(function MediaControls({
 						type="button"
 						className="audio-player-btn"
 						onClick={onPrev}
+						disabled={playbackDisabled}
 						title={t("media.prevTrack")}
 						aria-label={t("media.prevTrack")}
 					>
@@ -132,6 +142,7 @@ export const MediaControls = memo(function MediaControls({
 						loading && "loading",
 					)}
 					onClick={onTogglePlay}
+					disabled={playbackDisabled}
 					title={playing ? t("media.pause") : t("media.play")}
 					aria-label={playing ? t("media.pause") : t("media.play")}
 				>
@@ -148,6 +159,7 @@ export const MediaControls = memo(function MediaControls({
 						type="button"
 						className="audio-player-btn"
 						onClick={onNext}
+						disabled={playbackDisabled}
 						title={t("media.nextTrack")}
 						aria-label={t("media.nextTrack")}
 					>
@@ -189,18 +201,14 @@ export const MediaControls = memo(function MediaControls({
 				ref={sliderRef}
 				className="audio-player-progress"
 				role="slider"
-				tabIndex={0}
+				tabIndex={playbackDisabled ? -1 : 0}
+				aria-disabled={playbackDisabled || undefined}
 				aria-valuemin={0}
 				aria-valuemax={Math.floor(timeStore.getDuration())}
 				aria-valuenow={Math.floor(timeStore.getCurrentTime())}
 				aria-label={t("media.progress")}
-				onClick={handleProgressClick}
-				onKeyDown={(e) => {
-					const ct = timeStore.getCurrentTime();
-					const dur = timeStore.getDuration();
-					if (e.key === "ArrowRight") onSeek(Math.min(dur, ct + 5));
-					else if (e.key === "ArrowLeft") onSeek(Math.max(0, ct - 5));
-				}}
+				onClick={playbackDisabled ? undefined : handleProgressClick}
+				onKeyDown={playbackDisabled ? undefined : handleProgressKeyDown}
 			>
 				<div
 					ref={progressBarRef}
