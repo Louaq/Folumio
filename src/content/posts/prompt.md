@@ -4,7 +4,7 @@ published: 2026-09-21 14:04:00
 updated: 2026-10-10 17:53:00
 description: "整理部分学术prompt"
 category: prompt
-image: /assets/coverImage/1.webp
+image: /assets/coverImage/2.webp
 tags: [科研作图,润色]
 pinned: true
 ---
