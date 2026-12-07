@@ -1,7 +1,7 @@
 ---
 title: 消除文章的不均匀空白
 published: 2026-11-21
-description: "文章排版"
+description: "结合实例识别论文排版中的不均匀空白，涵盖段末寡行、结果图、流程图、章节标题、表格和公式。"
 category: 文章排版
 tags: [科研作图,润色]
 pinned: true

@@ -5,7 +5,7 @@ expires: 2026-08-31 23:59:59
 mathjax: true
 category: 模板
 tags: [Response Template]
-description: 回复审稿人模板
+description: "提供可在线预览的逐点回复模板，供论文修回时参考审稿意见与作者回复的编排格式。"
 image: /assets/coverImage/1.webp
 pinned: true
 ---

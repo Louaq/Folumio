@@ -66,6 +66,10 @@ const wordLabel =
       {title}
     </a>
 
+    <div class="hero-card-desc text-sm line-clamp-1 md:line-clamp-2 xl:line-clamp-3 text-center sm:text-left">
+      {description || remarkPluginFrontmatter.excerpt}
+    </div>
+
     <div class="hero-card-meta flex flex-nowrap items-center gap-4 overflow-hidden justify-center sm:justify-start">
       <span class="hero-card-meta-item inline-flex items-center gap-2 text-xs whitespace-nowrap">
         <span class="hero-card-meta-icon-box"><Icon name="fa6-regular:calendar" class="hero-card-meta-icon size-3.5" /></span>
@@ -87,10 +91,6 @@ const wordLabel =
           {words} {wordLabel}
         </span>
       )}
-    </div>
-
-    <div class="hero-card-desc text-sm line-clamp-1 md:line-clamp-2 xl:line-clamp-3 text-center sm:text-left">
-      {description || remarkPluginFrontmatter.excerpt}
     </div>
   </div>
 
@@ -119,10 +119,15 @@ const wordLabel =
 
   {
     pinned && (
-      <div class="hero-card-pin absolute top-2 left-2 z-30 flex items-center gap-1 rounded-md px-2 py-0.5 font-bold bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-sm shadow-orange-500/30">
-        <Icon name="material-symbols:pinboard" class="text-base" />
-        <span class="text-xs">{i18n(I18nKey.pinned)}</span>
-      </div>
+      <svg
+        class="hero-card-pin absolute top-0 left-0 z-30 size-7 text-(--primary) opacity-60"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        role="img"
+        aria-label={i18n(I18nKey.pinned)}
+      >
+        <path d="M0 0H20L0 20Z" />
+      </svg>
     )
   }
 
@@ -198,6 +203,11 @@ const wordLabel =
   @media (min-width: 640px) {
     .hero-card.has-cover .hero-card-content {
       width: 64%;
+    }
+
+    .hero-card.has-cover .hero-card-desc {
+      /* Reserve the 8 percentage points where the content overlaps the cover. */
+      margin-inline-end: 12.5%;
     }
   }
 

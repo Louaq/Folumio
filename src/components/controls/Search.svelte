@@ -34,7 +34,6 @@ const MEILISEARCH_INDEX_NAME =
 
 /** 检索结果条目（doSearch / loadMore 共用的归一化结构） */
 interface SearchHit {
-	image: string;
 	author: string;
 	published: string;
 	url: string;
@@ -215,7 +214,6 @@ const queryMeilisearch = async (
 				limit: hitsPerPage,
 				offset: pageIndex * hitsPerPage,
 				attributesToRetrieve: [
-					"image",
 					"author",
 					"published",
 					"title",
@@ -235,7 +233,6 @@ const queryMeilisearch = async (
 		const excerptRaw = content.replace(/\s+/g, " ").trim().slice(0, 180);
 		return {
 			url: hit.url as string,
-			image: hit.image as string,
 			author: hit.author as string,
 			published: hit.published as string,
 			title: highlightText((hit.title as string) ?? "", keyword),
@@ -542,9 +539,6 @@ onDestroy(() => {
 							onclick={(e) => handleResultClick(e, item.url)}
 							onmouseenter={() => (activeIndex = idx)}
 						>
-							{#if item.image}
-								<img class="search-thumbnail" src={item.image} alt="" width="96" height="96" loading="lazy" />
-							{/if}
 							<div class="search-content">
 								<div class="search-result-heading">
 									<div class="search-title">{@html item.title}</div>
@@ -817,10 +811,7 @@ onDestroy(() => {
 		opacity: 0.7;
 	}
 	.search-item {
-		display: flex;
-		align-items: center;
-		gap: 20px;
-		min-height: 152px;
+		display: block;
 		padding: 16px 20px;
 		border-radius: 12px;
 		text-decoration: none;
@@ -832,17 +823,6 @@ onDestroy(() => {
 	.search-item:focus-visible {
 		border-color: var(--primary);
 		background: color-mix(in oklch, var(--primary) 4%, transparent);
-	}
-	.search-thumbnail {
-		width: 96px;
-		height: 96px;
-		object-fit: cover;
-		border-radius: 8px;
-		flex-shrink: 0;
-	}
-	.search-content {
-		flex: 1;
-		min-width: 0;
 	}
 	.search-result-heading {
 		display: flex;
@@ -872,8 +852,7 @@ onDestroy(() => {
 		padding: 0;
 	}
 	@media (max-width: 480px) {
-		.search-item { gap: 12px; padding: 12px; }
-		.search-thumbnail { width: 64px; height: 64px; }
+		.search-item { padding: 12px; }
 		.search-result-heading { align-items: flex-start; gap: 8px; }
 	}
 

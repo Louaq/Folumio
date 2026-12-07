@@ -2,7 +2,7 @@
 title: 学术提示词
 published: 2026-09-21 14:04:00
 updated: 2026-10-10 17:53:00
-description: "整理部分学术prompt"
+description: "整理科研绘图与论文写作常用的提示词，涵盖生成配图、压缩英文篇幅、中译英，以及让中英文表述更自然。"
 category: prompt
 image: /assets/coverImage/2.webp
 tags: [科研作图,润色]
