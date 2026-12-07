@@ -40,6 +40,12 @@
 }
 
 /* Capsule layout adapted from cosZone/astro-koharu's Header and Navigator. */
+@property --navbar-visibility {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
 #navbar {
   width: 100%;
   max-width: var(--page-width);
@@ -50,12 +56,14 @@
   #navbar { padding-inline: 16px; }
 }
 #navbar > div {
-  background: color-mix(in oklch, var(--card-bg) 94%, transparent) !important;
+  --navbar-background-color: var(--card-bg);
+  --navbar-background-opacity: 94%;
+  background: color-mix(in oklch, var(--navbar-background-color) calc(var(--navbar-visibility) * var(--navbar-background-opacity)), transparent) !important;
   border-radius: 999px !important;
   border: none !important;
   backdrop-filter: blur(16px) !important;
-  box-shadow: 0 4px 12px color-mix(in oklch, var(--primary) 10%, transparent);
-  transition: background-color 200ms, box-shadow 200ms, color 200ms;
+  box-shadow: 0 4px 12px color-mix(in oklch, var(--primary) calc(var(--navbar-visibility) * 10%), transparent);
+  transition: --navbar-visibility 200ms;
   transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -64,7 +72,8 @@
 }
 
 :root.dark #navbar > div {
-  background: var(--card-bg) !important;
+  --navbar-background-color: var(--page-bg);
+  --navbar-background-opacity: 100%;
 }
 
 #navbar .navbar-row {
@@ -262,9 +271,8 @@
 }
 
 #top-row #navbar.top-app-bar--transparent > div {
-  background: transparent !important;
+  --navbar-visibility: 0;
   backdrop-filter: none !important;
-  box-shadow: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

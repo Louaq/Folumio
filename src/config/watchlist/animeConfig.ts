@@ -2,16 +2,6 @@ import type { WatchlistItem } from "./types";
 
 export const animeItems: WatchlistItem[] = [
 	{
-		title: "仙逆",
-		cover: "https://ss1.tupinayun.cn/autoupload/pzwl0/20261119/OZPn/0X0/236rOCbFjyopEXftSzj25c.webp",
-		type: "anime",
-		status: "watching",
-		rating: 8.9,
-		startDate: "2025-02-24",
-		tags: ["动作", "动画", " 奇幻"],
-		enabled: true,
-	},
-	{
 		title: "吞噬星空 第5季",
 		cover: "https://ss1.tupinayun.cn/autoupload/pzwl0/20261119/Sz8n/0X0/0DGuKhxAHWKfTx2igqgSvX.webp",
 		type: "anime",

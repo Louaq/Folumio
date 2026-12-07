@@ -1,7 +1,7 @@
 import svelte from "@astrojs/svelte";
 import react from "@astrojs/react";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
-import swup from "@swup/astro";
+import createSwupIntegration from "@swup/astro";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
@@ -37,6 +37,37 @@ const swupContainers = [
 	"#swup-container",
 	"#left-sidebar-wrapper",
 ];
+
+function swup(options) {
+	const integration = createSwupIntegration(options);
+	const moduleId = "virtual:folumio-swup";
+	const resolvedId = "\0" + moduleId;
+	return {
+		...integration,
+		hooks: {
+			"astro:config:setup": (params) => {
+				integration.hooks["astro:config:setup"]({
+					...params,
+					// Load the generated script from the site layout instead of every page.
+					injectScript(_stage, content) {
+						params.updateConfig({
+							vite: {
+								plugins: [
+									{
+										name: "folumio:swup-script",
+										resolveId: (id) => (id === moduleId ? resolvedId : null),
+										load: (id) => (id === resolvedId ? content : null),
+									},
+								],
+							},
+						});
+					},
+				});
+			},
+		},
+	};
+}
+
 const collapsibleConfig = expressiveCodeConfig.pluginCollapsible;
 const collapsibleOptions =
 	collapsibleConfig?.enable === true
@@ -136,7 +167,6 @@ export default defineConfig({
 					"person-outline",
 					"person-outline-rounded",
 					"pinboard",
-					"radio-button-partial-outline",
 					"satellite-alt-outline",
 					"schedule-outline-rounded",
 					"sell-outline",

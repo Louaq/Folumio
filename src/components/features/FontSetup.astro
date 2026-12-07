@@ -2,6 +2,11 @@
 import { Font } from "astro:assets";
 import { siteConfig } from "@/config";
 
+interface Props {
+	includeCodeFont?: boolean;
+}
+
+const { includeCodeFont = true } = Astro.props;
 const { font: fontConfig } = siteConfig;
 
 // 正文字体（本地托管，按 unicode-range 加载切片）
@@ -24,7 +29,7 @@ const codeCssVariable = fontConfig.code
 	 * fontConfig.preload 只管这一个字体：它是单文件（~39KB），预加载有意义。
 	 */
 }
-{fontConfig.enable && (
+{fontConfig.enable && includeCodeFont && (
 	<Font cssVariable={codeCssVariable} preload={fontConfig.preload ?? true} />
 )}
 

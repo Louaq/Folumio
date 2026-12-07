@@ -11,10 +11,12 @@ interface Props {
 	class: string;
 }
 const className = Astro.props.class;
+const content = await Astro.slots.render("default");
+const hasKatex = /<span\b[^>]*\sclass="(?:[^"]*\s)?katex(?:\s[^"]*)?"/.test(content);
+const hasPdf = /<iframe\b[^>]*\sdata-pdf-viewer-src=/.test(content);
+const hasVideo = /<video-player\b[^>]*\sdata-video-src=/.test(content);
 ---
-<div class={`prose dark:prose-invert prose-base max-w-none! custom-md ${className}`}>
-    <slot/>
-</div>
-<KatexManager />
-<PdfEmbedRuntime />
-<VideoEmbedRuntime />
+<div class={`prose dark:prose-invert prose-base max-w-none! custom-md ${className}`} set:html={content} />
+{hasKatex && <KatexManager />}
+{hasPdf && <PdfEmbedRuntime />}
+{hasVideo && <VideoEmbedRuntime />}

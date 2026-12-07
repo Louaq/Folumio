@@ -37,7 +37,6 @@ const isHomePageCheck = isHomePage(Astro.url.pathname);
 
 const themeColor = siteConfig.themeColor.color;
 
-
 const pageType = isHomePageCheck ? "home" : postSlug ? "post" : "page";
 
 let pageTitle: string;
@@ -164,12 +163,10 @@ const collapsiblePreviewLines =
         "data-theme",
         isDark ? darkTheme : lightTheme
       );
-
       document.documentElement.dataset.expressiveDarkTheme = darkTheme;
       document.documentElement.dataset.expressiveLightTheme = lightTheme;
 
       document.documentElement.style.setProperty("--theme-color", themeColor);
-
     </script>
     <style
       define:vars={{
@@ -217,7 +214,7 @@ const collapsiblePreviewLines =
         function updateNavbarHeroOverlap() {
           const scrollTop = Math.max(document.body.scrollTop, document.documentElement.scrollTop);
           const navbar = document.getElementById("navbar");
-          if (!navbar) return; // The 404 layout has no app bar or banner.
+          if (!navbar) return;
           const banner = document.querySelector(".banner-stage");
           const bannerHeight = banner.getBoundingClientRect().height;
           const overBanner = scrollTop < Math.max(0, bannerHeight - 64);
@@ -262,5 +259,6 @@ const collapsiblePreviewLines =
 
 
 <script>
+  import "virtual:folumio-swup";
   import "@/utils/layout-init";
 </script>
