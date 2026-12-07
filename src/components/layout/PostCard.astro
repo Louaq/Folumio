@@ -61,16 +61,16 @@ const wordLabel =
   <div class="hero-card-content relative z-20 w-full flex flex-col justify-between h-full pt-9 pb-5 px-5 sm:px-8">
     <a
       href={url}
-      class="hero-card-title my-1 font-bold text-lg md:text-xl line-clamp-1 text-center sm:text-left"
+      class="hero-card-title my-1 font-bold text-lg md:text-xl line-clamp-1 text-left"
     >
       {title}
     </a>
 
-    <div class="hero-card-desc text-sm line-clamp-1 md:line-clamp-2 xl:line-clamp-3 text-center sm:text-left">
+    <div class="hero-card-desc text-sm line-clamp-1 md:line-clamp-2 xl:line-clamp-3 text-left">
       {description || remarkPluginFrontmatter.excerpt}
     </div>
 
-    <div class="hero-card-meta flex flex-nowrap items-center gap-4 overflow-hidden justify-center sm:justify-start">
+    <div class="hero-card-meta flex flex-nowrap items-center gap-4 overflow-hidden justify-start">
       <span class="hero-card-meta-item inline-flex items-center gap-2 text-xs whitespace-nowrap">
         <span class="hero-card-meta-icon-box"><Icon name="fa6-regular:calendar" class="hero-card-meta-icon size-3.5" /></span>
         {formatDateToYYYYMMDD(published)}
