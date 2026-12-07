@@ -12,7 +12,9 @@ export const siteConfig: SiteConfig = {
 		waves: true, // 是否显示横幅底部波浪，false 关闭
 		desktop: [
 			"/assets/coverImage/2.webp",
-			"/assets/coverImage/3.webp", 
+			"/assets/coverImage/1.webp",
+			"/assets/coverImage/3.webp",
+			"/assets/coverImage/4.webp", 
 			"/assets/coverImage/5.webp", 
 			"/assets/coverImage/7.webp",
 			"/assets/coverImage/8.webp",
