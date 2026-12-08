@@ -23,47 +23,4 @@
     }
 }
 
-/* 移动端文章封面图（.banner-container）性能优化 */
-@media (max-width: 1023px) {
-    .banner-container {
-        transform: translateZ(0);
-        -webkit-transform: translateZ(0);
-        will-change: transform, opacity;
-
-        contain: layout style paint;
-
-        backface-visibility: hidden;
-        -webkit-backface-visibility: hidden;
-    }
-
-    /* 移动端图片优化 - 只针对装饰性图片 */
-    .banner-container img:not(.interactive):not([onclick]):not([data-clickable]) {
-        image-rendering: -webkit-optimize-contrast;
-        image-rendering: crisp-edges;
-
-        -webkit-user-drag: none;
-        -khtml-user-drag: none;
-        -moz-user-drag: none;
-        -o-user-drag: none;
-
-        pointer-events: none;
-    }
-
-    /* 交互式图片保持可点击 */
-    .banner-container img.interactive,
-    .banner-container img[onclick],
-    .banner-container img[data-clickable] {
-        pointer-events: auto;
-        cursor: pointer;
-    }
-}
-
-/* 移动端横屏优化 */
-@media (max-width: 1023px) and (orientation: landscape) {
-    .banner-container {
-        height: 60vh;
-        min-height: 300px;
-    }
-}
-
 }
