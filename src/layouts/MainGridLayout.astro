@@ -117,14 +117,14 @@ const gridCols = isSingleColumnLayout
   }
 
   :root:not(.dark):has(body[data-page-type="post"]) {
-    background-color: #f9f9f9 !important;
+    background-color: var(--page-bg) !important;
   }
   :root:not(.dark) body[data-page-type="post"] {
-    background-color: #f9f9f9 !important;
+    background-color: var(--page-bg) !important;
   }
 
   :root:not(.dark):has(body[data-white-bg="true"]) {
-    background-color: #f9f9f9 !important;
+    background-color: var(--page-bg) !important;
   }
   body[data-white-bg="true"] {
     background-color: transparent !important;

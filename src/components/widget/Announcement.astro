@@ -1,5 +1,4 @@
 ---
-import { Icon } from "astro-icon/components";
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
 import { announcementConfig } from "@/config/announcementConfig";
 import I18nKey from "@/i18n/i18nKey";
@@ -16,19 +15,6 @@ const style = Astro.props.style;
 ---
 
 <!-- 组件显示现在由sidebarLayoutConfig统一控制，无需检查config.enable -->
-<WidgetLayout id="announcement" class={className} style={style}>
-  <div>
-    <div class="flex items-center gap-1.5 mb-2 text-lg">
-      <Icon
-        name="announcement"
-        class="shrink-0 size-[1.05em]"
-        aria-hidden="true"
-      />
-      <span class="flex-1 min-w-0 font-bold text-neutral-900 dark:text-neutral-100 truncate">
-        {config.title || i18n(I18nKey.announcement)}
-      </span>
-    </div>
-
-    <div class="text-neutral-600 dark:text-neutral-300 leading-relaxed" set:html={config.content} />
-  </div>
+<WidgetLayout name={config.title || i18n(I18nKey.announcement)} id="announcement" class={className} style={style}>
+  <div class="text-neutral-600 dark:text-neutral-300 leading-relaxed" set:html={config.content} />
 </WidgetLayout>

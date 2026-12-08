@@ -116,6 +116,7 @@ export type ProfileLinkItem = {
 	name: string;
 	url: string;
 	icon: string;
+	color?: string;
 };
 
 export type ProfileStatItem = {
@@ -126,7 +127,6 @@ export type ProfileStatItem = {
 
 export type ProfileConfig = {
 	avatar?: string;
-	cover?: string;
 	name: string;
 	bio?: string;
 	level?: string;

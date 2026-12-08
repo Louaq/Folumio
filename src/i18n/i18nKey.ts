@@ -11,6 +11,7 @@ enum I18nKey {
 
 	tags = "tags",
 	categories = "categories",
+	siteCategories = "siteCategories",
 	tableOfContents = "tableOfContents",
 	tocEmpty = "tocEmpty",
 

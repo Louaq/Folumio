@@ -14,6 +14,7 @@ export const zh_CN: Translation = {
 
 	[Key.tags]: "标签",
 	[Key.categories]: "分类",
+	[Key.siteCategories]: "本站分类",
 	[Key.tableOfContents]: "目录",
 	[Key.tocEmpty]: "当前页面没有目录",
 
@@ -104,7 +105,7 @@ export const zh_CN: Translation = {
 	[Key.today]: "今天",
 
 	// 站点运行时间
-	[Key.siteRuntime]: "站点运行时间",
+	[Key.siteRuntime]: "运行时间",
 	[Key.siteRuntimeUnitDay]: "天",
 	[Key.siteRuntimeUnitYear]: "年",
 	[Key.siteRuntimeUnitMonth]: "月",

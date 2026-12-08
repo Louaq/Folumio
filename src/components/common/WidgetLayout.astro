@@ -6,34 +6,24 @@ import { i18n } from "@/i18n/translation";
 interface Props {
 	id: string;
 	name?: string;
-	icon?: string;
-	iconScale?: boolean;
 	isCollapsed?: boolean;
 	collapsedHeight?: string;
 	class?: string;
 	style?: string;
 }
-const { id, name, icon, iconScale, isCollapsed, collapsedHeight, style } =
+const { id, name, isCollapsed, collapsedHeight, style } =
 	Astro.props;
 const className = Astro.props.class;
 ---
 <widget-layout data-id={id} data-is-collapsed={String(isCollapsed)} class={"pb-4 card-base " + className} style={style}>
     {name && (
-        <div class:list={[
-            "widget-title font-bold text-lg text-neutral-900 dark:text-neutral-100 relative mt-4 mb-2 flex items-center justify-between",
-            icon
-                ? "ml-4"
-                : "ml-8 before:w-1 before:h-4 before:rounded-md before:bg-(--primary) before:absolute before:left-[-16px] before:top-[5.5px]",
-        ]}>
-            <span class="widget-name flex items-center gap-1.5">
-                {icon && (
-                    <Icon
-                        name={icon}
-                        class:list={["shrink-0 size-[1.05em]", iconScale && "icon-scale"]}
-                        aria-hidden="true"
-                    />
-                )}
-                {name}
+        <div class="widget-title mx-4 mt-4 mb-2 flex items-center justify-between text-lg font-bold text-neutral-900 dark:text-neutral-100">
+            <span class="widget-name flex min-w-0 items-center gap-2">
+                <span class="flex shrink-0 gap-[3px]" aria-hidden="true">
+                    <span class="size-3 rounded-full bg-[#ffb638]"></span>
+                    <span class="size-3 rounded-full bg-[#ff6266]"></span>
+                </span>
+                <span class="truncate">{name}</span>
             </span>
             <slot name="title-icon" />
         </div>

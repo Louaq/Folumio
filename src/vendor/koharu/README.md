@@ -2,7 +2,7 @@
 
 Source: https://github.com/cosZone/astro-koharu
 
-Pinned revision: `329ce55513a8057708c93c11c5b8c096680ad83c`
+Pinned player revision: `329ce55513a8057708c93c11c5b8c096680ad83c`
 
 The imported code is licensed under AGPL-3.0; see [LICENSE](LICENSE). Original comments and source structure are retained. This directory is not covered by the host repository's MIT license.
 
@@ -19,3 +19,7 @@ Host adaptations (2026-11-07):
 - `src/styles/koharu-music.css` isolates upstream light/dark HSL theme tokens and positions the panel in this site's toolbar.
 
 The existing local library supplies one playlist. Multiple upstream playlist tabs appear only when multiple groups are supplied; sample songs and groups from the upstream demo are not copied.
+
+The desktop profile adapts the profile markup in [HomeInfo.astro](https://github.com/cosZone/astro-koharu/blob/main/src/components/layout/HomeInfo.astro) (blob `2ccafc6591dd8d8af539af00bf3e13f96b8a5e11`) and its rules in [sider.css](https://github.com/cosZone/astro-koharu/blob/main/src/styles/components/sider.css) (blob `2236b5b7416fe0d0f668d7b1fe49cacd9356b009`). Folumio supplies profile data, statistics, social links, and theme colors.
+
+The social tiles adapt [Social.astro](https://github.com/cosZone/astro-koharu/blob/main/src/components/layout/Social.astro) (blob `9ac1cee93eefc71ce3d6d8e670c1b045869de4ae`). Folumio supplies link behavior and supports its existing local SVG icons through CSS masks.

@@ -186,19 +186,6 @@
 }
 
 @layer utilities {
-  .icon-scale {
-    transform-origin: center;
-  }
-  @keyframes icon-scale {
-    0%,
-    100% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale(1.1);
-    }
-  }
-
   html {
     scrollbar-gutter: stable;
   }
@@ -251,7 +238,6 @@ body {
 }
 
 :root.dark .card-base {
-  border-color: rgba(255, 255, 255, 0.08);
   box-shadow: none !important;
 }
 
@@ -259,9 +245,6 @@ body {
   box-shadow: none !important;
 }
 
-:root.dark .enable-card-border .card-base {
-  border-color: rgba(255, 255, 255, 0.08) !important;
-}
 
 .card-base.card-plain,
 .card-base.card-plain:hover,
@@ -403,14 +386,6 @@ footer {
 input[type="text"],
 input[type="search"] {
   border-radius: 6px !important;
-}
-
-.widget-title::before,
-widget-layout .widget-title::before {
-  background-color: var(--juejin-primary) !important;
-  width: 3px !important;
-  height: 16px !important;
-  border-radius: 2px !important;
 }
 
 #post-cover {

@@ -15,7 +15,7 @@ interface Props {
 }
 const { class: className, style } = Astro.props;
 ---
-<WidgetLayout name={i18n(I18nKey.tags)} icon="material-symbols:sell" id="tags" class={className} style={style}>
+<WidgetLayout name={i18n(I18nKey.tags)} id="tags" class={className} style={style}>
 	<tag-cloud aria-label={i18n(I18nKey.tags)}>
 		{cloudTags.map((tag, index) => {
 			const y = 1 - 2 * (index + 0.5) / cloudTags.length;

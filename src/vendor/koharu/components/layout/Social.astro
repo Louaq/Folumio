@@ -1,0 +1,128 @@
+---
+// Adapted from cosZone/astro-koharu Social.astro. AGPL-3.0; see ../../LICENSE.
+import { Icon } from "astro-icon/components";
+import { url } from "@/utils/navigation";
+
+interface Props {
+	links: {
+		name: string;
+		icon: string;
+		color?: string;
+		href: string;
+		target?: "_blank";
+		rel: string;
+		skipSwup?: boolean;
+		isGitHub?: boolean;
+		encodedEmail?: string;
+	}[];
+}
+
+const { links } = Astro.props;
+const rows = Math.max(1, Math.ceil(links.length / 6));
+const columns = Math.ceil(links.length / rows);
+const openEmail = `
+  this.href = 'mailto:' + atob(this.dataset.encodedEmail);
+  this.removeAttribute('data-encoded-email');
+  this.removeAttribute('onclick');
+  this.click();
+  return false;
+`.replace(/\s+/g, " ").trim();
+---
+
+{links.length > 0 && (
+  <div class="home-social" style={`--social-columns: ${columns}`}>
+    {links.map((link) => (
+      <a
+        class="social-link"
+        style={link.color ? `--link-color: ${link.color}` : undefined}
+        href={link.href}
+        target={link.target}
+        rel={link.rel}
+        title={link.name}
+        aria-label={link.name}
+        data-github={link.isGitHub || undefined}
+        data-no-swup={link.skipSwup ? "" : undefined}
+        data-encoded-email={link.encodedEmail}
+        onclick={link.encodedEmail ? openEmail : undefined}
+      >
+        {link.icon.startsWith("/") ? (
+          <span
+            class="social-icon social-icon-mask"
+            style={`mask-image: url(${JSON.stringify(url(link.icon))})`}
+            aria-hidden="true"
+          ></span>
+        ) : (
+          <Icon name={link.icon} class="social-icon" aria-hidden="true" />
+        )}
+      </a>
+    ))}
+  </div>
+)}
+
+<style>
+  .home-social {
+    display: grid;
+    grid-template-columns: repeat(var(--social-columns), 2.125rem);
+    justify-content: center;
+    gap: 0.125rem;
+    margin-top: 0.375rem;
+  }
+
+  .social-link {
+    --social-ink: var(--link-color, var(--deep-text));
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    color: var(--social-ink);
+    transition: color 300ms;
+  }
+
+  .social-link::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--social-ink);
+    transform: translate(-100%, 100%);
+    transition: transform 300ms;
+  }
+
+  :global(.dark) .social-link[data-github] {
+    --social-ink: var(--deep-text);
+  }
+
+  .social-link:is(:hover, :focus-visible) {
+    color: var(--page-bg);
+  }
+
+  .social-link:is(:hover, :focus-visible)::before {
+    transform: translate(0, 0);
+  }
+
+  .social-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+
+  .social-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .social-icon-mask {
+    background-color: currentColor;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .social-link,
+    .social-link::before { transition: none; }
+  }
+</style>

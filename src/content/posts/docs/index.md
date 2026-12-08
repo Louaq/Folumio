@@ -351,7 +351,6 @@ themeColor: {
 export const profileConfig: ProfileConfig = {
   name: "山间笔记",
   avatar: "/assets/images/my-avatar.webp",
-  cover: "/assets/images/profile-cover.webp",
   bio: "记录写作与实验",
   links: [
     { name: "GitHub", icon: "/assets/images/github.svg", url: "https://github.com/your-name" },
