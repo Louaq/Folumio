@@ -1,0 +1,160 @@
+---
+import WidgetLayout from "@/components/common/WidgetLayout.astro";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+
+const { class: className, style } = Astro.props;
+---
+
+<WidgetLayout id="eye-clock" name={i18n(I18nKey.eyeClock)} class={className} style={style}>
+  <sidebar-clock class="block text-center" role="group" aria-label="当地时间">
+    <div class="clock-eyes" aria-hidden="true">
+      <span class="clock-eye"><span class="clock-pupil"></span></span>
+      <span class="clock-eye"><span class="clock-pupil"></span></span>
+    </div>
+    <time class="block">
+      <span class="clock-digits">
+        <span data-clock-part>--</span><span class="clock-colon">:</span><span data-clock-part>--</span><span class="clock-colon">:</span><span data-clock-part>--</span>
+      </span>
+      <span class="clock-date" data-clock-date></span>
+    </time>
+  </sidebar-clock>
+</WidgetLayout>
+
+<script>
+  const dateFormat = new Intl.DateTimeFormat("zh-CN", { dateStyle: "full" });
+
+  class SidebarClock extends HTMLElement {
+    #timer?: number;
+    #eyes!: NodeListOf<HTMLElement>;
+
+    connectedCallback() {
+      this.#eyes = this.querySelectorAll(".clock-eye");
+      this.#resetEyes();
+      const time = this.querySelector("time")!;
+      const digits = time.querySelectorAll("[data-clock-part]");
+      const date = time.querySelector("[data-clock-date]")!;
+
+      const update = () => {
+        const now = new Date();
+        const parts = [now.getHours(), now.getMinutes(), now.getSeconds()];
+        digits.forEach((digit, index) => {
+          digit.textContent = String(parts[index]).padStart(2, "0");
+        });
+        time.dateTime = now.toISOString();
+        date.textContent = dateFormat.format(now);
+      };
+
+      update();
+      this.#timer = window.setInterval(update, 1000);
+      window.addEventListener("pointermove", this.#followPointer, { passive: true });
+      document.documentElement.addEventListener("pointerleave", this.#resetEyes);
+      window.addEventListener("blur", this.#resetEyes);
+    }
+
+    disconnectedCallback() {
+      window.clearInterval(this.#timer);
+      window.removeEventListener("pointermove", this.#followPointer);
+      document.documentElement.removeEventListener("pointerleave", this.#resetEyes);
+      window.removeEventListener("blur", this.#resetEyes);
+    }
+
+    #followPointer = (event: PointerEvent) => {
+      if (event.pointerType === "touch" || this.offsetWidth === 0) return;
+
+      for (const eye of this.#eyes) {
+        const { left, top, width, height } = eye.getBoundingClientRect();
+        const x = event.clientX - (left + width / 2);
+        const y = event.clientY - (top + height / 2);
+        const scale = Math.min(1, width * 0.22 / Math.hypot(x, y));
+        eye.style.setProperty("--pupil-x", `${x * scale}px`);
+        eye.style.setProperty("--pupil-y", `${y * scale}px`);
+      }
+    };
+
+    #resetEyes = () => {
+      for (const eye of this.#eyes) {
+        eye.style.removeProperty("--pupil-x");
+        eye.style.removeProperty("--pupil-y");
+      }
+    };
+  }
+
+  if (!customElements.get("sidebar-clock")) {
+    customElements.define("sidebar-clock", SidebarClock);
+  }
+</script>
+
+<style>
+  .clock-eyes {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .clock-eye {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 33%, #fff 40%, #f3f5f7 70%, #dfe4e8);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 16%), inset 0 0 0 1px rgb(15 23 42 / 5%);
+  }
+
+  .clock-pupil {
+    position: relative;
+    width: 1.2rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #242a32, #06080b 70%);
+    transform: translate(var(--pupil-x, 0px), var(--pupil-y, 0px));
+    transition: transform 120ms ease-out;
+  }
+
+  .clock-pupil::after {
+    content: "";
+    position: absolute;
+    top: 21%;
+    left: 22%;
+    width: 31%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .clock-digits {
+    display: flex;
+    justify-content: center;
+    gap: 0.25rem;
+    color: #0875e1;
+    font-size: 2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+  }
+
+  .clock-colon { opacity: 0.4; }
+
+  .clock-date {
+    display: block;
+    min-height: 1.25rem;
+    margin-top: 0.375rem;
+    color: var(--content-meta);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  :global(.dark) .clock-digits { color: #75bfff; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .clock-pupil { transition: none; }
+  }
+</style>

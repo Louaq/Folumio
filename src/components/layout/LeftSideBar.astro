@@ -2,6 +2,7 @@
 import Announcement from "@/components/widget/Announcement.astro";
 import Categories from "@/components/widget/Categories.astro";
 import Profile from "@/components/widget/Profile.astro";
+import SidebarClock from "@/components/widget/SidebarClock.astro";
 import SiteRuntime from "@/components/widget/SiteRuntime.astro";
 import SiteStats from "@/components/widget/SiteStats.astro";
 import Tags from "@/components/widget/Tags.astro";
@@ -29,6 +30,7 @@ const pinnedComponents = isPostPage
 
 const componentMap = {
 	profile: Profile,
+	clock: SidebarClock,
 	announcement: Announcement,
 	categories: Categories,
 	tags: Tags,

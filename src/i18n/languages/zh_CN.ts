@@ -109,6 +109,7 @@ export const zh_CN: Translation = {
 	[Key.siteRuntimeUnitDay]: "天",
 	[Key.siteRuntimeUnitYear]: "年",
 	[Key.siteRuntimeUnitMonth]: "月",
+	[Key.eyeClock]: "眼睛时钟",
 
 	[Key.music]: "音乐",
 

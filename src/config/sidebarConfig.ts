@@ -20,13 +20,22 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			animationDelay: 0,
 		},
 		{
+			type: "clock",
+			enable: true,
+			showOnPostPage: false,
+			order: 3,
+			position: "top",
+			class: "onload-animation",
+			animationDelay: 0,
+		},
+		{
 			// 组件类型：站点运行时间组件
 			type: "runtime",
 			// 是否启用该组件
 			enable: true,
 			showOnPostPage: false,
 			// 组件显示顺序
-			order: 2,
+			order: 4,
 			// 组件位置
 			position: "top",
 			// CSS 类名
@@ -41,7 +50,7 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			enable: true,
 			showOnPostPage: false,
 			// 组件显示顺序
-			order: 3,
+			order: 2,
 			// 组件位置
 			position: "top",
 			// CSS 类名
@@ -55,7 +64,7 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			// 是否启用该组件
 			enable: true,
 			// 组件显示顺序
-			order: 4,
+			order: 5,
 			// 组件位置
 			position: "top",
 			// CSS 类名
