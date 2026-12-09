@@ -63,6 +63,11 @@ const wordLabel =
       href={url}
       class="hero-card-title my-1 font-bold text-lg md:text-xl line-clamp-1 text-left"
     >
+      {pinned && (
+        <span class="mr-1.5 inline-block rounded-md border bg-(--theme-color) px-1 py-px align-middle text-xs leading-4 whitespace-nowrap text-white">
+          {i18n(I18nKey.pinned)}
+        </span>
+      )}
       {title}
     </a>
 
@@ -114,20 +119,6 @@ const wordLabel =
       <div class="hidden sm:flex items-center justify-center w-14 shrink-0 my-3 mr-3 rounded-(--radius-large) bg-(--btn-regular-bg) hover:bg-(--btn-regular-bg-hover) text-(--primary)" aria-hidden="true">
         <Icon name="material-symbols:chevron-right" class="text-3xl" />
       </div>
-    )
-  }
-
-  {
-    pinned && (
-      <svg
-        class="hero-card-pin absolute top-0 left-0 z-30 size-7 text-(--primary) opacity-60"
-        viewBox="0 0 20 20"
-        fill="currentColor"
-        role="img"
-        aria-label={i18n(I18nKey.pinned)}
-      >
-        <path d="M0 0H20L0 20Z" />
-      </svg>
     )
   }
 

@@ -191,7 +191,6 @@ homeBanner: {
 | `profileConfig.ts` | 头像、简介、社交链接 |
 | `sidebarConfig.ts` | 侧边栏组件顺序与开关 |
 | `announcementConfig.ts` | 侧边栏公告 |
-| `popupConfig.ts` | 公告弹窗开关、标题、HTML 内容及显示时机（每次进入、仅一次、定时） |
 | `homeTopNoticeConfig.ts` | 首页顶部通知 |
 | `aboutConfig.ts` | 关于页内容 |
 | `essaysConfig.ts` | 随笔页标题、简介及随笔列表 |

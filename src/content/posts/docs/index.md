@@ -361,7 +361,7 @@ export const profileConfig: ProfileConfig = {
 
 要把这篇文档加到导航，在 `navBarConfig.ts` 的 `return { links }` 之前添加 `links.push({ name: "使用文档", url: "/posts/docs/" });`。刷新首页后点击「使用文档」，确认打开的是文章页。若还修改了 `footerConfig.ts` 的署名，同时检查页脚。
 
-如果只想隐藏侧栏公告，在 `sidebarConfig.ts` 找到 `type: "announcement"` 的那一项，设置 `enable: false`。刷新首页时，公告卡片应消失，个人卡片保留。若仍看见公告文字，确认它是否来自首页通知条或导航弹窗，这两处各有独立开关。
+如果只想隐藏侧栏公告，在 `sidebarConfig.ts` 找到 `type: "announcement"` 的那一项，设置 `enable: false`。刷新首页时，公告卡片应消失，个人卡片保留。首页通知条由 `homeTopNoticeConfig.ts` 单独控制。
 
 ### 阅读和字体
 
@@ -435,15 +435,12 @@ export const profileConfig: ProfileConfig = {
 
 状态支持 `watching`、`completed` 和 `plan_to_watch`。评分范围为 1–10；进度、日期、标签和置顶都可选。只有配置有效封面的示例才适合长期保留。
 
-### 三种公告如何选择
+### 公告展示位置
 
 | 场景 | 配置 | 适合内容 |
 | --- | --- | --- |
 | 侧栏 | `announcementConfig.ts` | 简短的常驻通知，还需启用对应侧栏组件 |
 | 首页列表上方 | `homeTopNoticeConfig.ts` | 多条通知轮播或引导链接，可配置时间间隔 |
-| 导航公告弹窗 | `popupConfig.ts` | 需要独立展示的通知，可配置 HTML 内容与触发时机 |
-
-弹窗的 `showMode` 支持 `always`、`once`、`scheduled` 和 `none`。选择定时模式时，在 `scheduledAt` 填写带时区偏移的时间，例如 `2026-01-15T10:00:00+08:00`。变更后用私密窗口检验首次访问时的表现。
 
 如果要在首页文章列表上方放一个「如何使用本主题」链接，把下面的对象放进 `homeTopNoticeConfig.items`。同时确认外层 `enable` 为 `true`。
 
