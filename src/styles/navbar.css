@@ -5,14 +5,6 @@
     will-change: transform;
 }
 
-@media (min-width: 1024px) {
-    #navbar-wrapper #navbar > div {
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-    }
-}
-
 @media (max-width: 1199px) {
     .navbar-icon {
         display: none !important;
@@ -39,7 +31,6 @@
 
 }
 
-/* Capsule layout adapted from cosZone/astro-koharu's Header and Navigator. */
 @property --navbar-visibility {
   syntax: "<number>";
   inherits: false;
@@ -47,24 +38,25 @@
 }
 
 #navbar {
+  --navbar-state-transition: 320ms cubic-bezier(0.2, 0, 0, 1);
   width: 100%;
-  max-width: var(--page-width);
-  margin-inline: auto;
-  padding: 8px;
 }
-@media (min-width: 768px) {
-  #navbar { padding-inline: 16px; }
+
+#navbar .navbar-inner {
+  max-width: 96rem;
 }
+
 #navbar > div {
   --navbar-background-color: var(--card-bg);
   --navbar-background-opacity: 94%;
   background: color-mix(in oklch, var(--navbar-background-color) calc(var(--navbar-visibility) * var(--navbar-background-opacity)), transparent) !important;
-  border-radius: 999px !important;
+  border-radius: 0 !important;
   border: none !important;
   backdrop-filter: blur(16px) !important;
   box-shadow: 0 4px 12px color-mix(in oklch, var(--primary) calc(var(--navbar-visibility) * 10%), transparent);
-  transition: --navbar-visibility 200ms;
-  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  transition:
+    --navbar-visibility var(--navbar-state-transition),
+    backdrop-filter var(--navbar-state-transition);
 }
 
 #navbar:not([data-ready]) > div {
@@ -90,10 +82,19 @@
 #navbar .navbar-brand-link {
   gap: 8px;
   padding: 0 16px;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--deep-text);
   justify-self: start;
+}
+
+#navbar .navbar-brand-link::before {
+  content: "";
+  width: 4px;
+  height: 1.25rem;
+  flex: none;
+  border-radius: 2px;
+  background: var(--primary);
 }
 
 #navbar .navbar-links {
@@ -133,9 +134,8 @@
   }
   #navbar .navbar-row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
-  #navbar .navbar-links { justify-content: start; }
 }
 
 @media (max-width: 1023px) {
@@ -275,9 +275,22 @@
   backdrop-filter: none !important;
 }
 
+#navbar[data-ready] :is(
+  .navbar-brand-link,
+  .navbar-menu-items > .dropdown-container > .btn-plain,
+  .navbar-util-no-hover,
+  .search-trigger,
+  #scheme-switch
+) {
+  transition:
+    color var(--navbar-state-transition),
+    transform 250ms ease,
+    background-color 200ms ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  #navbar > div {
-    transition: none;
+  #navbar {
+    --navbar-state-transition: 0s;
   }
 }
 

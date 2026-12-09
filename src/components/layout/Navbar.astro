@@ -36,9 +36,9 @@ const activeGroup = getActiveNavGroup(Astro.url.pathname, links.map((link) => {
 <div id="navbar" class="z-50 top-app-bar--transparent" data-is-home={isHomePageCheck}>
     <div class:list={[
         className,
-        "overflow-visible! relative h-13 mx-auto w-full",
+        "overflow-visible! relative h-16 w-full",
     ]}>
-        <div class="flex h-full w-full min-w-0 px-2 md:px-4">
+        <div class="navbar-inner mx-auto flex h-full w-full min-w-0 px-2 md:px-4">
         <div
             class:list={[
                 "navbar-row flex h-full w-full min-w-0 items-center gap-2 lg:gap-3 xl:gap-4",
