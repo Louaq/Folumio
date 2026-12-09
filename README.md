@@ -171,9 +171,9 @@ homeBanner: {
 
 ## 悬浮音乐
 
-- 入口：页面右下角音乐按钮，支持展开和收起；直接使用 [astro-koharu](https://github.com/cosZone/astro-koharu) 的 React 播放器组件和样式，源码位于 `src/vendor/koharu`（AGPL-3.0）
+- 页面右下角的音乐按钮可展开和收起播放器，组件位于 `src/components/controls/music`。
 - 播放：支持上一首、下一首、进度拖动、音量和播放列表；收起面板或站内切换页面时继续播放
-- 接口地址：固定使用同源 `/ncm`，由服务器反向代理到网易云兼容接口（适配层见 `src/utils/koharu-music-source.ts`）
+- 接口地址：固定使用同源 `/ncm`，由服务器反向代理到网易云兼容接口（适配层见 `src/utils/music-source.ts`）
 - 歌单：站点根路径 `/music.json`，由服务器上的 `scan.mjs` 生成，不在仓库内
 - 开发时 `/ncm`、`/music.json`、`/assets/music` 会被代理到线上站点（见 `astro.config.mjs`）
 - 歌单在首次展开面板时加载，桌面端和移动端均可使用
@@ -267,4 +267,4 @@ items: [
 
 ## 许可证
 
-[MIT](LICENSE)
+[MIT](LICENSE)。astro-koharu 衍生代码的来源和 AGPL-3.0 许可证见 [署名说明](LICENSES/astro-koharu.md)。

@@ -114,6 +114,28 @@ enum I18nKey {
 
 	// 音乐播放器
 	music = "music",
+	musicPlay = "musicPlay",
+	musicPause = "musicPause",
+	musicMute = "musicMute",
+	musicUnmute = "musicUnmute",
+	musicFullscreen = "musicFullscreen",
+	musicExitFullscreen = "musicExitFullscreen",
+	musicPictureInPicture = "musicPictureInPicture",
+	musicPlaybackSpeed = "musicPlaybackSpeed",
+	musicDownload = "musicDownload",
+	musicPrevTrack = "musicPrevTrack",
+	musicNextTrack = "musicNextTrack",
+	musicVolume = "musicVolume",
+	musicProgress = "musicProgress",
+	musicPlayModeOrder = "musicPlayModeOrder",
+	musicPlayModeRandom = "musicPlayModeRandom",
+	musicPlayModeLoop = "musicPlayModeLoop",
+	musicLoading = "musicLoading",
+	musicLoadError = "musicLoadError",
+	musicRetry = "musicRetry",
+	musicEmpty = "musicEmpty",
+	musicListTab = "musicListTab",
+	musicClosePanel = "musicClosePanel",
 
 	// 页脚访客计数
 	visitorSitePv = "visitorSitePv",

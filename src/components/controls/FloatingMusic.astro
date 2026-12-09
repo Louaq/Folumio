@@ -1,20 +1,20 @@
 ---
-import GlobalBGMPlayer from "@/vendor/koharu/components/bgm/GlobalBGMPlayer";
+import GlobalBGMPlayer from "./music/GlobalBGMPlayer";
 import { musicConfig } from "@/config/musicConfig";
 import { Icon } from "astro-icon/components";
 import { url } from "@/utils/navigation";
-import "@/styles/koharu-music.css";
+import "@/styles/music.css";
 ---
 
-<div class="koharu-music">
+<div class="floating-music">
   <button
     id="music-toggle"
     type="button"
-    class="koharu-music-toggle floating-control-button"
+    class="music-player-toggle floating-control-button"
     data-bgm-toggle
     aria-label="音乐播放器"
     aria-expanded="false"
-    aria-controls="koharu-bgm-panel"
+    aria-controls="music-player-panel"
   >
     <Icon name="ri:music-2-line" class="music-icon-closed" />
     <Icon name="ri:music-2-fill" class="music-icon-open" />
@@ -26,7 +26,7 @@ import "@/styles/koharu-music.css";
 </div>
 
 <script>
-  import { $bgmPanelOpen, toggleBgmPanel } from "@/vendor/koharu/store/bgm";
+  import { $bgmPanelOpen, toggleBgmPanel } from "./music/panel-state";
   const button = document.querySelector<HTMLButtonElement>("#music-toggle")!;
   button.onclick = toggleBgmPanel;
   $bgmPanelOpen.subscribe((open) =>
