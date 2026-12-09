@@ -116,12 +116,6 @@ export const zh_CN: Translation = {
 	[Key.musicPlay]: "播放",
 	[Key.musicPause]: "暂停",
 	[Key.musicMute]: "静音",
-	[Key.musicUnmute]: "取消静音",
-	[Key.musicFullscreen]: "全屏",
-	[Key.musicExitFullscreen]: "退出全屏",
-	[Key.musicPictureInPicture]: "画中画",
-	[Key.musicPlaybackSpeed]: "播放速度",
-	[Key.musicDownload]: "下载",
 	[Key.musicPrevTrack]: "上一曲",
 	[Key.musicNextTrack]: "下一曲",
 	[Key.musicVolume]: "音量 {percent}%",
@@ -133,7 +127,6 @@ export const zh_CN: Translation = {
 	[Key.musicLoadError]: "加载失败: {error}",
 	[Key.musicRetry]: "重试",
 	[Key.musicEmpty]: "暂无曲目",
-	[Key.musicListTab]: "列表 {index}",
 	[Key.musicClosePanel]: "关闭面板",
 
 	// 页脚访客计数

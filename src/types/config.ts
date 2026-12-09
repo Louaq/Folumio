@@ -119,17 +119,10 @@ export type ProfileLinkItem = {
 	color?: string;
 };
 
-export type ProfileStatItem = {
-	label: string;
-	value?: string;
-	href?: string;
-};
-
 export type ProfileConfig = {
 	avatar?: string;
 	name: string;
 	bio?: string;
-	stats?: ProfileStatItem[];
 	links: ProfileLinkItem[];
 };
 

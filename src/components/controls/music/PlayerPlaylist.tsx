@@ -1,7 +1,7 @@
 // Upstream: cosZone/astro-koharu, 329ce55513a8057708c93c11c5b8c096680ad83c.
 // AGPL-3.0; modified 2026-11-07: imports adapted to Folumio.
 /**
- * PlayerPlaylist — tab groups + song list with play icon, time display,
+ * PlayerPlaylist — title and song list with play icon, time display,
  * progress background on current track, and click-to-seek.
  *
  * Progress bar and time display are updated outside React's render cycle
@@ -12,27 +12,17 @@ import {
 	usePlaybackFormattedTime,
 	usePlaybackProgress,
 } from "./usePlaybackTime";
-import I18nKey from "@/i18n/i18nKey";
-import { i18n } from "@/i18n/translation";
 import { Icon } from "@iconify/react";
 import type { MetingSong } from "@/utils/meting";
 import type { PlaybackTimeStore } from "./playback-time-store";
 import { cn } from "@/utils/class-names";
 import { memo, useRef } from "react";
 
-export interface PlaylistGroup {
-	title?: string;
-	startIndex: number;
-	count: number;
-}
-
 interface PlayerPlaylistProps {
 	tracks: MetingSong[];
-	groups: PlaylistGroup[];
+	title: string;
 	currentIndex: number;
 	timeStore: PlaybackTimeStore;
-	activeTab: number;
-	onTabChange: (tab: number) => void;
 	onTrackSelect: (index: number) => void;
 	onSeek: (time: number) => void;
 }
@@ -44,32 +34,20 @@ function TrackTimeDisplay({ timeStore }: { timeStore: PlaybackTimeStore }) {
 
 export const PlayerPlaylist = memo(function PlayerPlaylist({
 	tracks,
-	groups,
+	title,
 	currentIndex,
 	timeStore,
-	activeTab,
-	onTabChange,
 	onTrackSelect,
 	onSeek,
 }: PlayerPlaylistProps) {
-	const showTabs =
-		groups.length > 1 || (groups.length === 1 && groups[0].title);
-	const activeGroup = groups[activeTab] || groups[0];
-	const visibleTracks = activeGroup
-		? tracks.slice(
-				activeGroup.startIndex,
-				activeGroup.startIndex + activeGroup.count,
-			)
-		: tracks;
-
 	const progressBgRef = useRef<HTMLDivElement>(null);
 	usePlaybackProgress(timeStore, progressBgRef);
 
 	const handleClick = (
 		e: React.MouseEvent<HTMLButtonElement>,
-		globalIdx: number,
+		index: number,
 	) => {
-		if (globalIdx === currentIndex) {
+		if (index === currentIndex) {
 			// Click on current track → seek by position percentage
 			const rect = e.currentTarget.getBoundingClientRect();
 			const ratio = Math.max(
@@ -78,42 +56,36 @@ export const PlayerPlaylist = memo(function PlayerPlaylist({
 			);
 			onSeek(ratio * timeStore.getDuration());
 		} else {
-			onTrackSelect(globalIdx);
+			onTrackSelect(index);
 		}
 	};
 
 	return (
 		<div className="audio-player-playlist">
-			{/* Tab headers */}
-			{showTabs && (
+			{title && (
 				<div className="audio-player-tabs" role="tablist">
-					{groups.map((g, i) => (
-						<button
-							key={`${g.title ?? "playlist"}-${g.startIndex}`}
-							type="button"
-							role="tab"
-							aria-selected={i === activeTab}
-							className={cn("audio-player-tab", i === activeTab && "active")}
-							onClick={() => onTabChange(i)}
-						>
-							{g.title || i18n(I18nKey.musicListTab).replace("{index}", String(i + 1))}
-						</button>
-					))}
+					<button
+						type="button"
+						role="tab"
+						aria-selected="true"
+						className="audio-player-tab active"
+					>
+						{title}
+					</button>
 				</div>
 			)}
 
 			{/* Song list */}
 			<div className="audio-player-song-list">
-				{visibleTracks.map((track, localIdx) => {
-					const globalIdx = (activeGroup?.startIndex ?? 0) + localIdx;
-					const isCurrent = globalIdx === currentIndex;
+				{tracks.map((track, index) => {
+					const isCurrent = index === currentIndex;
 
 					return (
 						<button
 							key={track.url}
 							type="button"
 							className={cn("audio-player-song-item", isCurrent && "current")}
-							onClick={(e) => handleClick(e, globalIdx)}
+							onClick={(e) => handleClick(e, index)}
 						>
 							{/* Progress background for current track */}
 							{isCurrent && (
@@ -124,7 +96,7 @@ export const PlayerPlaylist = memo(function PlayerPlaylist({
 								/>
 							)}
 							<span className="audio-player-song-index">
-								{isCurrent ? <Icon icon="ri:play-fill" /> : localIdx + 1}
+								{isCurrent ? <Icon icon="ri:play-fill" /> : index + 1}
 							</span>
 							<span className="audio-player-song-title">{track.name}</span>
 							<span className="audio-player-song-artist">

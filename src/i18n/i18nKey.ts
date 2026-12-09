@@ -117,12 +117,6 @@ enum I18nKey {
 	musicPlay = "musicPlay",
 	musicPause = "musicPause",
 	musicMute = "musicMute",
-	musicUnmute = "musicUnmute",
-	musicFullscreen = "musicFullscreen",
-	musicExitFullscreen = "musicExitFullscreen",
-	musicPictureInPicture = "musicPictureInPicture",
-	musicPlaybackSpeed = "musicPlaybackSpeed",
-	musicDownload = "musicDownload",
 	musicPrevTrack = "musicPrevTrack",
 	musicNextTrack = "musicNextTrack",
 	musicVolume = "musicVolume",
@@ -134,7 +128,6 @@ enum I18nKey {
 	musicLoadError = "musicLoadError",
 	musicRetry = "musicRetry",
 	musicEmpty = "musicEmpty",
-	musicListTab = "musicListTab",
 	musicClosePanel = "musicClosePanel",
 
 	// 页脚访客计数

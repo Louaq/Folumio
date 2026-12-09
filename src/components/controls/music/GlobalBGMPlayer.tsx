@@ -11,7 +11,7 @@
  */
 
 import { musicConfig } from "@/config/musicConfig";
-import { PlayerPlaylist, type PlaylistGroup } from "./PlayerPlaylist";
+import { PlayerPlaylist } from "./PlayerPlaylist";
 import { PlayerPreview } from "./PlayerPreview";
 import { MediaControls } from "./MediaControls";
 import {
@@ -31,7 +31,7 @@ import { type LocalMusicTrack, resolveLocalPlaylist } from "@/utils/music-source
 import { useStore } from "@nanostores/react";
 import { AnimatePresence, domAnimation, LazyMotion, m } from "motion/react";
 import { useEffect, useState } from "react";
-import { $bgmPanelOpen, $bgmPlaying, closeBgmPanel } from "./panel-state";
+import { $bgmPanelOpen, closeBgmPanel } from "./panel-state";
 import "./icons";
 
 interface GlobalBGMPlayerProps {
@@ -44,10 +44,8 @@ export default function GlobalBGMPlayer({ songsUrl }: GlobalBGMPlayerProps) {
 	const motionDisabled = useMotionLevel() === "reduced";
 
 	const [tracks, setTracks] = useState<LocalMusicTrack[]>([]);
-	const [groups, setGroups] = useState<PlaylistGroup[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
-	const [activeTab, setActiveTab] = useState(0);
 	const [retryKey, setRetryKey] = useState(0);
 
 	const [playlistRequested, setPlaylistRequested] = useState(false);
@@ -69,13 +67,6 @@ export default function GlobalBGMPlayer({ songsUrl }: GlobalBGMPlayerProps) {
 				const allTracks = await resolveLocalPlaylist(songsUrl);
 				if (!cancelled) {
 					setTracks(allTracks);
-					setGroups([
-						{
-							title: musicConfig.playlistTitle,
-							startIndex: 0,
-							count: allTracks.length,
-						},
-					]);
 					setLoading(false);
 				}
 			} catch (err) {
@@ -96,17 +87,11 @@ export default function GlobalBGMPlayer({ songsUrl }: GlobalBGMPlayerProps) {
 
 	// Audio hook at top level — Audio element persists across panel open/close
 	const player = useAudioPlayer(tracks);
-	useEffect(() => {
-		$bgmPlaying.set(player.state.playing);
-		return () => $bgmPlaying.set(false);
-	}, [player.state.playing]);
 	const currentTrack = tracks[player.state.currentIndex] ?? null;
-
-	const isHidden = false;
 
 	// floating-ui: dismiss on ESC / outside click
 	const { refs, context } = useFloating({
-		open: panelOpen && !isHidden,
+		open: panelOpen,
 		onOpenChange: (open) => {
 			if (!open) closeBgmPanel();
 		},
@@ -175,11 +160,9 @@ export default function GlobalBGMPlayer({ songsUrl }: GlobalBGMPlayerProps) {
 		return (
 			<PlayerPlaylist
 				tracks={tracks}
-				groups={groups}
+				title={musicConfig.playlistTitle}
 				currentIndex={player.state.currentIndex}
 				timeStore={player.timeStore}
-				activeTab={activeTab}
-				onTabChange={setActiveTab}
 				onTrackSelect={player.play}
 				onSeek={player.seek}
 			/>
@@ -223,7 +206,7 @@ export default function GlobalBGMPlayer({ songsUrl }: GlobalBGMPlayerProps) {
 	return (
 		<LazyMotion features={domAnimation}>
 			<AnimatePresence>
-				{isMounted && panelOpen && !isHidden && (
+				{isMounted && panelOpen && (
 					<FloatingFocusManager key="bgm-panel" context={context} modal={false}>
 						<m.div
 							ref={refs.setFloating}

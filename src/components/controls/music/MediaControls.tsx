@@ -1,10 +1,9 @@
 // Upstream: cosZone/astro-koharu, 329ce55513a8057708c93c11c5b8c096680ad83c.
 // AGPL-3.0; modified 2026-11-07: imports adapted to Folumio.
 /**
- * Shared media controls for audio and video players.
+ * Playback controls for the music player.
  *
  * Renders playback mode, prev/play/next, volume, and progress bar.
- * Accepts optional extra buttons (e.g. fullscreen) and conditional track buttons.
  *
  * Progress bar width is updated imperatively via ref (zero re-renders from timeupdate).
  */
@@ -33,9 +32,6 @@ export interface MediaControlsProps {
 	onSetMode: (mode: PlayMode) => void;
 	onSetVolume: (volume: number) => void;
 	onToggleMute: () => void;
-	showModeButton?: boolean;
-	showTrackButtons?: boolean;
-	extraButtons?: React.ReactNode;
 }
 
 const MODE_ICONS: Record<PlayMode, string> = {
@@ -73,9 +69,6 @@ export const MediaControls = memo(function MediaControls({
 	onSetMode,
 	onSetVolume,
 	onToggleMute,
-	showModeButton = true,
-	showTrackButtons = true,
-	extraButtons,
 }: MediaControlsProps) {
 	const volumeLabel = i18n(I18nKey.musicVolume).replace("{percent}", String(Math.round(volume * 100)));
 	const progressBarRef = useRef<HTMLDivElement>(null);
@@ -110,29 +103,25 @@ export const MediaControls = memo(function MediaControls({
 	return (
 		<div className="audio-player-controls">
 			<div className="audio-player-buttons">
-				{showModeButton && (
-					<button
-						type="button"
-						className="audio-player-btn"
-						onClick={cycleMode}
-						title={i18n(MODE_LABEL_KEYS[mode])}
-						aria-label={i18n(MODE_LABEL_KEYS[mode])}
-					>
-						<Icon icon={MODE_ICONS[mode]} />
-					</button>
-				)}
-				{showTrackButtons && (
-					<button
-						type="button"
-						className="audio-player-btn"
-						onClick={onPrev}
-						disabled={playbackDisabled}
-						title={i18n(I18nKey.musicPrevTrack)}
-						aria-label={i18n(I18nKey.musicPrevTrack)}
-					>
-						<Icon icon="ri:skip-back-line" />
-					</button>
-				)}
+				<button
+					type="button"
+					className="audio-player-btn"
+					onClick={cycleMode}
+					title={i18n(MODE_LABEL_KEYS[mode])}
+					aria-label={i18n(MODE_LABEL_KEYS[mode])}
+				>
+					<Icon icon={MODE_ICONS[mode]} />
+				</button>
+				<button
+					type="button"
+					className="audio-player-btn"
+					onClick={onPrev}
+					disabled={playbackDisabled}
+					title={i18n(I18nKey.musicPrevTrack)}
+					aria-label={i18n(I18nKey.musicPrevTrack)}
+				>
+					<Icon icon="ri:skip-back-line" />
+				</button>
 				<button
 					type="button"
 					className={cn(
@@ -152,20 +141,16 @@ export const MediaControls = memo(function MediaControls({
 						<Icon icon="ri:play-large-fill" />
 					)}
 				</button>
-				{showTrackButtons && (
-					<button
-						type="button"
-						className="audio-player-btn"
-						onClick={onNext}
-						disabled={playbackDisabled}
-						title={i18n(I18nKey.musicNextTrack)}
-						aria-label={i18n(I18nKey.musicNextTrack)}
-					>
-						<Icon icon="ri:skip-forward-line" />
-					</button>
-				)}
-
-				{extraButtons}
+				<button
+					type="button"
+					className="audio-player-btn"
+					onClick={onNext}
+					disabled={playbackDisabled}
+					title={i18n(I18nKey.musicNextTrack)}
+					aria-label={i18n(I18nKey.musicNextTrack)}
+				>
+					<Icon icon="ri:skip-forward-line" />
+				</button>
 
 				<div className="audio-player-volume-group">
 					<button
