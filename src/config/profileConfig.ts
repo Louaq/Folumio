@@ -4,7 +4,6 @@ export const profileConfig: ProfileConfig = {
 	avatar: "/assets/images/avatar.webp",
 	name: "Louaq",
 	bio: "晚来天欲雪,能饮一杯无",
-	level: "化神期",
 	links: [
 		{
 			name: "Email",
@@ -16,20 +15,20 @@ export const profileConfig: ProfileConfig = {
 			name: "GitHub",
 			icon: "ri:github-fill",
 			color: "#191717",
-			url: "#",
+			url: "https://github.com/Louaq",
 		},
-		{
-			name: "CSDN",
-			icon: "/assets/images/CSDN.24mmyqv-nyyoc.svg",
-			color: "#ce000d",
-			url: "#",
-		},
-		{
-			name: "Gitee",
-			icon: "/assets/images/Gitee.0jouzwjw2-b4e.svg",
-			color: "#c71d23",
-			url: "#",
-		},
+		// {
+		// 	name: "CSDN",
+		// 	icon: "/assets/images/CSDN.24mmyqv-nyyoc.svg",
+		// 	color: "#ce000d",
+		// 	url: "#",
+		// },
+		// {
+		// 	name: "Gitee",
+		// 	icon: "/assets/images/Gitee.0jouzwjw2-b4e.svg",
+		// 	color: "#c71d23",
+		// 	url: "#",
+		// },
 		{
 			name: "RSS",
 			icon: "ri:rss-line",

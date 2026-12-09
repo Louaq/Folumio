@@ -38,7 +38,6 @@ const essays = [...essaysConfig.items].sort((a, b) =>
 							<div class="essay-body">
 								<header class="essay-author">
 									<span class="essay-author-name">{profileConfig.name}</span>
-									{profileConfig.level && <span class="essay-author-level">{profileConfig.level}</span>}
 								</header>
 							<p class="essay-content">{essay.content}</p>
 							{essay.images && essay.images.length > 0 && (
@@ -115,14 +114,6 @@ const essays = [...essaysConfig.items].sort((a, b) =>
 	.essay-author-name {
 		color: var(--primary);
 		font-weight: 700;
-	}
-	.essay-author-level {
-		padding: 0 4px;
-		border: 1px solid currentColor;
-		border-radius: 3px;
-		color: var(--primary);
-		font-size: 0.75rem;
-		line-height: 1.5;
 	}
 	time {
 		display: block;

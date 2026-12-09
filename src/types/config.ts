@@ -129,7 +129,6 @@ export type ProfileConfig = {
 	avatar?: string;
 	name: string;
 	bio?: string;
-	level?: string;
 	stats?: ProfileStatItem[];
 	links: ProfileLinkItem[];
 };
