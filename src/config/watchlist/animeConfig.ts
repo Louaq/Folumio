@@ -2,6 +2,36 @@ import type { WatchlistItem } from "./types";
 
 export const animeItems: WatchlistItem[] = [
 	{
+		title: "雪中悍刀行",
+		cover: "https://ss1.tupinayun.cn/autoupload/pzwl0/20261210/nnGi/0X0/p2933477980.webp",
+		type: "anime",
+		status: "watching",
+		rating: 0.0,
+		startDate: "2026-12-17",
+		tags: ["剧情", "动作", "动画", "武侠", "古装"],
+		enabled: true,
+	},
+	{
+		title: "第一序列 第二季",
+		cover: "https://ss1.tupinayun.cn/autoupload/pzwl0/20261210/Ye4v/0X0/p2937733442.webp",
+		type: "anime",
+		status: "watching",
+		rating: 0.0,
+		startDate: "2026-12-17",
+		tags: ["动画"],
+		enabled: true,
+	},
+	{
+		title: "火旺",
+		cover: "https://ss1.tupinayun.cn/autoupload/pzwl0/20261210/BeRu/0X0/p2938044898.webp",
+		type: "anime",
+		status: "watching",
+		rating: 0.0,
+		startDate: "2026-12-05",
+		tags: ["动画", "奇幻"],
+		enabled: true,
+	},
+	{
 		title: "吞噬星空 第5季",
 		cover: "https://ss1.tupinayun.cn/autoupload/pzwl0/20261119/Sz8n/0X0/0DGuKhxAHWKfTx2igqgSvX.webp",
 		type: "anime",
