@@ -219,9 +219,18 @@ const jsonLd = {
     position: relative;
   }
 
+  .post-body {
+    --heading-scroll-margin: 8.5rem;
+  }
+
+  @media (min-width: 90rem) {
+    .post-body {
+      --heading-scroll-margin: 5rem;
+    }
+  }
+
   .post-body :global(.markdown-content :is(h1, h2, h3, h4, h5, h6)) {
-    /* Arrive just above the TOC's 120px reading line after pixel rounding. */
-    scroll-margin-top: 119px;
+    scroll-margin-top: var(--heading-scroll-margin);
   }
 
   #post-container :global(.onload-animation) {

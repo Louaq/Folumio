@@ -8,8 +8,8 @@ and are licensed under [AGPL-3.0](LICENSE).
   `heading-scroll-lock.ts` and `petal.ts`.
 - `src/styles/toc.css`.
 
-Folumio patched `useTocGlide.ts` to align
-the dyed thread with the current row's knot without spring animation, and
+Folumio patched `useTocGlide.ts` to follow reading progress from the current row's
+knot without spring animation, and
 `useHeadingTree.ts` to exclude Folumio's permalink from directory labels.
 The `motion-types.ts` file contains only the upstream motion types used here.
 

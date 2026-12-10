@@ -9,7 +9,7 @@
  *
  * @example
  * ```tsx
- * const { flat, activeIndex, subscribeFrame } = useReadingProgress(headings, 120);
+ * const { flat, activeIndex, subscribeFrame } = useReadingProgress(headings);
  * ```
  */
 
@@ -37,7 +37,7 @@ export interface ReadingProgress {
   subscribeFrame: (listener: ReadingFrameListener) => () => void;
 }
 
-export function useReadingProgress(headings: Heading[], offsetTop: number, enabled = true): ReadingProgress {
+export function useReadingProgress(headings: Heading[], enabled = true): ReadingProgress {
   const flat = useMemo(() => flattenHeadings(headings), [headings]);
   const order = useMemo(() => new Map(flat.map((heading, index) => [heading.id, index])), [flat]);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -80,6 +80,7 @@ export function useReadingProgress(headings: Heading[], offsetTop: number, enabl
     let starts: number[] = [];
     let chapterIndexes: number[] = [];
     let chapterStarts: number[] = [];
+    let offsetTop = 0;
     let end = 0;
     let currentIndex = -1;
     let frame = 0;
@@ -88,6 +89,8 @@ export function useReadingProgress(headings: Heading[], offsetTop: number, enabl
 
     const measure = () => {
       const box = article.getBoundingClientRect();
+      // Match the anchor landing point and account for browser pixel rounding.
+      offsetTop = Number.parseFloat(getComputedStyle(headingElements[0]).scrollMarginTop) + 1;
       visibleIndexes = headingElements.flatMap((element, index) => (element.getClientRects().length ? [index] : []));
       starts = visibleIndexes.map((index) => headingElements[index].getBoundingClientRect().top - box.top);
       const chapters = new Map<number, number>();
@@ -171,7 +174,7 @@ export function useReadingProgress(headings: Heading[], offsetTop: number, enabl
       observer.disconnect();
       visibilityObserver.disconnect();
     };
-  }, [flat, order, offsetTop, enabled]);
+  }, [flat, order, enabled]);
 
   return { flat, activeIndex, subscribeFrame };
 }

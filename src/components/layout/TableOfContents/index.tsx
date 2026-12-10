@@ -16,9 +16,6 @@ import { HeadingList } from './HeadingList';
 import { TocProvider } from './TocContext';
 import { TocGlide } from './TocGlide';
 
-// Constants
-const SCROLL_OFFSET_TOP = 120; // Offset for header height when detecting active heading
-
 interface TableOfContentsProps {
   /** Drawer navigation tracks only while it is open on a narrow viewport. */
   isDrawer?: boolean;
@@ -44,7 +41,6 @@ export function TableOfContents({
   const isMobile = useMediaQuery('(max-width: 992px)');
   const drawerOpen = useStore($isDrawerOpen);
   const { headings, toc, subscribeFrame } = useTocController({
-    offsetTop: SCROLL_OFFSET_TOP,
     defaultExpanded,
     enabled: isDrawer ? isMobile && drawerOpen : !isMobile,
   });

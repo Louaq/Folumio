@@ -89,7 +89,7 @@ function createTocGlide(nav: HTMLElement, parts: TocGlideParts): TocGlideControl
     passedRows = rows.map((element) => element.hasAttribute('data-passed'));
     parts.thread.setAttribute('d', ribbon.d);
     parts.tail.setAttribute('d', ribbon.d);
-    // Dash lengths in the ribbon's own units, so the dyed stretch ends exactly under the petal.
+    // Express the dyed stretch in the ribbon's own length units.
     parts.tail.setAttribute('pathLength', String(ribbon.length || 1));
     parts.tail.style.strokeDasharray = String(ribbon.length);
     const svg = parts.thread.ownerSVGElement;
@@ -110,38 +110,41 @@ function createTocGlide(nav: HTMLElement, parts: TocGlideParts): TocGlideControl
     return latest.chapterId === id ? (latest.chapterProgress ?? 0) : 0;
   };
 
-  const updateReadout = (visible: HTMLElement) => {
+  const paintProgress = (visible: HTMLElement, index: number) => {
+    const progress = readFraction(visible);
+    const end = ribbon.ends[index];
+    const knotLength = ribbon.lengthAt(knots[index]);
+    const start = Math.min(end, Math.max(ribbon.starts[index], knotLength));
+    const along = start + (end - start) * progress;
+    parts.tail.style.strokeDashoffset = String(ribbon.length - along);
+
     const readout = visible.parentElement?.querySelector<HTMLElement>('.toc-section-progress');
     if (!readout) return;
-    const percent = String(Math.round(readFraction(visible) * 100));
+    const percent = String(Math.round(progress * 100));
     if (readout.getAttribute('aria-valuenow') !== percent) {
       readout.setAttribute('aria-valuenow', percent);
     }
   };
 
-  /** Position the wash on the current row and end the dyed thread at its knot. */
+  /** Anchor the wash at the current title and start the dyed thread at its knot. */
   const paint = () => {
     const visible = visibleRow();
     if (!visible || ribbon.length === 0) return;
     const index = rows.indexOf(visible);
     const { top, bottom } = boxes[index];
-    const knotLength = ribbon.lengthAt(knots[index]);
-    const at = Math.min(ribbon.ends[index], Math.max(ribbon.starts[index], knotLength));
-    const point = ribbon.pointAt(at);
     const lane = ribbon.pointAt(ribbon.lengthAt((top + bottom) / 2)).x;
     parts.wash.style.translate = `0 ${top}px`;
     parts.wash.style.left = `${lane + WASH_GAP}px`;
     parts.wash.style.height = `${bottom - top}px`;
-    parts.petal.style.translate = `${point.x}px ${point.y}px`;
-    parts.tail.style.strokeDashoffset = String(ribbon.length - at);
-    rows.forEach((element, index) => {
-      const passed = knots[index] < point.y - 1;
-      if (passedRows[index] !== passed) {
-        passedRows[index] = passed;
+    parts.petal.style.translate = `${boxes[index].x}px ${knots[index]}px`;
+    rows.forEach((element, rowIndex) => {
+      const passed = rowIndex < index;
+      if (passedRows[rowIndex] !== passed) {
+        passedRows[rowIndex] = passed;
         element.toggleAttribute('data-passed', passed);
       }
     });
-    updateReadout(visible);
+    paintProgress(visible, index);
   };
 
   /** Brings the current row back into view, unless the reader has the pointer on the list. */
@@ -175,7 +178,7 @@ function createTocGlide(nav: HTMLElement, parts: TocGlideParts): TocGlideControl
     setProgress(progress) {
       latest = progress;
       const visible = visibleRow();
-      if (visible) updateReadout(visible);
+      if (visible && ribbon.length > 0) paintProgress(visible, rows.indexOf(visible));
     },
     moveTo(id) {
       measureRows();
