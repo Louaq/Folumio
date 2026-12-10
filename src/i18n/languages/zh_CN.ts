@@ -17,6 +17,7 @@ export const zh_CN: Translation = {
 	[Key.siteCategories]: "本站分类",
 	[Key.tableOfContents]: "目录",
 	[Key.tocEmpty]: "当前页面没有目录",
+	[Key.tocSectionProgress]: "章节阅读进度",
 
 	// 公告栏
 	[Key.announcement]: "公告",

@@ -1,4 +1,3 @@
-import { initPostPageTOC } from "./toc";
 import { initPostRendering } from "./rendering";
 
 function initPostShare(post: HTMLElement): void {
@@ -47,6 +46,5 @@ export function initPostPage(post: HTMLElement): void {
 	initPostShare(post);
 	initCustomScrollbar();
 
-	initPostPageTOC();
 	initPostRendering(post);
 }

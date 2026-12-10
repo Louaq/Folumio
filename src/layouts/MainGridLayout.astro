@@ -30,9 +30,6 @@ const {
 const isPostPageCheck = postSlug !== undefined;
 const bannerMetadata = await Astro.slots.render("banner-metadata");
 const isSingleColumnLayout = hideSidebar || isPostPageCheck;
-const PostPageTOC = isPostPageCheck
-	? (await import("@components/layout/PostPageTOC.astro")).default
-	: null;
 
 const gridCols = isSingleColumnLayout
 	? "grid-cols-1"
@@ -84,7 +81,6 @@ const gridCols = isSingleColumnLayout
                     {isPostPageCheck ? (
                         <div class="post-content-layout">
                             <div class="min-w-0"><slot /></div>
-                            {PostPageTOC && <PostPageTOC />}
                         </div>
                     ) : <slot />}
                 </div>
@@ -135,14 +131,12 @@ const gridCols = isSingleColumnLayout
     grid-column: 1 / -1;
     max-width: calc(var(--page-width) - 18rem);
     margin-inline: auto;
+    overflow: clip;
   }
 
   @media (min-width: 90rem) {
     body[data-page-type="post"] #swup-container {
       overflow: visible;
-    }
-    .post-content-layout {
-      position: relative;
     }
   }
 

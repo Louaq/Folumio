@@ -158,10 +158,6 @@ const setup = () => {
 			)
 			.forEach((element) => element.classList.remove("onload-animation"));
 		document.documentElement.classList.remove("is-reload");
-		if (window.PostPageTOC) {
-			window.PostPageTOC.manager?.cleanup();
-			window.PostPageTOC.manager = null;
-		}
 		const isHomePage = pathsEqual(visit.to.url, url("/"));
 		const toPathname = new URL(visit.to.url, window.location.href).pathname;
 		const isPostPage = /\/posts\/.+/.test(toPathname);

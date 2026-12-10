@@ -14,6 +14,7 @@ enum I18nKey {
 	siteCategories = "siteCategories",
 	tableOfContents = "tableOfContents",
 	tocEmpty = "tocEmpty",
+	tocSectionProgress = "tocSectionProgress",
 
 	// 公告栏
 	announcement = "announcement",

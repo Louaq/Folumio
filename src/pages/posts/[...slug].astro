@@ -11,6 +11,7 @@ import { getResolvedPostPath } from "@utils/navigation";
 import { Icon } from "astro-icon/components";
 import qrcode from "qrcode-generator";
 import PostMetadata from "@/components/layout/PostMeta.astro";
+import PostPageTOC from "@/components/layout/PostPageTOC.astro";
 import PostStaleNoticeBanner from "@/components/layout/PostStaleNoticeBanner.astro";
 import { profileConfig } from "@/config/profileConfig";
 import { siteConfig } from "@/config/siteConfig";
@@ -126,9 +127,14 @@ const jsonLd = {
       )}
 
 
-      <Markdown class="mb-6 markdown-content onload-animation">
-        <Content />
-      </Markdown>
+      <div class="post-reading-layout">
+        <PostPageTOC />
+        <article class="post-body">
+          <Markdown class="mb-6 markdown-content onload-animation">
+            <Content />
+          </Markdown>
+        </article>
+      </div>
       
 
       {
@@ -209,6 +215,15 @@ const jsonLd = {
 </MainGridLayout>
 
 <style>
+  .post-reading-layout {
+    position: relative;
+  }
+
+  .post-body :global(.markdown-content :is(h1, h2, h3, h4, h5, h6)) {
+    /* Arrive just above the TOC's 120px reading line after pixel rounding. */
+    scroll-margin-top: 119px;
+  }
+
   #post-container :global(.onload-animation) {
     animation: none;
     opacity: 1;
