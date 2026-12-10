@@ -132,6 +132,12 @@ import { KoharuPostTOC } from "./KoharuPostTOC";
   overscroll-behavior: contain;
 }
 
+@media (width < 90rem) {
+  .koharu-toc-wrap {
+    display: none;
+  }
+}
+
 @media (min-width: 90rem) {
   .koharu-toc-wrap {
     position: absolute;

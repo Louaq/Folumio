@@ -22,7 +22,9 @@ export const siteConfig: SiteConfig = {
 			"/assets/coverImage/12.webp",
 
 		],
-		mobile: "/assets/images/banner-mobile.webp",
+		mobile: [
+			"/assets/images/banner-mobile.webp",
+		],
 		switchInterval: 10000, // 轮播间隔，单位毫秒，须大于 0
 	},
 	site_url: "https://louaq.io",
