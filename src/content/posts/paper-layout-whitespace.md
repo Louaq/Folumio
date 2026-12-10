@@ -30,7 +30,7 @@ image: /assets/coverImage/4.webp
 
 最早的寡行问题来源于报社中发行的多栏铅字报纸。在早期铅活字排印时代，报社为了在有限的纸张版面上塞进更多资讯，普遍采用窄栏多列排布（这一点其实跟今天CVPR、ICCV的双栏论文版式如出一辙）。当时的排字工人在拼版时发现，一旦某一段落的收尾短句单独甩到下一栏顶端，或者段落末尾只零星挂着一两个短词，在观感上非常不美观；西方印刷行当甚至为此留下了一句行话，把孤悬在栏顶或页首的末行称作「有过去、却没有未来」的寡行（widow），把独留在栏底的首行称作「有未来却没有过去」的孤行（orphan），而段末单字挂尾则被称为矮行（runt）。当然，我们没有必要去纠结学术上这些定义是什么，在本文中统称为「寡行问题」。
 
-最常见的寡行问题莫过于下面这种情况：每一段的结尾冒出了一个「小尾巴」：![提升AI顶会投稿美感的六大焚决_4_叫我Alonzo就好了_来自小红书网页版](http://nons.fukit.cn/autoupload/pzwl0/20261121/oMRi/879X363/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_4_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
+最常见的寡行问题莫过于下面这种情况：每一段的结尾冒出了一个「小尾巴」：![提升AI顶会投稿美感的六大焚决_4_叫我Alonzo就好了_来自小红书网页版](http://ss1.tupinayun.cn/autoupload/pzwl0/20261121/oMRi/879X363/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_4_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
 
 > **图例（第03页）** 左图中，段落末行只剩 “steps.” 和 “loss.”。右图通过精简措辞，将这两个词收回上一行。
 
@@ -46,7 +46,7 @@ image: /assets/coverImage/4.webp
 
 值得注意的是，寡行问题并不仅仅是小尾巴这么简单，它还有几种不同的变式。大家请看：
 
-![提升AI顶会投稿美感的六大焚决_6_叫我Alonzo就好了_来自小红书网页版](http://nons.fukit.cn/autoupload/pzwl0/20261121/dUuV/880X370/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_6_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
+![提升AI顶会投稿美感的六大焚决_6_叫我Alonzo就好了_来自小红书网页版](http://ss1.tupinayun.cn/autoupload/pzwl0/20261121/dUuV/880X370/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_6_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
 
 > **图例（第05页）** 左图的下一栏顶部只有上一段的最后一行。右图调整换行后，下一栏顶部保留了上一段的两行。
 
@@ -70,7 +70,7 @@ image: /assets/coverImage/4.webp
 
 废话少说，大家可以直接看一看下面的图例：
 
-![提升AI顶会投稿美感的六大焚决_8_叫我Alonzo就好了_来自小红书网页版](http://nons.fukit.cn/autoupload/pzwl0/20261121/iTW0/884X368/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_8_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
+![提升AI顶会投稿美感的六大焚决_8_叫我Alonzo就好了_来自小红书网页版](http://ss1.tupinayun.cn/autoupload/pzwl0/20261121/iTW0/884X368/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_8_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
 
 > **图例（第07页）** 并排比较 FID vs. Steps 和 Latency vs. Length。左版两幅子图大小、高度不一，图例遮挡曲线。右版将子图对齐，并把图例移到绘图区的空白位置。
 
@@ -98,7 +98,7 @@ image: /assets/coverImage/4.webp
 
 大家可以先看看下面两组流程图的对比：
 
-![提升AI顶会投稿美感的六大焚决_10_叫我Alonzo就好了_来自小红书网页版](http://nons.fukit.cn/autoupload/pzwl0/20261121/YunO/885X335/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_10_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
+![提升AI顶会投稿美感的六大焚决_10_叫我Alonzo就好了_来自小红书网页版](http://ss1.tupinayun.cn/autoupload/pzwl0/20261121/YunO/885X335/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_10_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
 
 > **图例（第09页）** 左图的组件沿顶部和右侧呈 L 形排列，中间留下大块空白。右图将组件放入两个并排的矩形模块，分别表示时空编码和流引导生成。
 
@@ -119,7 +119,7 @@ image: /assets/coverImage/4.webp
 
 说句实在话，sections和subsections这类不均匀空白问题是我最不能理解的。视觉效果上，其实可以很直观地看到左边明显比右边要混乱得多，当然，也不排除部分研究者对于LaTeX语法本身不够熟悉的原因。
 
-![提升AI顶会投稿美感的六大焚决_11_叫我Alonzo就好了_来自小红书网页版](http://nons.fukit.cn/autoupload/pzwl0/20261121/SWTx/599X350/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_11_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
+![提升AI顶会投稿美感的六大焚决_11_叫我Alonzo就好了_来自小红书网页版](http://ss1.tupinayun.cn/autoupload/pzwl0/20261121/SWTx/599X350/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_11_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
 
 > **图例（第10页）** 左图把 Datasets、Evaluation Metrics 和 Implementation Details 排成独立的三级标题，留出多处标题间隔。右图将它们改成段首加粗标签。
 
@@ -129,7 +129,7 @@ image: /assets/coverImage/4.webp
 
 如果你希望的只是在渲染出来的PDF大纲中能够看到章节顺序，`\paragraph`同样是能够渲染出顺序的。除非你有强迫症，一定需要不同层级对应固定长度的缩进，不然个人觉得没有必要。更何况很多paper为了节省篇幅，都会把`\paragraph`变成`\noindent \textbf`这样的命令，来进一步极致地压缩整体的篇幅占用——说明所谓大纲只是小部分的需求，大部分情况是无人在意的。
 
-![提升AI顶会投稿美感的六大焚决_13_叫我Alonzo就好了_来自小红书网页版](http://nons.fukit.cn/autoupload/pzwl0/20261121/7QYn/887X380/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_13_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
+![提升AI顶会投稿美感的六大焚决_13_叫我Alonzo就好了_来自小红书网页版](http://ss1.tupinayun.cn/autoupload/pzwl0/20261121/7QYn/887X380/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_13_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
 
 > **图例（第12页）** 左图中，等宽字体术语使首段出现明显的词间空白，列表也有较大的缩进和条目间距。右图改用普通文字表述，并收紧列表间距。
 
@@ -148,7 +148,7 @@ image: /assets/coverImage/4.webp
 
 可以说是继流程图和结果图之后，第三大频繁出现的不均匀空白问题。当然，这个地方其实并不是所有不美观都是由空白导致的，只是我们通过空白区域这个统一的量纲去看，能够更好地理解这个问题。
 
-![提升AI顶会投稿美感的六大焚决_14_叫我Alonzo就好了_来自小红书网页版](http://nons.fukit.cn/autoupload/pzwl0/20261121/yO4s/886X414/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_14_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
+![提升AI顶会投稿美感的六大焚决_14_叫我Alonzo就好了_来自小红书网页版](http://ss1.tupinayun.cn/autoupload/pzwl0/20261121/yO4s/886X414/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_14_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
 
 > **图例（第13页）** 左版的表 1 字号偏小，表 2 字号偏大且两侧留白明显。右版将表 1 的数据集名称独立为分组表头，并让两张表使用相近的字号、对齐版心边缘。
 
@@ -162,7 +162,7 @@ image: /assets/coverImage/4.webp
 
 这里第二个表格其实还展现出了另一个很常见的问题，那就是图表的边距没有尽量去和页边距对齐。
 
-![提升AI顶会投稿美感的六大焚决_16_叫我Alonzo就好了_来自小红书网页版](http://nons.fukit.cn/autoupload/pzwl0/20261121/NXKS/885X525/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_16_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
+![提升AI顶会投稿美感的六大焚决_16_叫我Alonzo就好了_来自小红书网页版](http://ss1.tupinayun.cn/autoupload/pzwl0/20261121/NXKS/885X525/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_16_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
 
 > **图例（第15页）** 两版都展示各 Transformer 块的注意力熵。左版的曲线图较小，且插在段落中间，图的两侧留有明显空白。右版将图放在章节标题上方，并将图和图注的整体宽度对齐版心。
 
@@ -179,7 +179,7 @@ image: /assets/coverImage/4.webp
 1. 公式太长，已经超出了页边距。
 2. 一个比较常见但容易被忽视的情况：公式本身的长度并没有太长，却不多不少地把公式序号挤到了右下角，这一点可以说是公式排版不同于图表排版的一个常见坑：图表排版非常简单，只需要把图表缩放，恰好对准页边距即可。但是在数学公式的排版上，宽度其实要略小于页边距，因为还要给渲染出的数学序号留出一定的空间。
 
-![提升AI顶会投稿美感的六大焚决_17_叫我Alonzo就好了_来自小红书网页版](http://nons.fukit.cn/autoupload/pzwl0/20261121/9pX5/883X291/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_17_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
+![提升AI顶会投稿美感的六大焚决_17_叫我Alonzo就好了_来自小红书网页版](http://ss1.tupinayun.cn/autoupload/pzwl0/20261121/9pX5/883X291/%E6%8F%90%E5%8D%87AI%E9%A1%B6%E4%BC%9A%E6%8A%95%E7%A8%BF%E7%BE%8E%E6%84%9F%E7%9A%84%E5%85%AD%E5%A4%A7%E7%84%9A%E5%86%B3_17_%E5%8F%AB%E6%88%91Alonzo%E5%B0%B1%E5%A5%BD%E4%BA%86_%E6%9D%A5%E8%87%AA%E5%B0%8F%E7%BA%A2%E4%B9%A6%E7%BD%91%E9%A1%B5%E7%89%88.jpg)
 
 > **图例（第16页）** 左版第一条损失公式越出版心，两条公式的编号都被挤到下一行。右版在加号前分行，使公式和编号都落在版心范围内。
 
