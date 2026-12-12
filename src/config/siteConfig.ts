@@ -12,6 +12,7 @@ export const siteConfig: SiteConfig = {
 		waves: true, // 是否显示横幅底部波浪，false 关闭
 		desktop: "/assets/images/banner-desktop.webp",
 		mobile: "/assets/images/banner-mobile.webp",
+
 	},
 	site_url: "https://louaq.io",
 	description:
