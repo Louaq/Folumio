@@ -57,6 +57,10 @@ const collapsibleEnabled =
 	expressiveCodeConfig.pluginCollapsible?.enable === true;
 const collapsiblePreviewLines =
 	expressiveCodeConfig.pluginCollapsible?.previewLines ?? 8;
+const bannerSources = {
+	desktop: [siteConfig.homeBanner.desktop].flat(),
+	mobile: [siteConfig.homeBanner.mobile].flat(),
+};
 ---
 
 <!doctype html>
@@ -68,7 +72,8 @@ const collapsiblePreviewLines =
     <title>{pageTitle}</title>
 
     <meta charset="UTF-8" />
-    <script is:inline>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline define:vars={{ bannerSources }}>
       // Restore reloads before the first paint; Swup owns client navigation.
       if (!window.swup) {
         const scrollKey = "folumio:reload-scroll";
@@ -77,18 +82,71 @@ const collapsiblePreviewLines =
         });
         history.scrollRestoration = "auto";
         if (performance.getEntriesByType("navigation")[0].type === "reload") {
-          document.documentElement.classList.add("is-reload");
+          const root = document.documentElement;
+          root.classList.add("is-reload");
           const saved = JSON.parse(sessionStorage.getItem(scrollKey) || "null");
           if (saved?.url === location.href && saved.top > 0) {
             history.scrollRestoration = "manual";
-            document.documentElement.dataset.reloadScroll = String(saved.top);
-            document.documentElement.classList.add("is-restoring-scroll");
+            root.dataset.reloadScroll = String(saved.top);
+            root.classList.add("is-restoring-scroll");
+          }
+          const preview = JSON.parse(sessionStorage.getItem("folumio:banner-preview"));
+          const sources = matchMedia("(max-width: 1023px)").matches ? bannerSources.mobile : bannerSources.desktop;
+          const index = Number(sessionStorage.getItem("folumio:banner-index"));
+          if (preview?.url === new URL(sources[index % sources.length], location.href).href) {
+            root.style.setProperty("--banner-reload-image", `url("${preview.data}")`);
+            root.style.setProperty("--banner-reload-offset", `${-Number(root.dataset.reloadScroll || 0)}px`);
+            root.style.setProperty("--banner-reload-ratio", String(preview.ratio));
+            root.style.setProperty("--banner-reload-scale", sessionStorage.getItem("folumio:banner-scale") || "1");
+            root.classList.add("has-banner-preview");
+
+            const frame = document.createElement("div");
+            frame.id = "banner-reload-frame";
+            frame.setAttribute("aria-hidden", "true");
+            const image = new Image();
+            image.alt = "";
+            image.decoding = "sync";
+            image.src = preview.data;
+            frame.append(image);
+            root.append(frame);
           }
         }
       }
     </script>
     <style is:inline>
+      html {
+        --banner-height: 65vh;
+        --banner-scrim-color: rgb(0 0 0 / .132);
+      }
+      html.dark { --banner-scrim-color: rgb(0 0 0 / .24); }
+      @media (max-width: 1023px) {
+        html { --banner-height: 40vh; }
+      }
       html.is-restoring-scroll { visibility: hidden; }
+      html.has-banner-preview {
+        --banner-reload-width: max(calc(100% * var(--banner-reload-scale)), calc(var(--banner-height) * var(--banner-reload-ratio) * var(--banner-reload-scale)));
+      }
+      #banner-reload-frame {
+        position: fixed;
+        inset: var(--banner-reload-offset) 0 auto;
+        z-index: -1;
+        height: var(--banner-height);
+        visibility: visible;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      #banner-reload-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scale(var(--banner-reload-scale));
+      }
+      #banner-reload-frame::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--banner-scrim-color);
+      }
       /* Keep measured block sizes stable throughout a reloaded page. */
       html.is-reload .custom-md :is(.expressive-code, .katex-display-container) {
         content-visibility: visible;
@@ -122,7 +180,6 @@ const collapsiblePreviewLines =
       )
     }
 
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     {
       siteConfig.favicon.map((favicon) => (

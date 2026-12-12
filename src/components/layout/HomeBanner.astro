@@ -69,14 +69,29 @@ const [desktop, mobile] = await Promise.all([
 
     connectedCallback() {
       const slides = this.querySelectorAll("picture");
-      if (slides.length === 1) return;
+      const root = document.documentElement;
+      const reloading = root.classList.contains("is-reload");
+      const viewport = window.matchMedia("(max-width: 1023px)");
+      this.listeners = new AbortController();
+      const { signal } = this.listeners;
+
+      if (reloading) {
+        const zoomTime = Number(sessionStorage.getItem("folumio:banner-zoom"));
+        for (const image of this.querySelectorAll("img")) {
+          const [zoom] = image.getAnimations();
+          if (zoom) zoom.currentTime = zoomTime;
+        }
+      }
+      window.addEventListener("pagehide", () => {
+        const image = this.querySelector(".is-active img");
+        const [zoom] = image.getAnimations();
+        sessionStorage.setItem("folumio:banner-zoom", String(zoom?.currentTime ?? 0));
+        sessionStorage.setItem("folumio:banner-scale", String(image.getBoundingClientRect().width / image.offsetWidth));
+        sessionStorage.setItem("folumio:banner-index", String(this.index));
+      }, { signal });
 
       const desktop = JSON.parse(this.dataset.desktop);
       const mobile = JSON.parse(this.dataset.mobile);
-      const viewport = window.matchMedia("(max-width: 1023px)");
-      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-      this.listeners = new AbortController();
-      const { signal } = this.listeners;
       let activeLayer = 0;
 
       const prepareLayer = (slide, index) => {
@@ -91,14 +106,19 @@ const [desktop, mobile] = await Promise.all([
         return image;
       };
 
-      if (document.documentElement.classList.contains("is-reload")) {
+      if (reloading) {
         this.index = Number(sessionStorage.getItem("folumio:banner-index"));
         if (this.index !== 0) prepareLayer(slides[0], this.index);
+        this.restoreWallpaperPreview(slides[0], viewport.matches, root);
       }
-      window.addEventListener("pagehide", () => {
-        sessionStorage.setItem("folumio:banner-index", String(this.index));
+      void this.cacheWallpaper(slides[0].querySelector("img"));
+      viewport.addEventListener("change", () => {
+        void this.cacheWallpaper(slides[activeLayer].querySelector("img"));
       }, { signal });
 
+      if (slides.length === 1) return;
+
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
       let candidate = this.index;
       const scheduleRotation = () => {
         window.clearTimeout(this.timer);
@@ -124,6 +144,7 @@ const [desktop, mobile] = await Promise.all([
             next.classList.add("is-active");
             activeLayer = nextLayer;
             this.index = nextIndex;
+            void this.cacheWallpaper(image);
           }
           scheduleRotation();
         }, Number(this.dataset.switchInterval));
@@ -134,6 +155,62 @@ const [desktop, mobile] = await Promise.all([
       motion.addEventListener("change", scheduleRotation, { signal });
       document.addEventListener("visibilitychange", scheduleRotation, { signal });
       scheduleRotation();
+    }
+
+    async cacheWallpaper(image, refresh = false) {
+      try {
+        await image.decode();
+        const url = new URL(image.currentSrc);
+        if (url.origin !== location.origin) return;
+
+        const key = "folumio:banner-preview";
+        const cached = JSON.parse(sessionStorage.getItem(key));
+        if (!refresh && cached?.url === url.href) return;
+        const response = await fetch(url, { cache: "force-cache" });
+        if (!response.ok) return;
+        const blob = await response.blob();
+        if (blob.size > 512 * 1024) return;
+        const data = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+        if (image.currentSrc === url.href && image.closest("picture").classList.contains("is-active")) {
+          const ratio = image.naturalWidth / image.naturalHeight;
+          sessionStorage.setItem(key, JSON.stringify({ url: url.href, data, ratio }));
+        }
+      } catch {
+        // The wallpaper still works when its bytes cannot be cached for reload.
+      }
+    }
+
+    restoreWallpaperPreview(slide, mobile, root) {
+      const image = slide.querySelector("img");
+      const source = mobile ? slide.querySelector("source") : image;
+      const attribute = mobile ? "srcset" : "src";
+      const original = source.getAttribute(attribute);
+      const cached = JSON.parse(sessionStorage.getItem("folumio:banner-preview"));
+      if (cached?.url !== new URL(original, location.href).href) return;
+
+      source.setAttribute(attribute, cached.data);
+      root.style.setProperty("--banner-reload-image", `url("${cached.data}")`);
+      root.style.setProperty("--banner-reload-offset", `${-Number(root.dataset.reloadScroll || 0)}px`);
+      root.style.setProperty("--banner-reload-ratio", String(cached.ratio));
+      root.style.setProperty("--banner-reload-scale", sessionStorage.getItem("folumio:banner-scale") || "1");
+      root.classList.add("has-banner-preview");
+
+      const originalImage = new Image();
+      originalImage.src = cached.url;
+      void originalImage.decode().then(() => {
+        if (source.getAttribute(attribute) !== cached.data) return;
+        source.setAttribute(attribute, original);
+        void this.cacheWallpaper(image, true);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          document.getElementById("banner-reload-frame")?.remove();
+          root.style.removeProperty("--banner-reload-image");
+        }));
+      }, () => {});
     }
 
     disconnectedCallback() {
@@ -148,10 +225,21 @@ const [desktop, mobile] = await Promise.all([
 <style>
   .banner-stage {
     position: relative;
-    height: 65vh;
+    height: var(--banner-height);
     margin-bottom: 1rem;
     overflow: hidden;
     background: var(--page-bg);
+  }
+
+  :global(html.has-banner-preview) .banner-stage {
+    background-image: var(--banner-reload-image, none);
+    background-position: center;
+    background-size: var(--banner-reload-width) auto;
+  }
+
+  :global(html.is-restoring-scroll.has-banner-preview) .banner-stage {
+    visibility: visible;
+    transform: translateY(var(--banner-reload-offset));
   }
 
   .banner-stage__media, .banner-stage__scrim, .banner-stage__copy {
@@ -183,12 +271,8 @@ const [desktop, mobile] = await Promise.all([
 
   .banner-stage__scrim {
     z-index: 1;
-    background: rgb(0 0 0 / calc(.24 * .55));
+    background: var(--banner-scrim-color);
     pointer-events: none;
-  }
-
-  :global(html.dark) .banner-stage__scrim {
-    background: rgb(0 0 0 / .24);
   }
 
   .banner-stage__copy {
@@ -288,9 +372,6 @@ const [desktop, mobile] = await Promise.all([
   }
 
   @media (max-width:1023.98px) {
-    .banner-stage {
-      height: 40vh;
-    }
     .banner-stage__title {
       font-size: 2.75rem;
     }
