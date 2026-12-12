@@ -33,7 +33,7 @@
 
 @property --navbar-visibility {
   syntax: "<number>";
-  inherits: false;
+  inherits: true;
   initial-value: 1;
 }
 
@@ -115,7 +115,8 @@
   bottom: 0;
   height: 3px;
   border-radius: 2px;
-  background: currentColor;
+  /* Keep the theme color until the navbar background is fully transparent. */
+  background: color-mix(in oklch, var(--primary) calc(round(up, var(--navbar-visibility), 1) * 100%), #fff);
 }
 
 #navbar .navbar-tools {
@@ -317,7 +318,7 @@
   background-color: color-mix(in oklch, currentColor 14%, transparent) !important;
 }
 
-#top-row #navbar .navbar-menu-items > .dropdown-container > .navbar-link-active {
+#top-row #navbar:not(.top-app-bar--transparent) .navbar-menu-items > .dropdown-container > .navbar-link-active {
   color: var(--primary) !important;
 }
 

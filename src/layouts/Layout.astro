@@ -235,15 +235,25 @@ const collapsiblePreviewLines =
         }
         if (root.dataset.reloadScroll !== undefined) {
           // Formula wrappers must be initialized before measuring the restored page.
-          document.addEventListener("folumio:page-features-ready", () => {
+          document.addEventListener("folumio:page-features-ready", async () => {
             root.getBoundingClientRect();
-            document.fonts.ready.then(() => {
+            const top = Number(root.dataset.reloadScroll);
+            const comments = document.getElementById("tcomment");
+            if (comments?.commentsReady && top + innerHeight > comments.getBoundingClientRect().top + scrollY) {
+              // The comments API may fail without calling onCommentLoaded.
+              let timeout;
+              await Promise.race([
+                comments.commentsReady,
+                new Promise((resolve) => { timeout = window.setTimeout(resolve, 5000); }),
+              ]);
+              window.clearTimeout(timeout);
+            }
+            await document.fonts.ready;
+            requestAnimationFrame(() => {
               requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                  window.scrollTo({ top: Number(root.dataset.reloadScroll), behavior: "instant" });
-                  delete root.dataset.reloadScroll;
-                  revealPage();
-                });
+                window.scrollTo({ top, behavior: "instant" });
+                delete root.dataset.reloadScroll;
+                revealPage();
               });
             });
           }, { once: true });

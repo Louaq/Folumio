@@ -10,22 +10,9 @@ export const siteConfig: SiteConfig = {
 	homeBanner: {
 		hitokoto: true, // 是否启用首页一言，false 时显示 subtitle
 		waves: true, // 是否显示横幅底部波浪，false 关闭
-		desktop: [
-			"/assets/coverImage/2.webp",
-			"/assets/coverImage/1.webp",
-			"/assets/coverImage/3.webp",
-			"/assets/coverImage/4.webp",  
-			"/assets/coverImage/7.webp",
-			"/assets/coverImage/8.webp",
-			"/assets/coverImage/9.webp",
-			"/assets/coverImage/10.webp",
-			"/assets/coverImage/12.webp",
-
-		],
-		mobile: [
-			"/assets/images/banner-mobile.webp",
-		],
-		switchInterval: 10000, // 轮播间隔，单位毫秒，须大于 0
+		desktop: "/assets/coverImage/9.webp",
+		mobile: "/assets/images/banner-mobile.webp",
+		switchInterval: 8000, // 轮播间隔，单位毫秒，须大于 0
 	},
 	site_url: "https://louaq.io",
 	description:

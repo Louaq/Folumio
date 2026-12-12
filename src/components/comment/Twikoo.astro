@@ -30,7 +30,12 @@ const twikooCssUrl = url("/assets/css/twikoo.css");
       link.id = "twikoo-css";
       link.rel = "stylesheet";
       link.href = twikooCssUrl;
+      const ready = new Promise(function (resolve) {
+        link.addEventListener("load", resolve, { once: true });
+        link.addEventListener("error", resolve, { once: true });
+      });
       document.head.appendChild(link);
+      return ready;
     }
   }
 
@@ -51,7 +56,6 @@ const twikooCssUrl = url("/assets/css/twikoo.css");
 
   let twikooScriptPromise = null;
   function loadTwikooScript() {
-    loadTwikooCss();
     if (typeof twikoo !== "undefined") {
       return Promise.resolve();
     }
@@ -85,45 +89,24 @@ const twikooCssUrl = url("/assets/css/twikoo.css");
     if (!commentEl) {
       return;
     }
-    loadTwikooScript()
-      .then(function () {
-        commentEl.innerHTML = "";
-        const initialized = twikoo.init(createTwikooConfig());
-        // init 同步注入的样式先标记一次，异步补注入的在 resolve 后再标记
-        markTwikooStyles();
-        return initialized;
-      })
-      .then(markTwikooStyles)
-      .catch(function (error) {
-        console.warn("Twikoo 评论区加载失败:", error);
-      });
+    const stylesheetReady = loadTwikooCss();
+    const commentsLoaded = new Promise(function (resolve) {
+      loadTwikooScript()
+        .then(function () {
+          commentEl.innerHTML = "";
+          const initialized = twikoo.init({ ...createTwikooConfig(), onCommentLoaded: resolve });
+          // init 同步注入的样式先标记一次，异步补注入的在 resolve 后再标记
+          markTwikooStyles();
+          return initialized;
+        })
+        .then(markTwikooStyles)
+        .catch(function (error) {
+          console.warn("Twikoo 评论区加载失败:", error);
+          resolve();
+        });
+    });
+    commentEl.commentsReady = Promise.all([stylesheetReady, commentsLoaded]);
   }
 
-  // 当评论区接近视口时才加载脚本并初始化
-  function observeAndInit() {
-    const commentEl = document.getElementById("tcomment");
-    if (!commentEl) {
-      return;
-    }
-    if (typeof twikoo !== "undefined") {
-      initTwikoo();
-      return;
-    }
-    const observer = new IntersectionObserver(
-      function (entries, obs) {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          obs.disconnect();
-          initTwikoo();
-        }
-      },
-      { rootMargin: "800px 0px" },
-    );
-    observer.observe(commentEl);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", observeAndInit);
-  } else {
-    observeAndInit();
-  }
+  initTwikoo();
 </script>
