@@ -1,59 +1,12 @@
 ---
 // Ported from LyraVoid/Shirone BannerWaves.astro (MIT). Stylus converted to CSS.
-interface WavePathOptions {
-	amplitude: number;
-	baseline: number;
-	bottom: number;
-	end: number;
-	inverted?: boolean;
-	period: number;
-	start: number;
-}
-
-function buildWavePath({
-	amplitude,
-	baseline,
-	bottom,
-	end,
-	inverted = false,
-	period,
-	start,
-}: WavePathOptions): string {
-	const direction = inverted ? -1 : 1;
-	let path = `M ${start} ${baseline}`;
-
-	for (let x = start; x < end; x += period) {
-		path += ` C ${x + period / 8} ${baseline - amplitude * direction}`;
-		path += ` ${x + (period * 3) / 8} ${baseline - amplitude * direction}`;
-		path += ` ${x + period / 2} ${baseline}`;
-		path += ` C ${x + (period * 5) / 8} ${baseline + amplitude * direction}`;
-		path += ` ${x + (period * 7) / 8} ${baseline + amplitude * direction}`;
-		path += ` ${x + period} ${baseline}`;
-	}
-
-	return `${path} V ${bottom} H ${start} Z`;
-}
-
-const sharedWave = {
-	bottom: 60,
-	end: 1024,
-	period: 128,
-	start: -768,
-};
-const waveA = buildWavePath({ ...sharedWave, amplitude: 14, baseline: 18 });
-const waveB = buildWavePath({
-	...sharedWave,
-	amplitude: 12,
-	baseline: 20,
-	inverted: true,
-});
 ---
 
 <div class="banner-waves" aria-hidden="true">
 	<svg viewBox="0 0 240 42" preserveAspectRatio="none" focusable="false">
 		<defs>
-			<path id="shirone-banner-wave-a" d={waveA} />
-			<path id="shirone-banner-wave-b" d={waveB} />
+			<path id="shirone-banner-wave-a" d="M -768 18 C -752 4 -720 4 -704 18 C -688 32 -656 32 -640 18 C -624 4 -592 4 -576 18 C -560 32 -528 32 -512 18 C -496 4 -464 4 -448 18 C -432 32 -400 32 -384 18 C -368 4 -336 4 -320 18 C -304 32 -272 32 -256 18 C -240 4 -208 4 -192 18 C -176 32 -144 32 -128 18 C -112 4 -80 4 -64 18 C -48 32 -16 32 0 18 C 16 4 48 4 64 18 C 80 32 112 32 128 18 C 144 4 176 4 192 18 C 208 32 240 32 256 18 C 272 4 304 4 320 18 C 336 32 368 32 384 18 C 400 4 432 4 448 18 C 464 32 496 32 512 18 C 528 4 560 4 576 18 C 592 32 624 32 640 18 C 656 4 688 4 704 18 C 720 32 752 32 768 18 C 784 4 816 4 832 18 C 848 32 880 32 896 18 C 912 4 944 4 960 18 C 976 32 1008 32 1024 18 V 60 H -768 Z" />
+			<path id="shirone-banner-wave-b" d="M -768 20 C -752 32 -720 32 -704 20 C -688 8 -656 8 -640 20 C -624 32 -592 32 -576 20 C -560 8 -528 8 -512 20 C -496 32 -464 32 -448 20 C -432 8 -400 8 -384 20 C -368 32 -336 32 -320 20 C -304 8 -272 8 -256 20 C -240 32 -208 32 -192 20 C -176 8 -144 8 -128 20 C -112 32 -80 32 -64 20 C -48 8 -16 8 0 20 C 16 32 48 32 64 20 C 80 8 112 8 128 20 C 144 32 176 32 192 20 C 208 8 240 8 256 20 C 272 32 304 32 320 20 C 336 8 368 8 384 20 C 400 32 432 32 448 20 C 464 8 496 8 512 20 C 528 32 560 32 576 20 C 592 8 624 8 640 20 C 656 32 688 32 704 20 C 720 8 752 8 768 20 C 784 32 816 32 832 20 C 848 8 880 8 896 20 C 912 32 944 32 960 20 C 976 8 1008 8 1024 20 V 60 H -768 Z" />
 		</defs>
 		<g class="banner-waves__layers">
 			<use href="#shirone-banner-wave-a" class="banner-waves__layer banner-waves__layer--haze" />
