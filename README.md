@@ -140,7 +140,7 @@ lang: ""
 
 首页 Banner 显示站点标题与副标题，图片由 `src/config/siteConfig.ts` 中的 `homeBanner.desktop` 和 `homeBanner.mobile` 配置。
 
-桌面端和移动端各配置一个图片路径。开启系统「减少动态效果」时，壁纸的缩放动画会关闭。
+桌面端和移动端各配置一个静态壁纸路径。
 
 ```ts
 homeBanner: {

@@ -59,16 +59,8 @@ const [desktop, mobile] = await Promise.all([
       const { signal } = this.listeners;
 
       if (root.classList.contains("is-reload")) {
-        const zoomTime = Number(sessionStorage.getItem("folumio:banner-zoom"));
-        const [zoom] = image.getAnimations();
-        if (zoom) zoom.currentTime = zoomTime;
         this.restoreWallpaperPreview(image, viewport.matches, root);
       }
-      window.addEventListener("pagehide", () => {
-        const [zoom] = image.getAnimations();
-        sessionStorage.setItem("folumio:banner-zoom", String(zoom?.currentTime ?? 0));
-        sessionStorage.setItem("folumio:banner-scale", String(image.getBoundingClientRect().width / image.offsetWidth));
-      }, { signal });
 
       void this.cacheWallpaper(image);
       viewport.addEventListener("change", () => {
@@ -96,8 +88,7 @@ const [desktop, mobile] = await Promise.all([
           reader.readAsDataURL(blob);
         });
         if (image.currentSrc === url.href) {
-          const ratio = image.naturalWidth / image.naturalHeight;
-          sessionStorage.setItem(key, JSON.stringify({ url: url.href, data, ratio }));
+          sessionStorage.setItem(key, JSON.stringify({ url: url.href, data }));
         }
       } catch {
         // The wallpaper still works when its bytes cannot be cached for reload.
@@ -114,8 +105,6 @@ const [desktop, mobile] = await Promise.all([
       source.setAttribute(attribute, cached.data);
       root.style.setProperty("--banner-reload-image", `url("${cached.data}")`);
       root.style.setProperty("--banner-reload-offset", `${-Number(root.dataset.reloadScroll || 0)}px`);
-      root.style.setProperty("--banner-reload-ratio", String(cached.ratio));
-      root.style.setProperty("--banner-reload-scale", sessionStorage.getItem("folumio:banner-scale") || "1");
       root.classList.add("has-banner-preview");
 
       const frame = document.getElementById("banner-reload-frame");
@@ -157,7 +146,7 @@ const [desktop, mobile] = await Promise.all([
   :global(html.has-banner-preview) .banner-stage {
     background-image: var(--banner-reload-image, none);
     background-position: center;
-    background-size: var(--banner-reload-width) auto;
+    background-size: cover;
   }
 
   :global(html.is-restoring-scroll.has-banner-preview) .banner-stage {
@@ -177,8 +166,6 @@ const [desktop, mobile] = await Promise.all([
     height: 100%;
     object-fit: cover;
     object-position: center;
-    transform-origin: center;
-    animation: banner-zoom 12s ease-out alternate infinite;
   }
 
   .banner-stage__scrim {
@@ -274,15 +261,6 @@ const [desktop, mobile] = await Promise.all([
     background: rgb(255 255 255 / 20%);
   }
 
-  @keyframes banner-zoom {
-    from {
-      transform: scale(1.02);
-    }
-    to {
-      transform: scale(1.10);
-    }
-  }
-
   @media (max-width:1023.98px) {
     .banner-stage__title {
       font-size: 2.75rem;
@@ -292,9 +270,4 @@ const [desktop, mobile] = await Promise.all([
     }
   }
 
-  @media (prefers-reduced-motion:reduce) {
-    .banner-stage__image {
-      animation: none;
-    }
-  }
 </style>

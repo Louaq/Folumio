@@ -95,8 +95,6 @@ const bannerSources = {
           if (preview?.url === new URL(source, location.href).href) {
             root.style.setProperty("--banner-reload-image", `url("${preview.data}")`);
             root.style.setProperty("--banner-reload-offset", `${-Number(root.dataset.reloadScroll || 0)}px`);
-            root.style.setProperty("--banner-reload-ratio", String(preview.ratio));
-            root.style.setProperty("--banner-reload-scale", sessionStorage.getItem("folumio:banner-scale") || "1");
             root.classList.add("has-banner-preview");
 
             const frame = document.createElement("div");
@@ -122,9 +120,6 @@ const bannerSources = {
         html { --banner-height: 40vh; }
       }
       html.is-restoring-scroll { visibility: hidden; }
-      html.has-banner-preview {
-        --banner-reload-width: max(calc(100% * var(--banner-reload-scale)), calc(var(--banner-height) * var(--banner-reload-ratio) * var(--banner-reload-scale)));
-      }
       #banner-reload-frame {
         position: fixed;
         inset: var(--banner-reload-offset) 0 auto;
@@ -138,7 +133,6 @@ const bannerSources = {
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transform: scale(var(--banner-reload-scale));
       }
       #banner-reload-frame::after {
         content: "";
