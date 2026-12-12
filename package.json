@@ -18,11 +18,11 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/markdown-remark": "7.3.10",
-    "@astrojs/mdx": "^8.1.6",
-    "@astrojs/react": "^7.1.9",
+    "@astrojs/markdown-remark": "7.4.0",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/react": "^7.1.10",
     "@astrojs/rss": "^4.0.20",
-    "@astrojs/svelte": "^9.1.6",
+    "@astrojs/svelte": "^9.1.7",
     "@expressive-code/plugin-line-numbers": "^0.44.4",
     "@fancyapps/ui": "6.1.15",
     "@floating-ui/react": "^0.27.16",
@@ -40,9 +40,9 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.3",
-    "@videojs/hlsjs-video": "10.8.0",
-    "@videojs/html": "10.8.0",
-    "astro": "7.4.14",
+    "@videojs/hlsjs-video": "10.9.0",
+    "@videojs/html": "10.9.0",
+    "astro": "7.5.1",
     "astro-expressive-code": "^0.44.4",
     "astro-icon": "^1.2.0",
     "clsx": "^2.1.1",
@@ -50,7 +50,7 @@
     "hastscript": "^9.0.3",
     "katex": "^0.19.1",
     "mdast-util-to-string": "^4.0.0",
-    "motion": "14.14.0",
+    "motion": "15.0.2",
     "nanostores": "^1.5.5",
     "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
@@ -71,7 +71,7 @@
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
-    "@astrojs/ts-plugin": "^1.11.0",
+    "@astrojs/ts-plugin": "^1.11.1",
     "@biomejs/biome": "2.6.10",
     "@iconify-json/fluent-emoji-flat": "^1.2.6",
     "@types/mdast": "^4.0.4",
@@ -83,5 +83,5 @@
   "engines": {
     "node": "24.x"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.29.0"
 }
