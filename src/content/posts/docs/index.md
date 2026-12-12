@@ -318,15 +318,14 @@ timezone: "Asia/Shanghai",
 
 ### Banner、主题色和图标
 
-把示例图片替换为实际存在的文件。以 `/` 开头的图片路径映射到 `public/`，也可使用 HTTPS URL。Banner 另支持 `src/assets` 中相对于 `src` 的项目路径。桌面端和移动端可独立配置静态图或非空数组，多图按顺序切换，间隔单位为毫秒。
+把示例图片替换为实际存在的文件。以 `/` 开头的图片路径映射到 `public/`，也可使用 HTTPS URL。Banner 另支持 `src/assets` 中相对于 `src` 的项目路径。桌面端和移动端各配置一个图片路径。
 
 ```ts
 homeBanner: {
   hitokoto: false,
   waves: true,
-  desktop: ["/assets/images/banner.webp", "/assets/images/banner-2.webp"],
+  desktop: "/assets/coverImage/9.webp",
   mobile: "/assets/images/banner-mobile.webp",
-  switchInterval: 10000,
 },
 themeColor: {
   color: "#4fb185",

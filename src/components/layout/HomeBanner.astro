@@ -22,37 +22,25 @@ async function resolveWallpaper(
   return images[`/src/${src}`]();
 }
 const [desktop, mobile] = await Promise.all([
-  Promise.all([siteConfig.homeBanner.desktop].flat().map(resolveWallpaper)),
-  Promise.all([siteConfig.homeBanner.mobile].flat().map(resolveWallpaper)),
+  resolveWallpaper(siteConfig.homeBanner.desktop),
+  resolveWallpaper(siteConfig.homeBanner.mobile),
 ]);
 ---
 <section class="banner-stage" aria-label={title || siteConfig.title}>
-  <banner-wallpapers
-    class="banner-stage__media"
-    aria-hidden="true"
-    data-desktop={JSON.stringify(desktop)}
-    data-mobile={JSON.stringify(mobile)}
-    data-switch-interval={siteConfig.homeBanner.switchInterval ?? 8000}
-  >
-    {Array.from({ length: desktop.length > 1 || mobile.length > 1 ? 2 : 1 }, (_, index) => {
-      const desktopImage = index === 0 ? desktop[0] : undefined;
-      const mobileImage = index === 0 ? mobile[0] : undefined;
-      return (
-        <picture class:list={["banner-stage__slide", { "is-active": index === 0 }]}>
-          <source media="(max-width: 1023px)" srcset={mobileImage?.src} />
-          <img
-            class="banner-stage__image"
-            src={desktopImage?.src}
-            width={desktopImage?.width}
-            height={desktopImage?.height}
-            alt=""
-            fetchpriority={index === 0 ? "high" : "auto"}
-            decoding={index === 0 ? "sync" : "async"}
-          />
-        </picture>
-      );
-    })}
-  </banner-wallpapers>
+  <banner-wallpaper class="banner-stage__media" aria-hidden="true">
+    <picture>
+      <source media="(max-width: 1023px)" srcset={mobile.src} />
+      <img
+        class="banner-stage__image"
+        src={desktop.src}
+        width={desktop.width}
+        height={desktop.height}
+        alt=""
+        fetchpriority="high"
+        decoding="sync"
+      />
+    </picture>
+  </banner-wallpaper>
   <div class="banner-stage__scrim"></div>
   <div class="banner-stage__copy">
     <h1 class="banner-stage__title" id={isPost ? "post-title" : undefined}>
@@ -64,97 +52,30 @@ const [desktop, mobile] = await Promise.all([
   {siteConfig.homeBanner.waves && <BannerWaves />}
 </section>
 <script is:inline>
-  class BannerWallpapers extends HTMLElement {
-    index = 0;
-
+  class BannerWallpaper extends HTMLElement {
     connectedCallback() {
-      const slides = this.querySelectorAll("picture");
+      const image = this.querySelector("img");
       const root = document.documentElement;
-      const reloading = root.classList.contains("is-reload");
       const viewport = window.matchMedia("(max-width: 1023px)");
       this.listeners = new AbortController();
       const { signal } = this.listeners;
 
-      if (reloading) {
+      if (root.classList.contains("is-reload")) {
         const zoomTime = Number(sessionStorage.getItem("folumio:banner-zoom"));
-        for (const image of this.querySelectorAll("img")) {
-          const [zoom] = image.getAnimations();
-          if (zoom) zoom.currentTime = zoomTime;
-        }
+        const [zoom] = image.getAnimations();
+        if (zoom) zoom.currentTime = zoomTime;
+        this.restoreWallpaperPreview(image, viewport.matches, root);
       }
       window.addEventListener("pagehide", () => {
-        const image = this.querySelector(".is-active img");
         const [zoom] = image.getAnimations();
         sessionStorage.setItem("folumio:banner-zoom", String(zoom?.currentTime ?? 0));
         sessionStorage.setItem("folumio:banner-scale", String(image.getBoundingClientRect().width / image.offsetWidth));
-        sessionStorage.setItem("folumio:banner-index", String(this.index));
       }, { signal });
 
-      const desktop = JSON.parse(this.dataset.desktop);
-      const mobile = JSON.parse(this.dataset.mobile);
-      let activeLayer = 0;
-
-      const prepareLayer = (slide, index) => {
-        const image = slide.querySelector("img");
-        const wallpaper = desktop[index % desktop.length];
-        slide.querySelector("source").srcset = mobile[index % mobile.length].src;
-        image.src = wallpaper.src;
-        for (const dimension of ["width", "height"]) {
-          if (wallpaper[dimension] === undefined) image.removeAttribute(dimension);
-          else image.setAttribute(dimension, String(wallpaper[dimension]));
-        }
-        return image;
-      };
-
-      if (reloading) {
-        this.index = Number(sessionStorage.getItem("folumio:banner-index"));
-        if (this.index !== 0) prepareLayer(slides[0], this.index);
-        this.restoreWallpaperPreview(slides[0], viewport.matches, root);
-      }
-      void this.cacheWallpaper(slides[0].querySelector("img"));
+      void this.cacheWallpaper(image);
       viewport.addEventListener("change", () => {
-        void this.cacheWallpaper(slides[activeLayer].querySelector("img"));
+        void this.cacheWallpaper(image);
       }, { signal });
-
-      if (slides.length === 1) return;
-
-      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-      let candidate = this.index;
-      const scheduleRotation = () => {
-        window.clearTimeout(this.timer);
-        this.timer = undefined;
-        const wallpapers = viewport.matches ? mobile : desktop;
-        if (wallpapers.length < 2 || document.hidden || motion.matches) return;
-
-        const nextIndex = candidate + 1;
-        this.preloaded = new Image();
-        this.preloaded.fetchPriority = "low";
-        this.preloaded.src = wallpapers[nextIndex % wallpapers.length].src;
-
-        const timer = window.setTimeout(async () => {
-          const nextLayer = 1 - activeLayer;
-          const next = slides[nextLayer];
-          const image = prepareLayer(next, nextIndex);
-          const ready = await image.decode().then(() => true, () => false);
-          if (this.timer !== timer) return;
-
-          candidate = nextIndex;
-          if (ready) {
-            slides[activeLayer].classList.remove("is-active");
-            next.classList.add("is-active");
-            activeLayer = nextLayer;
-            this.index = nextIndex;
-            void this.cacheWallpaper(image);
-          }
-          scheduleRotation();
-        }, Number(this.dataset.switchInterval));
-        this.timer = timer;
-      };
-
-      viewport.addEventListener("change", scheduleRotation, { signal });
-      motion.addEventListener("change", scheduleRotation, { signal });
-      document.addEventListener("visibilitychange", scheduleRotation, { signal });
-      scheduleRotation();
     }
 
     async cacheWallpaper(image, refresh = false) {
@@ -176,7 +97,7 @@ const [desktop, mobile] = await Promise.all([
           reader.onerror = reject;
           reader.readAsDataURL(blob);
         });
-        if (image.currentSrc === url.href && image.closest("picture").classList.contains("is-active")) {
+        if (image.currentSrc === url.href) {
           const ratio = image.naturalWidth / image.naturalHeight;
           sessionStorage.setItem(key, JSON.stringify({ url: url.href, data, ratio }));
         }
@@ -185,9 +106,8 @@ const [desktop, mobile] = await Promise.all([
       }
     }
 
-    restoreWallpaperPreview(slide, mobile, root) {
-      const image = slide.querySelector("img");
-      const source = mobile ? slide.querySelector("source") : image;
+    restoreWallpaperPreview(image, mobile, root) {
+      const source = mobile ? this.querySelector("source") : image;
       const attribute = mobile ? "srcset" : "src";
       const original = source.getAttribute(attribute);
       const cached = JSON.parse(sessionStorage.getItem("folumio:banner-preview"));
@@ -222,12 +142,10 @@ const [desktop, mobile] = await Promise.all([
 
     disconnectedCallback() {
       this.listeners?.abort();
-      window.clearTimeout(this.timer);
-      this.timer = undefined;
     }
   }
 
-  customElements.define("banner-wallpapers", BannerWallpapers);
+  customElements.define("banner-wallpaper", BannerWallpaper);
 </script>
 <style>
   .banner-stage {
@@ -263,17 +181,6 @@ const [desktop, mobile] = await Promise.all([
     object-position: center;
     transform-origin: center;
     animation: banner-zoom 12s ease-out alternate infinite;
-  }
-
-  .banner-stage__slide {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity .8s ease;
-  }
-
-  .banner-stage__slide.is-active {
-    opacity: 1;
   }
 
   .banner-stage__scrim {
@@ -388,9 +295,6 @@ const [desktop, mobile] = await Promise.all([
   }
 
   @media (prefers-reduced-motion:reduce) {
-    .banner-stage__slide {
-      transition: none;
-    }
     .banner-stage__image {
       animation: none;
     }

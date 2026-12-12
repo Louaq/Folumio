@@ -58,8 +58,8 @@ const collapsibleEnabled =
 const collapsiblePreviewLines =
 	expressiveCodeConfig.pluginCollapsible?.previewLines ?? 8;
 const bannerSources = {
-	desktop: [siteConfig.homeBanner.desktop].flat(),
-	mobile: [siteConfig.homeBanner.mobile].flat(),
+	desktop: siteConfig.homeBanner.desktop,
+	mobile: siteConfig.homeBanner.mobile,
 };
 ---
 
@@ -91,9 +91,8 @@ const bannerSources = {
             root.classList.add("is-restoring-scroll");
           }
           const preview = JSON.parse(sessionStorage.getItem("folumio:banner-preview"));
-          const sources = matchMedia("(max-width: 1023px)").matches ? bannerSources.mobile : bannerSources.desktop;
-          const index = Number(sessionStorage.getItem("folumio:banner-index"));
-          if (preview?.url === new URL(sources[index % sources.length], location.href).href) {
+          const source = matchMedia("(max-width: 1023px)").matches ? bannerSources.mobile : bannerSources.desktop;
+          if (preview?.url === new URL(source, location.href).href) {
             root.style.setProperty("--banner-reload-image", `url("${preview.data}")`);
             root.style.setProperty("--banner-reload-offset", `${-Number(root.dataset.reloadScroll || 0)}px`);
             root.style.setProperty("--banner-reload-ratio", String(preview.ratio));

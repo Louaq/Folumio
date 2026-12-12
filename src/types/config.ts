@@ -6,9 +6,8 @@ export type SiteConfig = {
 	homeBanner: {
 		hitokoto: boolean;
 		waves: boolean;
-		desktop: string | [string, ...string[]];
-		mobile: string | [string, ...string[]];
-		switchInterval?: number; // 多张壁纸的轮播间隔（毫秒），默认 8000，须大于 0
+		desktop: string;
+		mobile: string;
 	};
 	site_url: string;
 	description?: string; // 网站描述，用于生成 <meta name="description">

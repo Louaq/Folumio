@@ -12,7 +12,6 @@ export const siteConfig: SiteConfig = {
 		waves: true, // 是否显示横幅底部波浪，false 关闭
 		desktop: "/assets/coverImage/9.webp",
 		mobile: "/assets/images/banner-mobile.webp",
-		switchInterval: 8000, // 轮播间隔，单位毫秒，须大于 0
 	},
 	site_url: "https://louaq.io",
 	description:
