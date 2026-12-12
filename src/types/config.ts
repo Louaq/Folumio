@@ -1,6 +1,4 @@
-﻿import type { DARK_MODE, LIGHT_MODE } from "../constants/constants";
-
-export type SiteConfig = {
+﻿export type SiteConfig = {
 	title: string;
 	subtitle: string;
 	homeBanner: {
@@ -140,7 +138,7 @@ export type CommentConfig = {
 	};
 };
 
-export type LIGHT_DARK_MODE = typeof LIGHT_MODE | typeof DARK_MODE | "auto";
+export type LIGHT_DARK_MODE = "light" | "dark" | "auto";
 
 export type ExpressiveCodeConfig = {
 	theme?: string;
