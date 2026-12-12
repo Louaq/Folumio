@@ -3,6 +3,10 @@ overrides:
   '@tailwindcss/typography@0.5.20>postcss-selector-parser': 6.1.6
   'rollup-plugin-terser@7.0.2>serialize-javascript': 7.1.4
 
+minimumReleaseAgeExclude:
+  - 'astro@7.5.1'
+  - '@astrojs/vite-plugin-astro@0.1.6'
+
 allowBuilds:
   cn-font-split: false
   esbuild: true
