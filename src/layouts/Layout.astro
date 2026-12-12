@@ -194,12 +194,11 @@ const bannerSources = {
         lightTheme: expressiveCodeConfig.lightTheme,
       }}
     >
-      const DARK_MODE = "dark";
-
-      const storedTheme = localStorage.getItem("theme") || defaultMode;
-      const theme = storedTheme;
+      const storedTheme = localStorage.getItem("theme");
+      const theme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : defaultMode;
+      if (storedTheme !== null && storedTheme !== theme) localStorage.removeItem("theme");
       document.documentElement.setAttribute("data-theme-mode", theme);
-      const isDark = theme === DARK_MODE || (theme === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      const isDark = theme === "dark";
 
       if (isDark) {
         document.documentElement.classList.add("dark");

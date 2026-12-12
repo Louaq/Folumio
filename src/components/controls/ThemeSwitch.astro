@@ -10,11 +10,9 @@ import { Icon } from "astro-icon/components";
 <script>
     const html = document.documentElement;
     const trigger = document.getElementById("scheme-switch")!;
-    const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
     function syncMode() {
-        const mode = html.dataset.themeMode;
-        const isDark = mode === "dark" || (mode === "auto" && systemDark.matches);
+        const isDark = html.dataset.themeMode === "dark";
         html.classList.toggle("dark", isDark);
         html.dataset.theme = isDark ? html.dataset.expressiveDarkTheme! : html.dataset.expressiveLightTheme!;
         trigger.setAttribute("aria-pressed", String(isDark));
@@ -56,8 +54,5 @@ import { Icon } from "astro-icon/components";
         void transition.finished.then(clearReveal, clearReveal);
     };
 
-    systemDark.addEventListener("change", () => {
-        if (html.dataset.themeMode === "auto") syncMode();
-    });
     syncMode();
 </script>

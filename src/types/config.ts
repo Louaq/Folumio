@@ -16,7 +16,7 @@
 	themeColor: {
 		color: string; // 主题色，任意 CSS 颜色，如 "#43bc85" 或 "rgb(67, 188, 133)"
 		showModeSwitch?: boolean; // 是否显示明暗模式切换按钮，默认 true
-		defaultMode?: LIGHT_DARK_MODE; // 默认模式：浅色、深色或跟随系统
+		defaultMode?: LIGHT_DARK_MODE; // 默认模式：浅色或深色
 	};
 
 	// 字体配置
@@ -138,7 +138,7 @@ export type CommentConfig = {
 	};
 };
 
-export type LIGHT_DARK_MODE = "light" | "dark" | "auto";
+export type LIGHT_DARK_MODE = "light" | "dark";
 
 export type ExpressiveCodeConfig = {
 	theme?: string;
