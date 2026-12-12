@@ -10,7 +10,7 @@ export const siteConfig: SiteConfig = {
 	homeBanner: {
 		hitokoto: true, // 是否启用首页一言，false 时显示 subtitle
 		waves: true, // 是否显示横幅底部波浪，false 关闭
-		desktop: "/assets/coverImage/9.webp",
+		desktop: "/assets/images/banner-desktop.webp",
 		mobile: "/assets/images/banner-mobile.webp",
 	},
 	site_url: "https://louaq.io",

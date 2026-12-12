@@ -6,7 +6,7 @@ mathjax: true
 category: 模板
 tags: [Response Template]
 description: "提供可在线预览的逐点回复模板，供论文修回时参考审稿意见与作者回复的编排格式。"
-image: /assets/coverImage/1.webp
+image: /assets/coverImage/4.webp
 pinned: true
 ---
 
