@@ -63,9 +63,29 @@ const waveB = buildWavePath({
 		</g>
 	</svg>
 </div>
+<script is:inline>
+  {
+    const layers = document.currentScript.previousElementSibling.querySelectorAll(".banner-waves__layer");
+    const key = "folumio:banner-wave-time";
+
+    if (document.documentElement.classList.contains("is-reload")) {
+      const time = Number(sessionStorage.getItem(key));
+      for (const layer of layers) {
+        const [animation] = layer.getAnimations();
+        if (animation) animation.currentTime = time;
+      }
+    }
+
+    window.addEventListener("pagehide", () => {
+      const [animation] = layers[0].getAnimations();
+      sessionStorage.setItem(key, String(animation?.currentTime ?? 0));
+    });
+  }
+</script>
 
 <style>
-.banner-waves { position:absolute; z-index:3; inset:auto 0 0; height:clamp(4.5rem,15vh,9.5rem); overflow:hidden; color:var(--page-bg); pointer-events:none; }
+.banner-waves { position:absolute; z-index:32; inset:var(--banner-height) 0 auto; transform:translateY(-100%); height:clamp(4.5rem,15vh,9.5rem); overflow:hidden; color:var(--page-bg); pointer-events:none; }
+:global(html.is-restoring-scroll.has-banner-preview) .banner-waves { top:calc(var(--banner-height) + var(--banner-reload-offset)); visibility:visible; }
 .banner-waves svg { display:block; width:112%; height:100%; margin-inline:-6%; overflow:visible; }
 .banner-waves__layer { --banner-wave-period:-53.333333%; --banner-wave-scale-y:1; fill:currentColor; transform-box:view-box; transform-origin:50% 100%; transform:translate3d(var(--banner-wave-start),var(--banner-wave-y),0) scaleY(var(--banner-wave-scale-y)); animation:banner-wave-flow linear infinite; }
 .banner-waves__layer--haze { --banner-wave-start:var(--banner-wave-period); --banner-wave-end:0px; --banner-wave-y:0px; opacity:.25; animation-duration:7s; }

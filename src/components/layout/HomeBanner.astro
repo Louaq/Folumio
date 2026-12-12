@@ -3,7 +3,6 @@
 import type { ImageMetadata } from "astro";
 import { siteConfig } from "@/config";
 import { isHomePage } from "@/utils/navigation";
-import BannerWaves from "./BannerWaves.astro";
 interface Props {
 	title?: string;
 	description?: string;
@@ -49,7 +48,6 @@ const [desktop, mobile] = await Promise.all([
     <p>{isHomePage(Astro.url.pathname) ? (siteConfig.homeBanner.hitokoto ? "" : siteConfig.subtitle) : description || siteConfig.subtitle}</p>
     <div class="banner-stage__metadata" set:html={metadata} />
   </div>
-  {siteConfig.homeBanner.waves && <BannerWaves />}
 </section>
 <script is:inline>
   class BannerWallpaper extends HTMLElement {
