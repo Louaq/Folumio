@@ -35,19 +35,18 @@ const [desktop, mobile] = await Promise.all([
     data-switch-interval={siteConfig.homeBanner.switchInterval ?? 8000}
   >
     {Array.from({ length: desktop.length > 1 || mobile.length > 1 ? 2 : 1 }, (_, index) => {
-      const desktopImage = desktop[index % desktop.length];
-      const mobileImage = mobile[index % mobile.length];
+      const desktopImage = index === 0 ? desktop[0] : undefined;
+      const mobileImage = index === 0 ? mobile[0] : undefined;
       return (
         <picture class:list={["banner-stage__slide", { "is-active": index === 0 }]}>
-          <source media="(max-width: 1023px)" srcset={mobileImage.src} />
+          <source media="(max-width: 1023px)" srcset={mobileImage?.src} />
           <img
             class="banner-stage__image"
-            src={desktopImage.src}
-            width={desktopImage.width}
-            height={desktopImage.height}
+            src={desktopImage?.src}
+            width={desktopImage?.width}
+            height={desktopImage?.height}
             alt=""
             fetchpriority={index === 0 ? "high" : "auto"}
-            loading={index === 0 ? "eager" : "lazy"}
             decoding={index === 0 ? "sync" : "async"}
           />
         </picture>
@@ -64,36 +63,83 @@ const [desktop, mobile] = await Promise.all([
   </div>
   {siteConfig.homeBanner.waves && <BannerWaves />}
 </section>
-<script>
+<script is:inline>
   class BannerWallpapers extends HTMLElement {
-    timer?: number;
+    index = 0;
 
     connectedCallback() {
       const slides = this.querySelectorAll("picture");
-      if (slides.length === 1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (slides.length === 1) return;
 
-      const desktop: { src: string; width?: number; height?: number }[] = JSON.parse(this.dataset.desktop!);
-      const mobile: { src: string }[] = JSON.parse(this.dataset.mobile!);
-      let index = 0;
-      this.timer = window.setInterval(() => {
-        const current = slides[index % slides.length];
-        index += 1;
-        const next = slides[index % slides.length];
-        const image = next.querySelector("img")!;
+      const desktop = JSON.parse(this.dataset.desktop);
+      const mobile = JSON.parse(this.dataset.mobile);
+      const viewport = window.matchMedia("(max-width: 1023px)");
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      this.listeners = new AbortController();
+      const { signal } = this.listeners;
+      let activeLayer = 0;
+
+      const prepareLayer = (slide, index) => {
+        const image = slide.querySelector("img");
         const wallpaper = desktop[index % desktop.length];
-        next.querySelector("source")!.srcset = mobile[index % mobile.length].src;
+        slide.querySelector("source").srcset = mobile[index % mobile.length].src;
         image.src = wallpaper.src;
-        for (const dimension of ["width", "height"] as const) {
+        for (const dimension of ["width", "height"]) {
           if (wallpaper[dimension] === undefined) image.removeAttribute(dimension);
           else image.setAttribute(dimension, String(wallpaper[dimension]));
         }
-        current.classList.remove("is-active");
-        next.classList.add("is-active");
-      }, Number(this.dataset.switchInterval));
+        return image;
+      };
+
+      if (document.documentElement.classList.contains("is-reload")) {
+        this.index = Number(sessionStorage.getItem("folumio:banner-index"));
+        if (this.index !== 0) prepareLayer(slides[0], this.index);
+      }
+      window.addEventListener("pagehide", () => {
+        sessionStorage.setItem("folumio:banner-index", String(this.index));
+      }, { signal });
+
+      let candidate = this.index;
+      const scheduleRotation = () => {
+        window.clearTimeout(this.timer);
+        this.timer = undefined;
+        const wallpapers = viewport.matches ? mobile : desktop;
+        if (wallpapers.length < 2 || document.hidden || motion.matches) return;
+
+        const nextIndex = candidate + 1;
+        this.preloaded = new Image();
+        this.preloaded.fetchPriority = "low";
+        this.preloaded.src = wallpapers[nextIndex % wallpapers.length].src;
+
+        const timer = window.setTimeout(async () => {
+          const nextLayer = 1 - activeLayer;
+          const next = slides[nextLayer];
+          const image = prepareLayer(next, nextIndex);
+          const ready = await image.decode().then(() => true, () => false);
+          if (this.timer !== timer) return;
+
+          candidate = nextIndex;
+          if (ready) {
+            slides[activeLayer].classList.remove("is-active");
+            next.classList.add("is-active");
+            activeLayer = nextLayer;
+            this.index = nextIndex;
+          }
+          scheduleRotation();
+        }, Number(this.dataset.switchInterval));
+        this.timer = timer;
+      };
+
+      viewport.addEventListener("change", scheduleRotation, { signal });
+      motion.addEventListener("change", scheduleRotation, { signal });
+      document.addEventListener("visibilitychange", scheduleRotation, { signal });
+      scheduleRotation();
     }
 
     disconnectedCallback() {
-      window.clearInterval(this.timer);
+      this.listeners?.abort();
+      window.clearTimeout(this.timer);
+      this.timer = undefined;
     }
   }
 
@@ -122,10 +168,6 @@ const [desktop, mobile] = await Promise.all([
     object-position: center;
     transform-origin: center;
     animation: banner-zoom 12s ease-out alternate infinite;
-  }
-
-  :global(html.is-reload) .banner-stage__image {
-    animation: none;
   }
 
   .banner-stage__slide {

@@ -79,7 +79,7 @@ const collapsiblePreviewLines =
         if (performance.getEntriesByType("navigation")[0].type === "reload") {
           document.documentElement.classList.add("is-reload");
           const saved = JSON.parse(sessionStorage.getItem(scrollKey) || "null");
-          if (saved?.url === location.href) {
+          if (saved?.url === location.href && saved.top > 0) {
             history.scrollRestoration = "manual";
             document.documentElement.dataset.reloadScroll = String(saved.top);
             document.documentElement.classList.add("is-restoring-scroll");
