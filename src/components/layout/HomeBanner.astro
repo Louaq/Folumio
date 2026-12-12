@@ -200,17 +200,24 @@ const [desktop, mobile] = await Promise.all([
       root.style.setProperty("--banner-reload-scale", sessionStorage.getItem("folumio:banner-scale") || "1");
       root.classList.add("has-banner-preview");
 
+      const frame = document.getElementById("banner-reload-frame");
+      void image.decode().then(() => {
+        // Keep the cover through the first paint of the in-page image.
+        requestAnimationFrame(() => requestAnimationFrame(() => frame?.remove()));
+      }, () => {});
+
       const originalImage = new Image();
       originalImage.src = cached.url;
-      void originalImage.decode().then(() => {
+      void originalImage.decode().then(async () => {
         if (source.getAttribute(attribute) !== cached.data) return;
         source.setAttribute(attribute, original);
+        await image.decode();
         void this.cacheWallpaper(image, true);
         requestAnimationFrame(() => requestAnimationFrame(() => {
-          document.getElementById("banner-reload-frame")?.remove();
+          frame?.remove();
           root.style.removeProperty("--banner-reload-image");
         }));
-      }, () => {});
+      }).catch(() => {});
     }
 
     disconnectedCallback() {
