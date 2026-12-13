@@ -8,7 +8,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "",
 	// 横幅壁纸：src/assets 下图片相对于 src 的路径、public 路径（以 / 开头）或 https URL。
 	homeBanner: {
-		hitokoto: true, // 是否启用首页一言，false 时显示 subtitle
+		hitokoto: true, // 是否在首页和分类、标签详情页的横幅中显示一言
 		waves: true, // 是否显示横幅底部波浪，false 关闭
 		desktop: "/assets/images/banner-desktop.webp",
 		mobile: "/assets/images/banner-mobile.webp",

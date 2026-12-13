@@ -2,6 +2,7 @@
 // Adapted from LyraVoid/Shirone BannerStage.astro (MIT).
 import type { ImageMetadata } from "astro";
 import { siteConfig } from "@/config";
+import { usesBannerHitokoto } from "@/utils/home-banner-description";
 import { isHomePage } from "@/utils/navigation";
 interface Props {
 	title?: string;
@@ -10,6 +11,8 @@ interface Props {
 	isPost?: boolean;
 }
 const { title, description, metadata, isPost } = Astro.props;
+const pathname = Astro.url.pathname;
+const bannerDescription = isHomePage(pathname) ? siteConfig.subtitle : description || siteConfig.subtitle;
 const images = import.meta.glob<ImageMetadata>(
 	"/src/assets/**/*.{png,jpg,jpeg,webp,gif,avif,svg}",
 	{ import: "default" }
@@ -45,7 +48,7 @@ const [desktop, mobile] = await Promise.all([
     <h1 class="banner-stage__title" id={isPost ? "post-title" : undefined}>
       {title || siteConfig.title}
     </h1>
-    <p>{isHomePage(Astro.url.pathname) ? (siteConfig.homeBanner.hitokoto ? "" : siteConfig.subtitle) : description || siteConfig.subtitle}</p>
+    <p>{usesBannerHitokoto(pathname) ? "" : bannerDescription}</p>
     <div class="banner-stage__metadata" set:html={metadata} />
   </div>
 </section>

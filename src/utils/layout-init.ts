@@ -1,5 +1,5 @@
 import "@/utils/page-scrollbar-init";
-import { updateHomeBannerDescription } from "@/utils/home-banner-description";
+import { updateHomeBannerDescription, usesBannerHitokoto } from "@/utils/home-banner-description";
 import { pathsEqual, url } from "@/utils/navigation";
 import { initPageFeatures } from "@/utils/page-features-init";
 
@@ -177,7 +177,7 @@ const setup = () => {
 		bannerTitle.textContent = carrier.dataset.bannerTitle!;
 		if (isPostPage) bannerTitle.id = "post-title";
 		else bannerTitle.removeAttribute("id");
-		updateHomeBannerDescription(carrier.dataset.bannerDescription!, isHomePage);
+		updateHomeBannerDescription(carrier.dataset.bannerDescription!, toPathname);
 		const metadata = document.getElementById(
 			"banner-metadata-template",
 		) as HTMLTemplateElement;
@@ -202,6 +202,6 @@ const setup = () => {
 if (window.swup?.hooks) setup();
 else document.addEventListener("swup:enable", setup, { once: true });
 
-if (document.body.dataset.pageType === "home") {
-	updateHomeBannerDescription("", true);
+if (usesBannerHitokoto(window.location.pathname)) {
+	updateHomeBannerDescription("", window.location.pathname);
 }
