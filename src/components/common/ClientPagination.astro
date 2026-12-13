@@ -188,7 +188,7 @@ const jumpInvalidMsg = i18n(I18nKey.paginationJumpInvalid);
 		const jumpInvalidMsg = pagination.dataset.jumpInvalidMsg as string;
 		const pageLabel = pagination.dataset.pageLabel as string;
 		let currentPage = Number(pagination.dataset.initialPage);
-		let isInitialLoad = true;
+		let pageUpdateTimer: number | undefined;
 
 		const pageHost = pagination.querySelector(
 			"[data-page-numbers]",
@@ -336,7 +336,8 @@ const jumpInvalidMsg = i18n(I18nKey.paginationJumpInvalid);
 				});
 			});
 
-		function updatePage() {
+		function updatePage(animate = true) {
+			window.clearTimeout(pageUpdateTimer);
 			const items = getItems();
 			const totalPages = Math.ceil(items.length / itemsPerPage);
 
@@ -357,10 +358,10 @@ const jumpInvalidMsg = i18n(I18nKey.paginationJumpInvalid);
 				}
 				rebuildPageNumberControls(Math.max(1, totalPages));
 				setNavDisabled(totalPages);
+				pagination.hidden = totalPages <= 1;
 			};
 
-			if (isInitialLoad) {
-				isInitialLoad = false;
+			if (!animate) {
 				applyVisibility();
 			} else {
 				for (const item of items) {
@@ -368,11 +369,17 @@ const jumpInvalidMsg = i18n(I18nKey.paginationJumpInvalid);
 						item.style.opacity = "0";
 					}
 				}
-				setTimeout(applyVisibility, 200);
+				pageUpdateTimer = window.setTimeout(applyVisibility, 200);
 			}
 		}
 
-		updatePage();
+		pagination.addEventListener("pagination:reset", () => {
+			currentPage = 1;
+			jumpInput.value = "";
+			hideJumpError();
+			updatePage(false);
+		});
+		updatePage(false);
 	}
 
 	function initAll() {
@@ -390,6 +397,9 @@ const jumpInvalidMsg = i18n(I18nKey.paginationJumpInvalid);
 		max-width: 100%;
 		overflow-x: auto;
 		-webkit-overflow-scrolling: touch;
+	}
+	.responsive-pagination[hidden] {
+		display: none;
 	}
 	.pagination-reflow {
 		flex-wrap: wrap;

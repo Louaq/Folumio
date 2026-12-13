@@ -1,5 +1,5 @@
 ---
-import { profileConfig, siteConfig } from "@/config";
+import { siteConfig } from "@/config";
 import { essaysConfig } from "@/config/essaysConfig";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { url } from "@/utils/navigation";
@@ -11,6 +11,16 @@ if (!siteConfig.pages.essays) {
 const essays = [...essaysConfig.items].sort((a, b) =>
 	b.date.localeCompare(a.date),
 );
+const locale = siteConfig.lang.replace("_", "-");
+const monthDay = new Intl.DateTimeFormat(locale, {
+	month: "long",
+	day: "numeric",
+	timeZone: "UTC",
+});
+const weekday = new Intl.DateTimeFormat(locale, {
+	weekday: "short",
+	timeZone: "UTC",
+});
 ---
 
 <MainGridLayout title={essaysConfig.title} description={essaysConfig.description}>
@@ -21,40 +31,31 @@ const essays = [...essaysConfig.items].sort((a, b) =>
 		</header>
 		{essays.length > 0 ? (
 			<ol class="essays-list">
-				{essays.map((essay) => (
-					<li>
-						<article class="essay-entry">
-							<div class="essay-avatar">
-								{profileConfig.avatar && (
-									<img
-										src={profileConfig.avatar.startsWith("/") ? url(profileConfig.avatar) : profileConfig.avatar}
-										alt={profileConfig.name}
-										width="40"
-										height="40"
-										loading="lazy"
-									/>
+				{essays.map((essay) => {
+					const date = new Date(essay.date);
+
+					return (
+						<li class="essay-item">
+							<time class="essay-date" datetime={essay.date} title={essay.date}>
+								<span>{monthDay.format(date)}</span>
+								<span class="essay-weekday">{weekday.format(date)}</span>
+							</time>
+							<article class="essay-entry card-base">
+								<p class="essay-content">{essay.content}</p>
+								{essay.images && essay.images.length > 0 && (
+									<div class="essay-images">
+										{essay.images.map((image) => (
+											<img
+												src={image.startsWith("/") ? url(image) : image}
+												loading="lazy"
+											/>
+										))}
+									</div>
 								)}
-							</div>
-							<div class="essay-body">
-								<header class="essay-author">
-									<span class="essay-author-name">{profileConfig.name}</span>
-								</header>
-							<p class="essay-content">{essay.content}</p>
-							{essay.images && essay.images.length > 0 && (
-								<div class="essay-images">
-									{essay.images.map((image) => (
-										<img
-											src={image.startsWith("/") ? url(image) : image}
-											loading="lazy"
-										/>
-									))}
-								</div>
-							)}
-								<time datetime={essay.date}>{essay.date}</time>
-							</div>
-						</article>
-					</li>
-				))}
+							</article>
+						</li>
+					);
+				})}
 			</ol>
 		) : (
 			<p class="essays-empty">暂时还没有随笔。</p>
@@ -64,12 +65,12 @@ const essays = [...essaysConfig.items].sort((a, b) =>
 
 <style>
 	.essays-page {
-		padding: clamp(24px, 5vw, 48px);
+		padding: clamp(16px, 4vw, 32px) clamp(4px, 2vw, 16px);
 		color: var(--juejin-text-primary);
 	}
 	.essays-header {
-		padding-bottom: 24px;
-		border-bottom: 1px solid var(--line-divider);
+		margin-bottom: 28px;
+		text-align: center;
 	}
 	h1 {
 		font-size: 1.75rem;
@@ -81,54 +82,72 @@ const essays = [...essaysConfig.items].sort((a, b) =>
 		color: var(--juejin-text-secondary);
 		line-height: 1.8;
 	}
+	.essays-empty {
+		text-align: center;
+	}
 	.essays-list {
+		--date-width: clamp(3.5rem, 7vw, 5.5rem);
+		--timeline-gap: clamp(1.25rem, 4vw, 3.5rem);
+		--entry-spacing: 24px;
+		--marker-top: 28px;
+		display: grid;
+		gap: var(--entry-spacing);
 		list-style: none;
-		margin: 0;
+		max-width: 46rem;
+		margin: 0 auto;
 		padding: 0;
 	}
-	.essays-list li {
-		padding: 28px 0;
-	}
-	.essays-list li + li {
-		border-top: 1px solid var(--line-divider);
-	}
-	.essay-entry {
+	.essay-item {
+		position: relative;
 		display: grid;
-		grid-template-columns: 40px minmax(0, 1fr);
-		gap: 14px;
+		grid-template-columns: var(--date-width) minmax(0, 1fr);
+		align-items: start;
+		gap: var(--timeline-gap);
 	}
-	.essay-avatar img {
-		display: block;
-		width: 40px;
-		height: 40px;
-		object-fit: cover;
-		border-radius: 4px;
+	.essay-item::before,
+	.essay-item:not(:last-child)::after {
+		content: "";
+		position: absolute;
+		inset-inline-start: calc(var(--date-width) + var(--timeline-gap) / 2);
+		top: var(--marker-top);
+		transform: translate(-50%, -50%);
 	}
-	.essay-author {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 8px;
-		min-height: 24px;
+	.essay-item::before {
+		z-index: 1;
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: var(--primary);
 	}
-	.essay-author-name {
-		color: var(--primary);
-		font-weight: 700;
+	.essay-item:not(:last-child)::after {
+		bottom: calc(0px - var(--entry-spacing) - var(--marker-top));
+		width: 1px;
+		transform: translateX(-50%);
+		background: var(--line-divider);
 	}
-	time {
-		display: block;
-		margin-top: 24px;
+	.essay-date {
+		padding-top: calc(var(--marker-top) - 10px);
+		text-align: end;
 		font-size: 0.875rem;
+		line-height: 20px;
 		color: var(--juejin-text-secondary);
 	}
+	.essay-weekday {
+		display: block;
+		font-size: 0.75rem;
+	}
+	.essay-entry {
+		padding: clamp(12px, 3vw, 20px);
+		border: 0;
+	}
 	.essay-content {
-		margin-top: 12px;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 		line-height: 1.9;
 	}
 	.essay-images {
-		display: grid;
+		display: flex;
+		align-items: flex-start;
 		gap: 12px;
 		margin-top: 16px;
 	}
@@ -136,8 +155,14 @@ const essays = [...essaysConfig.items].sort((a, b) =>
 		cursor: zoom-in;
 		display: block;
 		width: auto;
+		min-width: 0;
 		max-width: 100%;
 		height: auto;
 		border-radius: 8px;
+	}
+	.essay-images img:not(:only-child) {
+		flex: 1 1 0;
+		aspect-ratio: 9 / 16;
+		object-fit: cover;
 	}
 </style>

@@ -418,7 +418,7 @@ export const profileConfig: ProfileConfig = {
 
 ### 追番与观影清单
 
-在 `src/config/watchlist/` 中按作品类型编辑 `animeConfig.ts`、`movieConfig.ts` 或 `tvConfig.ts`。`index.ts` 汇总清单并设置排序、分页及是否显示进度和评分。
+在 `src/config/watchlist/animeConfig.ts` 中编辑动漫清单。`src/config/watchlist/index.ts` 设置排序、分页和评分显示。
 
 ```ts
 {

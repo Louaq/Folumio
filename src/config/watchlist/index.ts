@@ -1,14 +1,12 @@
 import { animeItems } from "./animeConfig";
-import { movieItems } from "./movieConfig";
-import { tvItems } from "./tvConfig";
 import type { WatchlistConfig } from "./types";
 
 export type { WatchlistConfig, WatchlistItem } from "./types";
 
 export const watchlistConfig: WatchlistConfig = {
-	items: [...animeItems, ...movieItems, ...tvItems],
+	items: animeItems,
 	display: {
-		itemsPerPage: 24,
+		itemsPerPage: 12,
 		sortBy: "date",
 		sortOrder: "desc",
 		showRating: true,
