@@ -19,13 +19,6 @@ import { useHeadingClickHandler } from './useHeadingClickHandler';
 import { useHeadingTree } from './useHeadingTree';
 import { type ReadingProgress, useReadingProgress } from './useReadingProgress';
 
-export interface UseTocControllerOptions {
-  /** Track reading position only while the consuming navigation is visible. */
-  enabled?: boolean;
-  /** Whether headings should be expanded by default */
-  defaultExpanded?: boolean;
-}
-
 export interface UseTocControllerReturn {
   /** Hierarchical heading tree of the current article */
   headings: Heading[];
@@ -34,14 +27,11 @@ export interface UseTocControllerReturn {
   subscribeFrame: ReadingProgress['subscribeFrame'];
 }
 
-export function useTocController({
-  enabled = true,
-  defaultExpanded = false,
-}: UseTocControllerOptions = {}): UseTocControllerReturn {
+export function useTocController(): UseTocControllerReturn {
   const headings = useHeadingTree();
-  const { flat, activeIndex, subscribeFrame } = useReadingProgress(headings, enabled);
+  const { flat, activeIndex, subscribeFrame } = useReadingProgress(headings);
   const activeId = flat[activeIndex]?.id ?? '';
-  const { expandedIds, revealTo } = useExpandedState({ headings, activeId, defaultExpanded });
+  const { expandedIds, revealTo } = useExpandedState({ headings, activeId });
   const onHeadingClick = useHeadingClickHandler({ revealTo });
 
   const toc = useMemo(() => ({ activeId, expandedIds, onHeadingClick }), [activeId, expandedIds, onHeadingClick]);

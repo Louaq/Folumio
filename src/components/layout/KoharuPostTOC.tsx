@@ -1,12 +1,13 @@
 import { useStore } from "@nanostores/react";
 import { useEffect, useRef } from "react";
 import { warmBlocksBeforeElement } from "@/utils/post/rendering";
-import { useMediaQuery } from "@/utils/post/useMediaQuery";
+import { useMediaQuery } from "@/utils/useMediaQuery";
 import { TableOfContents } from "./TableOfContents";
 import { $isDrawerOpen } from "./TableOfContents/adapters";
 
 export function KoharuPostTOC({ title }: { title: string }) {
-	const isDrawer = useMediaQuery("(max-width: 992px)");
+	// Match the visibility breakpoint in PostPageTOC.astro.
+	const isVisible = useMediaQuery("(min-width: 90rem)");
 	const open = useStore($isDrawerOpen);
 	const toggle = useRef<HTMLButtonElement>(null);
 
@@ -40,7 +41,7 @@ export function KoharuPostTOC({ title }: { title: string }) {
 					}
 				}}
 			>
-				<TableOfContents isDrawer={isDrawer} enableNumbering={false} />
+				{isVisible && <TableOfContents />}
 			</div>
 		</>
 	);

@@ -6,18 +6,19 @@ import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import { getArchivePostsList, getCategoryList } from "@/utils/content-utils";
+import { getArchiveGroups, getCategoryList } from "@/utils/content-utils";
 
 export const getStaticPaths = (async ({ paginate }) => {
-	const categories = await getCategoryList();
-	const allPosts = await getArchivePostsList();
+	const [categories, { byCategory }] = await Promise.all([
+		getCategoryList(),
+		getArchiveGroups(),
+	]);
 	const pageSize = siteConfig.pagination.postsPerPage;
 	const uncategorizedLabel = i18n(I18nKey.uncategorized);
 
 	return categories.flatMap((cat) => {
 		const category = cat.name === uncategorizedLabel ? "" : cat.name;
-		const filtered = allPosts.filter((post) => post.category === category);
-		return paginate(filtered, {
+		return paginate(byCategory.get(category) ?? [], {
 			pageSize,
 			params: { category: cat.name },
 		});
@@ -33,13 +34,5 @@ const title = `${categoryParam} · ${i18n(I18nKey.categories)}`;
 
 <MainGridLayout title={title} description={title}>
 	<ArchiveList posts={page.data} />
-	{
-		page.lastPage > 1 && (
-			<Pagination
-				class="mx-auto"
-				page={page}
-				pageUrlRoot={paginationRoot}
-			/>
-		)
-	}
+	<Pagination class="mx-auto" page={page} pageUrlRoot={paginationRoot} />
 </MainGridLayout>

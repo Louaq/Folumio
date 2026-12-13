@@ -29,7 +29,7 @@ function fallbackId(text: string, index: number): string {
 
 /**
  * Hook to build the heading tree from article content.
- * Rebuilds on page navigation and after encrypted content is decrypted.
+ * Rebuilds on page navigation.
  */
 export function useHeadingTree(): Heading[] {
   const [headings, setHeadings] = useState<Heading[]>([]);
@@ -48,7 +48,6 @@ export function useHeadingTree(): Heading[] {
         return;
       }
 
-      // HeadingList numbers the tree in document order.
       setHeadings(
         buildHeadingTree(
           elements.map((element, index) => {
@@ -65,10 +64,8 @@ export function useHeadingTree(): Heading[] {
 
     buildTree();
     document.addEventListener('astro:page-load', buildTree);
-    document.addEventListener('content:decrypted', buildTree);
     return () => {
       document.removeEventListener('astro:page-load', buildTree);
-      document.removeEventListener('content:decrypted', buildTree);
     };
   }, []);
 

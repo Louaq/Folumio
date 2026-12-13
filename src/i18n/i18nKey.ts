@@ -51,11 +51,6 @@ enum I18nKey {
 	watchlistRatingNote = "watchlistRatingNote",
 	watchlistEmpty = "watchlistEmpty",
 	watchlistEmptyReason = "watchlistEmptyReason",
-	watchlistCategoryAnime = "watchlistCategoryAnime",
-	watchlistCategoryMovie = "watchlistCategoryMovie",
-	watchlistCategoryTV = "watchlistCategoryTV",
-	watchlistCategoryDocumentary = "watchlistCategoryDocumentary",
-	watchlistCategoryOther = "watchlistCategoryOther",
 
 	// 分页
 	paginationPrev = "paginationPrev",

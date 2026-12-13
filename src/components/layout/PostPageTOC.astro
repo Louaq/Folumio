@@ -39,7 +39,6 @@ import { KoharuPostTOC } from "./KoharuPostTOC";
   background: var(--btn-regular-bg);
 }
 
-.koharu-toc :global(.toc-number),
 .koharu-toc :global(.text-muted-foreground) {
   color: var(--content-meta);
 }
@@ -56,8 +55,6 @@ import { KoharuPostTOC } from "./KoharuPostTOC";
 .koharu-toc :global(.silk-heading-link[aria-current] .toc-node) {
   background-color: var(--primary);
   box-shadow: none;
-  opacity: 1;
-  scale: 1;
 }
 
 .koharu-toc :global(.silk-heading-link[data-ancestor]),
@@ -65,8 +62,7 @@ import { KoharuPostTOC } from "./KoharuPostTOC";
   color: var(--deep-text);
 }
 
-.koharu-toc :global(.silk-heading-link[aria-current]),
-.koharu-toc :global(.silk-heading-link:is([aria-current], [data-ancestor]) .toc-number) {
+.koharu-toc :global(.silk-heading-link[aria-current]) {
   color: var(--primary);
 }
 
@@ -80,10 +76,6 @@ import { KoharuPostTOC } from "./KoharuPostTOC";
 
 .koharu-toc :global(.toc-wash) {
   background: var(--btn-plain-bg-hover);
-}
-
-.koharu-toc :global(.toc-petal) {
-  display: none;
 }
 
 .koharu-toc :global(.koharu-toc-toggle) {

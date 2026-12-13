@@ -25,10 +25,9 @@ interface Props {
 	lang?: string;
 	setOGTypeArticle?: boolean;
 	postSlug?: string;
-	whiteBackground?: boolean;
 }
 
-let { title, description, lang, setOGTypeArticle, postSlug, whiteBackground } =
+let { title, description, lang, setOGTypeArticle, postSlug } =
 	Astro.props;
 
 const isHomePageCheck = isHomePage(Astro.url.pathname);
@@ -244,7 +243,6 @@ const bannerSources = {
       },
     ]}
     data-page-type={pageType}
-    data-white-bg={String(!!whiteBackground)}
   >
     <slot />
 
@@ -257,23 +255,38 @@ const bannerSources = {
     <script is:inline>
       {
         // Scroll-driven app bar state adapted from LyraVoid/Shirone Layout.astro (MIT).
+        const navbar = document.getElementById("navbar");
+        const banner = document.querySelector(".banner-stage");
+        let bannerHeight = 0;
+
         function updateNavbarHeroOverlap() {
           const scrollTop = Math.max(document.body.scrollTop, document.documentElement.scrollTop);
-          const navbar = document.getElementById("navbar");
-          if (!navbar) return;
-          const banner = document.querySelector(".banner-stage");
-          const bannerHeight = banner.getBoundingClientRect().height;
           const overBanner = scrollTop < Math.max(0, bannerHeight - 64);
-          document.body.dataset.bannerScrolled = String(!overBanner);
+          const bannerScrolled = String(!overBanner);
+          if (document.body.dataset.bannerScrolled !== bannerScrolled) {
+            document.body.dataset.bannerScrolled = bannerScrolled;
+          }
           navbar.classList.toggle("top-app-bar--transparent", overBanner);
           navbar.classList.toggle("top-app-bar--scrolled", scrollTop > 16);
+        }
+
+        function measureNavbarHeroOverlap() {
+          if (!navbar) return;
+          bannerHeight = banner.getBoundingClientRect().height;
+          updateNavbarHeroOverlap();
+        }
+
+        if (navbar) {
+          window.addEventListener("scroll", updateNavbarHeroOverlap, { passive: true });
+          window.addEventListener("resize", measureNavbarHeroOverlap);
+          document.addEventListener("swup:page:view", measureNavbarHeroOverlap);
+          document.addEventListener("swup:visit:abort", measureNavbarHeroOverlap);
         }
 
         const root = document.documentElement;
         function revealPage() {
           // Match the restored viewport before revealing it.
-          updateNavbarHeroOverlap();
-          const navbar = document.getElementById("navbar");
+          measureNavbarHeroOverlap();
           if (navbar) {
             // Commit the initial background before enabling scroll transitions.
             getComputedStyle(navbar.firstElementChild).backgroundColor;
@@ -282,6 +295,7 @@ const bannerSources = {
           root.classList.remove("is-restoring-scroll");
         }
         if (root.dataset.reloadScroll !== undefined) {
+          measureNavbarHeroOverlap();
           // Formula wrappers must be initialized before measuring the restored page.
           document.addEventListener("folumio:page-features-ready", async () => {
             root.getBoundingClientRect();

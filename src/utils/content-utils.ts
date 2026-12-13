@@ -6,6 +6,8 @@ import { getResolvedPostPath, url } from "@utils/navigation";
 type PostEntry = CollectionEntry<"posts">;
 
 let sortedPostsPromise: Promise<PostEntry[]> | undefined;
+let archivePostsPromise: Promise<ArchivePost[]> | undefined;
+let archiveGroupsPromise: Promise<ArchiveGroups> | undefined;
 let tagListPromise: Promise<Tag[]> | undefined;
 let categoryListPromise: Promise<Category[]> | undefined;
 
@@ -37,16 +39,45 @@ export type ArchivePost = {
 	tags: string[];
 	category: string;
 };
-export async function getArchivePostsList(): Promise<ArchivePost[]> {
-	const posts = await getSortedPosts();
-	return posts.map(({ id, data }) => ({
-		pathSlug: getResolvedPostPath(id, data),
-		title: data.title,
-		published: data.published,
-		tags: data.tags,
-		category: data.category?.trim() ?? "",
-	}));
+export function getArchivePostsList(): Promise<ArchivePost[]> {
+	archivePostsPromise ??= getSortedPosts().then((posts) =>
+		posts.map(({ id, data }) => ({
+			pathSlug: getResolvedPostPath(id, data),
+			title: data.title,
+			published: data.published,
+			tags: data.tags,
+			category: data.category?.trim() ?? "",
+		})),
+	);
+	return archivePostsPromise;
 }
+
+type ArchiveGroups = {
+	byTag: Map<string, ArchivePost[]>;
+	byCategory: Map<string, ArchivePost[]>;
+};
+
+function addToArchiveGroup(groups: Map<string, ArchivePost[]>, key: string, post: ArchivePost) {
+	const group = groups.get(key);
+	if (group) group.push(post);
+	else groups.set(key, [post]);
+}
+
+export function getArchiveGroups(): Promise<ArchiveGroups> {
+	archiveGroupsPromise ??= getArchivePostsList().then((posts) => {
+		const byTag = new Map<string, ArchivePost[]>();
+		const byCategory = new Map<string, ArchivePost[]>();
+		for (const post of posts) {
+			addToArchiveGroup(byCategory, post.category, post);
+			for (const tag of new Set(post.tags.map((tag) => tag.trim()))) {
+				addToArchiveGroup(byTag, tag, post);
+			}
+		}
+		return { byTag, byCategory };
+	});
+	return archiveGroupsPromise;
+}
+
 export type Tag = {
 	name: string;
 	count: number;

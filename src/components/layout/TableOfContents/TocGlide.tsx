@@ -1,6 +1,5 @@
 import type { ReadingProgress } from '@/utils/post/useReadingProgress';
 import { useTocGlide } from '@/utils/post/useTocGlide';
-import { PETAL_MASK } from '@/utils/post/petal';
 import type { Heading } from '@/utils/post/toc';
 import { useId, useRef } from 'react';
 import { useTocContext } from './TocContext';
@@ -16,10 +15,9 @@ export function TocGlide({
   const washRef = useRef<HTMLSpanElement>(null);
   const threadRef = useRef<SVGPathElement>(null);
   const tailRef = useRef<SVGPathElement>(null);
-  const petalRef = useRef<HTMLSpanElement>(null);
   const gradientId = `toc-ribbon-${useId().replaceAll(':', '')}`;
 
-  useTocGlide(washRef, threadRef, tailRef, petalRef, activeId || null, headings, subscribeFrame);
+  useTocGlide(washRef, threadRef, tailRef, activeId || null, headings, subscribeFrame);
 
   return (
     <>
@@ -34,9 +32,6 @@ export function TocGlide({
         <path ref={tailRef} className="toc-ribbon-tail" stroke={`url(#${gradientId})`} />
       </svg>
       <span ref={washRef} className="toc-wash" data-toc-rail aria-hidden="true" />
-      <span ref={petalRef} className="toc-petal" data-toc-rail aria-hidden="true">
-        <span style={{ maskImage: PETAL_MASK, WebkitMaskImage: PETAL_MASK }} />
-      </span>
     </>
   );
 }

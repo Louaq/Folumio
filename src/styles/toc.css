@@ -1,9 +1,8 @@
 /*
   Silk-ribbon table of contents. Each level steps the ribbon, its knot and the text one lane to the
   right; the ribbon folds in the gap between two rows (src/lib/toc-ribbon.ts), so a row's own
-  stretch of ribbon lies inside the row, where the wash and the petal stay while it is read.
-  Numbers hang right-aligned against the text on its first line. The ribbon and petal carry the
-  visible section progress; its numeric value remains available to screen readers.
+  stretch of ribbon lies inside the row, where the wash stays while it is read.
+  The ribbon shows the section progress; its numeric value remains available to screen readers.
 */
 .toc-silk-container {
   --toc-axis: 0.625rem;
@@ -11,13 +10,9 @@
   position: relative;
 }
 
-/*
-  --toc-indent runs from the ribbon to the text. Deeper numbers grow a segment per level ("6.1",
-  "6.1.2"), so the indent grows with them and they never reach the knot or the petal.
-*/
 .heading-tree-item {
   --toc-x: calc(var(--toc-axis) + var(--toc-depth, 0) * var(--toc-lane));
-  --toc-indent: calc(1.5rem + var(--toc-depth, 0) * 0.5rem);
+  --toc-indent: 1.125rem;
   --toc-pad: 0.3125rem;
   --toc-line: 1.25rem;
   --toc-knot: 4px;
@@ -28,18 +23,12 @@
 }
 
 .heading-tree-item[data-depth="0"] {
-  --toc-indent: 1.75rem;
   --toc-pad: 0.4375rem;
   --toc-line: 1.375rem;
   --toc-knot: 5px;
   --toc-ink: hsl(var(--foreground) / 0.82);
   --toc-size: 0.84375rem;
   --toc-weight: 500;
-}
-
-/* Without numbers the text moves up to the ribbon. */
-.toc-no-numbering .heading-tree-item {
-  --toc-indent: 1.125rem;
 }
 
 @media (pointer: coarse) {
@@ -71,7 +60,7 @@
 
 /*
   Hover and focus share the wash's shape: a quiet layer that starts just right of the ribbon, so the
-  thread and the petal never sit inside a box. Hover is neutral; only the current row is tinted.
+  thread stays outside it. Hover is neutral; only the current row is tinted.
 */
 .silk-heading-link::after {
   content: "";
@@ -99,18 +88,6 @@
   text-wrap: pretty;
 }
 
-.toc-number {
-  position: absolute;
-  top: var(--toc-pad);
-  right: calc(100% - var(--toc-x) - var(--toc-indent) + 0.3125rem);
-  color: hsl(var(--muted-foreground) / 0.8);
-  font-size: 0.65625rem;
-  line-height: var(--toc-line);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  transition: color 160ms;
-}
-
 .toc-node {
   position: absolute;
   top: calc(var(--toc-pad) + var(--toc-line) / 2);
@@ -135,19 +112,12 @@
   box-shadow: none;
 }
 
-/* The petal stands in for the current row's knot. */
-.silk-heading-link[aria-current] .toc-node {
-  opacity: 0;
-  scale: 0.4;
-}
-
 .silk-heading-link:hover:not([aria-current]) .toc-node {
   scale: 1.6;
 }
 
-/* Only the row being read is pink; its open parent is set in full ink with a pink number. */
-.silk-heading-link[aria-current],
-.silk-heading-link:is([aria-current], [data-ancestor]) .toc-number {
+/* Only the row being read is tinted. */
+.silk-heading-link[aria-current] {
   color: hsl(var(--primary));
 }
 
@@ -232,53 +202,23 @@
   stop-color: var(--gradient-shoka-button-end);
 }
 
-/* src/hooks/useTocGlide.ts springs the wash's position and size and the petal's place on the ribbon. */
-.toc-wash,
-.toc-petal {
+.toc-wash {
   position: absolute;
   top: 0;
+  right: 0;
+  border-radius: 0.5rem;
+  background: hsl(var(--primary) / 0.08);
   opacity: 0;
   transition: opacity 220ms;
   pointer-events: none;
 }
 
-.toc-silk-container[data-toc-live] :is(.toc-wash, .toc-ribbon-tail, .toc-petal) {
+.toc-silk-container[data-toc-live] :is(.toc-wash, .toc-ribbon-tail) {
   opacity: 1;
-}
-
-.toc-wash {
-  right: 0;
-  border-radius: 0.5rem;
-  background: hsl(var(--primary) / 0.08);
 }
 
 .dark .toc-wash {
   background: hsl(var(--primary) / 0.12);
-}
-
-.toc-petal {
-  z-index: 3;
-  left: 0;
-  margin-left: -5.5px;
-  width: 11px;
-  height: 13.2px;
-  margin-top: -6.6px;
-  rotate: calc(-18deg + var(--toc-lean, 0deg));
-  filter: drop-shadow(0 0 2px hsl(var(--primary) / 0.4));
-}
-
-.toc-petal > span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(#ffc5d4, #ef7396);
-  mask-position: center;
-  mask-repeat: no-repeat;
-  mask-size: contain;
-}
-
-.dark .toc-petal > span {
-  background: linear-gradient(#ffe0e9, #f7879f);
 }
 
 /*
@@ -340,12 +280,8 @@
   }
 }
 
-html.motion-off :is(.silk-heading-children, .silk-heading-children-inner, .toc-node, .toc-wash, .toc-ribbon-tail, .toc-petal) {
-  transition: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  :is(.silk-heading-children, .silk-heading-children-inner, .toc-node, .toc-wash, .toc-ribbon-tail, .toc-petal) {
+  :is(.silk-heading-children, .silk-heading-children-inner, .toc-node, .toc-wash, .toc-ribbon-tail) {
     transition: none;
   }
 }

@@ -37,7 +37,7 @@ export interface ReadingProgress {
   subscribeFrame: (listener: ReadingFrameListener) => () => void;
 }
 
-export function useReadingProgress(headings: Heading[], enabled = true): ReadingProgress {
+export function useReadingProgress(headings: Heading[]): ReadingProgress {
   const flat = useMemo(() => flattenHeadings(headings), [headings]);
   const order = useMemo(() => new Map(flat.map((heading, index) => [heading.id, index])), [flat]);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -55,7 +55,6 @@ export function useReadingProgress(headings: Heading[], enabled = true): Reading
   useEffect(() => {
     setActiveIndex(-1);
     latest.current = { id: '', progress: 0 };
-    if (!enabled) return;
 
     const article = document.querySelector('article');
     const elements = flat.map((heading) => document.getElementById(heading.id));
@@ -174,7 +173,7 @@ export function useReadingProgress(headings: Heading[], enabled = true): Reading
       observer.disconnect();
       visibilityObserver.disconnect();
     };
-  }, [flat, order, enabled]);
+  }, [flat, order]);
 
   return { flat, activeIndex, subscribeFrame };
 }

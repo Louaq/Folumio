@@ -6,19 +6,14 @@ import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import { getArchivePostsList, getTagList } from "@/utils/content-utils";
+import { getArchiveGroups, getTagList } from "@/utils/content-utils";
 
 export const getStaticPaths = (async ({ paginate }) => {
-	const tags = await getTagList();
-	const allPosts = await getArchivePostsList();
+	const [tags, { byTag }] = await Promise.all([getTagList(), getArchiveGroups()]);
 	const pageSize = siteConfig.pagination.postsPerPage;
 
 	return tags.flatMap((tagItem) => {
-		const name = tagItem.name.trim();
-		const filtered = allPosts.filter(
-			(post) => post.tags.some((tag) => tag.trim() === name),
-		);
-		return paginate(filtered, {
+		return paginate(byTag.get(tagItem.name.trim()) ?? [], {
 			pageSize,
 			params: { tag: tagItem.name },
 		});
@@ -34,13 +29,5 @@ const title = `${tagParam} · ${i18n(I18nKey.tags)}`;
 
 <MainGridLayout title={title} description={title}>
 	<ArchiveList posts={page.data} />
-	{
-		page.lastPage > 1 && (
-			<Pagination
-				class="mx-auto"
-				page={page}
-				pageUrlRoot={paginationRoot}
-			/>
-		)
-	}
+	<Pagination class="mx-auto" page={page} pageUrlRoot={paginationRoot} />
 </MainGridLayout>

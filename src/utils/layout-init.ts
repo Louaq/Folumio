@@ -3,40 +3,6 @@ import { updateHomeBannerDescription, usesBannerHitokoto } from "@/utils/home-ba
 import { pathsEqual, url } from "@/utils/navigation";
 import { initPageFeatures } from "@/utils/page-features-init";
 
-// The inline layout script handles first paint; these listeners live for the document lifetime.
-const navbar = document.getElementById("navbar");
-if (navbar) {
-	const banner = document.querySelector<HTMLElement>(".banner-stage")!;
-	let bannerHeight = banner.getBoundingClientRect().height;
-	function updateNavbarHeroOverlap() {
-		const scrollTop = Math.max(
-			document.body.scrollTop,
-			document.documentElement.scrollTop,
-		);
-		const overBanner = scrollTop < Math.max(0, bannerHeight - 64);
-		const bannerScrolled = String(!overBanner);
-		if (document.body.dataset.bannerScrolled !== bannerScrolled) {
-			document.body.dataset.bannerScrolled = bannerScrolled;
-		}
-		if (navbar!.classList.contains("top-app-bar--transparent") !== overBanner) {
-			navbar!.classList.toggle("top-app-bar--transparent", overBanner);
-		}
-		const scrolled = scrollTop > 16;
-		if (navbar!.classList.contains("top-app-bar--scrolled") !== scrolled) {
-			navbar!.classList.toggle("top-app-bar--scrolled", scrolled);
-		}
-	}
-	function measureNavbarHeroOverlap() {
-		bannerHeight = banner.getBoundingClientRect().height;
-		updateNavbarHeroOverlap();
-	}
-	updateNavbarHeroOverlap();
-	window.addEventListener("scroll", updateNavbarHeroOverlap, { passive: true });
-	window.addEventListener("resize", measureNavbarHeroOverlap);
-	document.addEventListener("swup:page:view", measureNavbarHeroOverlap);
-	document.addEventListener("swup:visit:abort", measureNavbarHeroOverlap);
-}
-
 initPageFeatures().then(() => {
 	document.dispatchEvent(new Event("folumio:page-features-ready"));
 });
@@ -196,7 +162,6 @@ const setup = () => {
 				!c.startsWith("grid-cols-"),
 		);
 		mainGrid.className = [...newClasses, ...gridClass.split(" ")].join(" ");
-		document.body.dataset.whiteBg = carrier.dataset.whiteBg;
 	});
 };
 if (window.swup?.hooks) setup();

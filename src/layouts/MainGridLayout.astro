@@ -14,7 +14,6 @@ interface Props {
 	lang?: string;
 	setOGTypeArticle?: boolean;
 	postSlug?: string;
-	hideSidebar?: boolean;
 	wideContent?: boolean;
 }
 
@@ -24,21 +23,19 @@ const {
 	lang,
 	setOGTypeArticle,
 	postSlug,
-	hideSidebar = false,
 	wideContent = false,
 } = Astro.props;
 
 const isPostPageCheck = postSlug !== undefined;
 const bannerMetadata = await Astro.slots.render("banner-metadata");
-const isSingleColumnLayout = hideSidebar || isPostPageCheck;
 
-const gridCols = isSingleColumnLayout
+const gridCols = isPostPageCheck
 	? "grid-cols-1"
 	: "grid-cols-1 lg:grid-cols-[17rem_minmax(0,1fr)]";
 
 ---
 
-<Layout title={title} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug} whiteBackground={hideSidebar}>
+<Layout title={title} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug}>
 
 
 <slot slot="head" name="head"></slot>
@@ -59,7 +56,7 @@ const gridCols = isSingleColumnLayout
         <div id="main-grid" class={`w-full left-0 right-0 grid ${gridCols} grid-rows-[auto_1fr_auto] lg:grid-rows-[auto] mx-auto gap-4 px-2 md:px-4 ${!showSidebarOnMobile ? 'mobile-no-sidebar' : ''}`}
         >
             <div id="left-sidebar-wrapper" class="contents">
-                {!isSingleColumnLayout && (
+                {!isPostPageCheck && (
                     <LeftSideBar
                         isPostPage={isPostPageCheck}
                         class="hidden lg:flex lg:flex-col lg:row-start-[var(--content-row)] lg:row-span-1 lg:col-start-1 lg:col-end-2 lg:self-stretch transition-swup-fade transition-main"
@@ -70,14 +67,14 @@ const gridCols = isSingleColumnLayout
             {/* 主内容区 - 始终渲染，确保 Swup 容器存在 */}
             <main id="swup-container" class:list={[
                 "overflow-hidden w-full min-w-0 transition-swup-fade transition-main",
-                isSingleColumnLayout
+                isPostPageCheck
                     ? wideContent
                         ? "max-w-none mx-auto"
                         : "max-w-[calc(var(--page-width)-18rem)] mx-auto"
                     : "lg:row-start-[var(--content-row)] lg:col-start-2 lg:col-end-3",
             ]}>
                 {/* 携带网格布局类名，用于JS更新父容器 */}
-                <div id="grid-class-carrier" data-grid-class={gridCols} data-white-bg={String(hideSidebar)} data-banner-title={title || siteConfig.title} data-banner-description={description || siteConfig.subtitle} class="hidden"></div>
+                <div id="grid-class-carrier" data-grid-class={gridCols} data-banner-title={title || siteConfig.title} data-banner-description={description || siteConfig.subtitle} class="hidden"></div>
                 <template id="banner-metadata-template" set:html={bannerMetadata} />
                 <div id="content-wrapper" class:list={{ "onload-animation": !isPostPageCheck }}>
                     {isPostPageCheck ? (
@@ -87,10 +84,6 @@ const gridCols = isSingleColumnLayout
                     ) : <slot />}
                 </div>
             </main>
-
-            {/* 占位容器：保留 swup container 不变 */}
-            <div id="right-sidebar-static" class="hidden"></div>
-            <div id="right-sidebar-dynamic" class="hidden"></div>
 
         </div>
     </div>
@@ -121,14 +114,6 @@ const gridCols = isSingleColumnLayout
     background-color: var(--page-bg) !important;
   }
 
-  :root:not(.dark):has(body[data-white-bg="true"]) {
-    background-color: var(--page-bg) !important;
-  }
-  body[data-white-bg="true"] {
-    background-color: transparent !important;
-  }
-
-  /* 右侧栏平滑过渡 */
   body[data-page-type="post"] #swup-container {
     grid-column: 1 / -1;
     max-width: calc(var(--page-width) - 18rem);
@@ -140,11 +125,6 @@ const gridCols = isSingleColumnLayout
     body[data-page-type="post"] #swup-container {
       overflow: visible;
     }
-  }
-
-  #right-sidebar {
-    transition: opacity 0.35s ease-in-out, 
-                transform 0.35s ease-in-out;
   }
 
 </style>

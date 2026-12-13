@@ -1,14 +1,11 @@
 import { useTranslation } from './adapters';
-import { findHeadingById, type Heading, stripRepeatedOrdinal, tocNumberLabel } from '@/utils/post/toc';
+import { findHeadingById, type Heading } from '@/utils/post/toc';
 import type { CSSProperties, PointerEvent } from 'react';
 import { useTocContext } from './TocContext';
 
 interface HeadingTreeItemProps {
   heading: Heading;
   depth?: number;
-  numberPath: number[];
-  /** Whether entries are numbered; a heading's own repeated ordinal is then dropped */
-  numbered: boolean;
   children?: React.ReactNode;
 }
 
@@ -20,7 +17,7 @@ function titleIfClamped(event: PointerEvent<HTMLAnchorElement>, title: string) {
   else link.removeAttribute('title');
 }
 
-export function HeadingTreeItem({ heading, depth = 0, numberPath, numbered, children }: HeadingTreeItemProps) {
+export function HeadingTreeItem({ heading, depth = 0, children }: HeadingTreeItemProps) {
   const { activeId, expandedIds, onHeadingClick } = useTocContext();
   const { t } = useTranslation();
   const isActive = activeId === heading.id;
@@ -28,9 +25,6 @@ export function HeadingTreeItem({ heading, depth = 0, numberPath, numbered, chil
   const isOpen = expandedIds.has(heading.id);
   const hasChildren = heading.children.length > 0;
   const isVisibleCurrent = isActive || (isAncestor && !isOpen);
-  const label = numbered ? tocNumberLabel(numberPath) : '';
-  const ordinal = numberPath.at(-1);
-  const text = label && ordinal !== undefined ? stripRepeatedOrdinal(heading.text, ordinal) : heading.text;
 
   return (
     <div className="heading-tree-item" data-depth={depth} style={{ '--toc-depth': depth } as CSSProperties}>
@@ -50,12 +44,7 @@ export function HeadingTreeItem({ heading, depth = 0, numberPath, numbered, chil
           aria-current={isVisibleCurrent ? 'location' : undefined}
         >
           <span className="toc-node" aria-hidden="true" />
-          {label && (
-            <span className="toc-number" aria-hidden="true">
-              {label}
-            </span>
-          )}
-          <span className="heading-text">{text}</span>
+          <span className="heading-text">{heading.text}</span>
         </a>
         {isVisibleCurrent && (
           <span

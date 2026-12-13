@@ -6,14 +6,13 @@ import type { ReadingFrame, ReadingProgress } from './useReadingProgress';
 /** The current row may drift within this band of its scroll area before it is brought back to FOLLOW_AT. */
 const COMFORT_BAND = [0.15, 0.75] as const;
 const FOLLOW_AT = 0.35;
-/** The wash starts this far right of the ribbon, so the ribbon and petal stay outside it. */
+/** The wash starts this far right of the ribbon. */
 const WASH_GAP = 5;
 
 interface TocGlideParts {
   wash: HTMLElement;
   thread: SVGPathElement;
   tail: SVGPathElement;
-  petal: HTMLElement;
 }
 
 interface TocGlideController {
@@ -136,7 +135,6 @@ function createTocGlide(nav: HTMLElement, parts: TocGlideParts): TocGlideControl
     parts.wash.style.translate = `0 ${top}px`;
     parts.wash.style.left = `${lane + WASH_GAP}px`;
     parts.wash.style.height = `${bottom - top}px`;
-    parts.petal.style.translate = `${boxes[index].x}px ${knots[index]}px`;
     rows.forEach((element, rowIndex) => {
       const passed = rowIndex < index;
       if (passedRows[rowIndex] !== passed) {
@@ -208,7 +206,6 @@ export function useTocGlide(
   washRef: RefObject<HTMLElement | null>,
   threadRef: RefObject<SVGPathElement | null>,
   tailRef: RefObject<SVGPathElement | null>,
-  petalRef: RefObject<HTMLElement | null>,
   activeId: string | null,
   rowsKey: unknown,
   subscribeFrame: ReadingProgress['subscribeFrame'],
@@ -221,10 +218,9 @@ export function useTocGlide(
     const wash = washRef.current;
     const thread = threadRef.current;
     const tail = tailRef.current;
-    const petal = petalRef.current;
     const nav = wash?.parentElement;
-    if (!wash || !thread || !tail || !petal || !nav) return;
-    const controller = createTocGlide(nav, { wash, thread, tail, petal });
+    if (!wash || !thread || !tail || !nav) return;
+    const controller = createTocGlide(nav, { wash, thread, tail });
     controllerRef.current = controller;
     controller.moveTo(activeRef.current);
     const unsubscribe = subscribeFrame(controller.setProgress);
@@ -233,7 +229,7 @@ export function useTocGlide(
       controller.destroy();
       controllerRef.current = null;
     };
-  }, [washRef, threadRef, tailRef, petalRef, rowsKey, subscribeFrame]);
+  }, [washRef, threadRef, tailRef, rowsKey, subscribeFrame]);
 
   useLayoutEffect(() => {
     activeRef.current = activeId;

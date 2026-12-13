@@ -53,11 +53,6 @@ export const zh_CN: Translation = {
 	[Key.watchlistRatingNote]: "星标旁的数字是作品评分，满分 10 分。",
 	[Key.watchlistEmpty]: "暂无观影记录",
 	[Key.watchlistEmptyReason]: "还没有添加任何观影记录，快去配置文件中添加吧",
-	[Key.watchlistCategoryAnime]: "动漫",
-	[Key.watchlistCategoryMovie]: "电影",
-	[Key.watchlistCategoryTV]: "电视剧",
-	[Key.watchlistCategoryDocumentary]: "纪录片",
-	[Key.watchlistCategoryOther]: "其他",
 
 	// 分页
 	[Key.paginationPrev]: "上一页",
