@@ -29,7 +29,7 @@ const { page } = Astro.props;
 const tagParam = Astro.params.tag!;
 const tagEncoded = encodeURIComponent(tagParam);
 const paginationRoot = `tags/${tagEncoded}`;
-const title = `#${tagParam} · ${i18n(I18nKey.tags)}`;
+const title = `${tagParam} · ${i18n(I18nKey.tags)}`;
 ---
 
 <MainGridLayout title={title} description={title}>
