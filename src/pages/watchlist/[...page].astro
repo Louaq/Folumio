@@ -1,47 +1,56 @@
 ---
-import ClientPagination from "@/components/common/ClientPagination.astro";
+import type { GetStaticPaths, Page } from "astro";
+import Pagination from "@/components/common/Pagination.astro";
 import { Icon } from "astro-icon/components";
 import { siteConfig } from "@/config";
-import { type WatchlistItem, watchlistConfig } from "@/config/watchlist";
+import {
+	getEnabledWatchlistItems,
+	type WatchlistItem,
+	watchlistConfig,
+} from "@/config/watchlist";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
+
+export const getStaticPaths = (({ paginate }) => {
+	const { itemsPerPage: pageSize, sortBy, sortOrder } = watchlistConfig.display;
+	if (!siteConfig.pages.watchlist) return paginate([], { pageSize });
+
+	function sortKey(item: WatchlistItem) {
+		switch (sortBy) {
+			case "rating":
+				return item.rating ?? 0;
+			case "title":
+				return item.title;
+			default:
+				return item.startDate || item.endDate || "";
+		}
+	}
+
+	const items = getEnabledWatchlistItems().sort((a, b) => {
+		if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+		const keyA = sortKey(a);
+		const keyB = sortKey(b);
+		const diff =
+			typeof keyA === "number" && typeof keyB === "number"
+				? keyA - keyB
+				: String(keyA).localeCompare(String(keyB));
+		return sortOrder === "asc" ? diff : -diff;
+	});
+
+	return paginate(items, { pageSize });
+}) satisfies GetStaticPaths;
+
+interface Props {
+	page: Page<WatchlistItem>;
+}
 
 if (!siteConfig.pages.watchlist) {
 	return Astro.redirect("/404/");
 }
 
-const { itemsPerPage, sortBy, sortOrder } = watchlistConfig.display;
-
-const watchDate = (item: WatchlistItem) => item.startDate || item.endDate || "";
-
-const sortKey = (item: WatchlistItem): string | number => {
-	switch (sortBy) {
-		case "rating":
-			return item.rating ?? 0;
-		case "title":
-			return item.title;
-		default:
-			return watchDate(item);
-	}
-};
-
-const compareItems = (a: WatchlistItem, b: WatchlistItem) => {
-	if (!!a.pinned !== !!b.pinned) {
-		return a.pinned ? -1 : 1;
-	}
-	const keyA = sortKey(a);
-	const keyB = sortKey(b);
-	const diff =
-		typeof keyA === "number" && typeof keyB === "number"
-			? keyA - keyB
-			: String(keyA).localeCompare(String(keyB));
-	return sortOrder === "asc" ? diff : -diff;
-};
-
-const items = watchlistConfig.items
-	.filter((item) => item.enabled)
-	.sort(compareItems);
+const { page } = Astro.props;
+const items = page.data;
 
 const makeWatchAnchorId = (item: WatchlistItem) => {
 	const raw = `anime ${item.title}`.trim();
@@ -87,7 +96,6 @@ const statusColor = {
 							<article
 								class="watchlist-card"
 								id={makeWatchAnchorId(item)}
-								data-item-section="anime"
 							>
 								{/* 封面图 */}
 								<div class="watchlist-poster">
@@ -128,12 +136,7 @@ const statusColor = {
 							</article>
 						))}
 					</div>
-					<ClientPagination
-						totalItems={items.length}
-						itemsPerPage={itemsPerPage}
-						currentPage={1}
-						sectionId="anime"
-					/>
+					<Pagination class="mt-6" page={page} pageUrlRoot="watchlist" />
 				</>
 			) : (
 				<div class="text-center py-16">

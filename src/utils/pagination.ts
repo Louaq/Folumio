@@ -1,4 +1,11 @@
+import { url } from "@/utils/navigation";
+
 type PageItem = { kind: "page"; num: number } | { kind: "ellipsis" };
+
+export function getPaginationPageUrl(root: string, page: number) {
+	const path = [root, page === 1 ? "" : String(page)].filter(Boolean).join("/");
+	return url(`/${path}/`);
+}
 
 export function buildPageItems(current: number, last: number): PageItem[] {
 	if (last <= 1) return [];
@@ -22,7 +29,7 @@ export function buildPageItems(current: number, last: number): PageItem[] {
 	return items;
 }
 
-// SSR 分页与客户端重建共用的按钮样式
+// 分页按钮样式
 const pageNumBase =
 	"inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-medium tabular-nums";
 export const pageNumIdle = `${pageNumBase} border-(--juejin-border) bg-(--card-bg) text-(--juejin-text-primary) hover:bg-(--btn-plain-bg-hover)`;

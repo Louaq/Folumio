@@ -6,6 +6,7 @@ import { i18n } from "@/i18n/translation";
 import {
 	buildPageItems,
 	ellipsisClass,
+	getPaginationPageUrl,
 	jumpGroupClass,
 	jumpInputClass,
 	jumpInputSlotClass,
@@ -13,7 +14,6 @@ import {
 	pageNumActive,
 	pageNumIdle,
 } from "@/utils/pagination";
-import { url } from "@/utils/navigation";
 
 interface Props {
 	page: Page;
@@ -27,24 +27,12 @@ const className = Astro.props.class;
 
 const root = pageUrlRoot.replace(/^\/+|\/+$/g, "");
 
-const getPageUrl = (p: number) => {
-	if (!root) {
-		if (p === 1) return url("/");
-		return url(`/${p}/`);
-	}
-	if (p === 1) return url(`/${root}/`);
-	return url(`/${root}/${p}/`);
-};
-
 const pageItems = buildPageItems(page.currentPage, page.lastPage);
-const baseUrl = import.meta.env.BASE_URL;
 
 const navArrowClass =
 	"inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-(--juejin-border) bg-(--juejin-tag-bg) text-(--juejin-text-secondary) hover:bg-(--btn-plain-bg-hover)";
 const navArrowDisabledClass =
 	"inline-flex h-9 w-9 shrink-0 cursor-not-allowed items-center justify-center rounded-lg border border-(--juejin-border) bg-(--juejin-tag-bg) text-(--juejin-text-tertiary) opacity-70";
-const jumpSubmitClass =
-	"inline-flex h-9 shrink-0 items-center justify-center border-l border-(--juejin-border) bg-(--juejin-tag-bg) px-2 text-(--primary) hover:bg-(--btn-plain-bg-hover)";
 ---
 
 {
@@ -56,7 +44,6 @@ const jumpSubmitClass =
 			data-pagination-root={root}
 			data-pagination-last-page={page.lastPage}
 			data-pagination-current-page={page.currentPage}
-			data-pagination-base-url={baseUrl}
 			data-pagination-jump-invalid-msg={i18n(I18nKey.paginationJumpInvalid)}
 		>
 			<nav
@@ -106,7 +93,7 @@ const jumpSubmitClass =
 							</span>
 						) : (
 							<a
-								href={getPageUrl(item.num)}
+								href={getPaginationPageUrl(root, item.num)}
 								class={pageNumIdle}
 								aria-label={`${i18n(I18nKey.paginationPage)} ${item.num}`}
 							>
@@ -124,7 +111,7 @@ const jumpSubmitClass =
 									pattern="[0-9]*"
 									autocomplete="off"
 									enterkeyhint="go"
-									maxlength={Math.max(1, String(page.lastPage).length)}
+									maxlength={String(page.lastPage).length}
 									class={jumpInputClass}
 									data-pagination-jump-input
 									aria-label={`${i18n(I18nKey.paginationJumpTo)}${i18n(I18nKey.paginationJumpPageUnit)}`}
@@ -132,7 +119,7 @@ const jumpSubmitClass =
 							</div>
 							<button
 								type="button"
-								class={jumpSubmitClass}
+								class="inline-flex h-9 shrink-0 items-center justify-center border-l border-(--juejin-border) bg-(--juejin-tag-bg) px-2 text-(--primary) hover:bg-(--btn-plain-bg-hover)"
 								data-pagination-jump-go
 								aria-label={i18n(I18nKey.paginationGo)}
 							>
@@ -183,115 +170,90 @@ const jumpSubmitClass =
 	)
 }
 
-<script is:inline>
-	(function () {
-		function isCoarsePointer() {
-			return window.matchMedia("(hover: none), (pointer: coarse)").matches;
-		}
-		function ensureJumpTouchOutsideClose() {
-			if (window.__fireflyJumpTouchOutside) return;
-			window.__fireflyJumpTouchOutside = true;
-			document.addEventListener("click", function (e) {
-				if (!isCoarsePointer()) return;
-				const t = e.target;
-				if (!(t instanceof Node)) return;
-				document
-					.querySelectorAll(".pagination-jump-group.jump-touch-expanded")
-					.forEach((g) => {
-						if (g instanceof HTMLElement && !g.contains(t)) {
-							g.classList.remove("jump-touch-expanded");
-						}
-					});
+<script>
+	import { getPaginationPageUrl } from "@/utils/pagination";
+
+	const expandedClass = "jump-touch-expanded";
+	let outsideClickBound = false;
+
+	function isCoarsePointer() {
+		return window.matchMedia("(hover: none), (pointer: coarse)").matches;
+	}
+
+	function bindJump(container: HTMLElement) {
+		const root = container.dataset.paginationRoot!;
+		const currentPage = Number(container.dataset.paginationCurrentPage);
+		const lastPage = Number(container.dataset.paginationLastPage);
+		const shell = container.querySelector<HTMLElement>("[data-pagination-jump-shell]")!;
+		const input = container.querySelector<HTMLInputElement>("[data-pagination-jump-input]")!;
+		const button = container.querySelector<HTMLButtonElement>("[data-pagination-jump-go]")!;
+		const error = container.querySelector<HTMLElement>("[data-pagination-jump-error]")!;
+		const invalidMessage = container.dataset.paginationJumpInvalidMsg;
+
+		if (!outsideClickBound) {
+			outsideClickBound = true;
+			document.addEventListener("click", ({ target }) => {
+				if (!isCoarsePointer() || !(target instanceof Node)) return;
+				for (const group of document.querySelectorAll(`.pagination-jump-group.${expandedClass}`)) {
+					if (!group.contains(target)) group.classList.remove(expandedClass);
+				}
 			});
 		}
-		function joinUrlParts(...parts) {
-			return parts.join("/").replace(/\/+/g, "/");
+
+		function expand() {
+			shell.classList.add(expandedClass);
+			input.focus();
 		}
-		function buildPageUrl(root, pageNum, baseUrl) {
-			const path = !root
-				? pageNum === 1
-					? "/"
-					: `/${pageNum}/`
-				: pageNum === 1
-					? `/${root}/`
-					: `/${root}/${pageNum}/`;
-			return joinUrlParts("", baseUrl, path);
+
+		function hideError() {
+			error.textContent = "";
+			error.classList.add("hidden");
+			input.removeAttribute("aria-invalid");
 		}
-		function bindJump(wrap) {
-			const input = wrap.querySelector("[data-pagination-jump-input]");
-			const btn = wrap.querySelector("[data-pagination-jump-go]");
-			const errEl = wrap.querySelector("[data-pagination-jump-error]");
-			const invalidMsg = wrap.dataset.paginationJumpInvalidMsg;
-			const root = wrap.dataset.paginationRoot;
-			const lastPage = Number(wrap.dataset.paginationLastPage);
-			const currentPage = Number(wrap.dataset.paginationCurrentPage);
-			const baseUrl = wrap.dataset.paginationBaseUrl;
-			const jumpGroup = wrap.querySelector("[data-pagination-jump-shell]");
-			ensureJumpTouchOutsideClose();
-			jumpGroup.addEventListener("click", function (e) {
-				if (!isCoarsePointer()) return;
-				if (jumpGroup.classList.contains("jump-touch-expanded")) return;
-				const t = e.target;
-				if (t instanceof Node && btn.contains(t)) return;
-				jumpGroup.classList.add("jump-touch-expanded");
-				input.focus();
-			});
-			function hideError() {
-				errEl.textContent = "";
-				errEl.classList.add("hidden");
-				input.removeAttribute("aria-invalid");
-			}
-			function showError() {
-				if (invalidMsg) {
-					errEl.textContent = invalidMsg;
-					errEl.classList.remove("hidden");
+
+		function jump() {
+			hideError();
+			const value = input.value.trim();
+			const page = Number.parseInt(value, 10);
+			if (!/^\d+$/.test(value) || !Number.isFinite(page)) {
+				if (invalidMessage) {
+					error.textContent = invalidMessage;
+					error.classList.remove("hidden");
 				}
 				input.setAttribute("aria-invalid", "true");
+				return;
 			}
-			function go() {
-				hideError();
-				const v = input.value.trim();
-				if (!/^\d+$/.test(v)) {
-					showError();
-					return;
-				}
-				const n = parseInt(v, 10);
-				if (!Number.isFinite(n)) {
-					showError();
-					return;
-				}
-				const p = Math.min(lastPage, Math.max(1, n));
-				if (p === currentPage) return;
-				window.location.href = buildPageUrl(root, p, baseUrl);
-			}
-			btn.addEventListener("click", function () {
-				if (
-					isCoarsePointer() &&
-					!jumpGroup.classList.contains("jump-touch-expanded")
-				) {
-					jumpGroup.classList.add("jump-touch-expanded");
-					input.focus();
-					return;
-				}
-				go();
-			});
-			input.addEventListener("input", hideError);
-			input.addEventListener("keydown", function (e) {
-				if (e.key === "Enter") {
-					e.preventDefault();
-					go();
-				}
-			});
+			const targetPage = Math.min(lastPage, Math.max(1, page));
+			if (targetPage !== currentPage) window.location.href = getPaginationPageUrl(root, targetPage);
 		}
-		function init() {
-			document.querySelectorAll("[data-static-pagination]").forEach(bindJump);
+
+		shell.addEventListener("click", ({ target }) => {
+			if (!isCoarsePointer() || shell.classList.contains(expandedClass)) return;
+			if (target instanceof Node && button.contains(target)) return;
+			expand();
+		});
+		button.addEventListener("click", () => {
+			if (isCoarsePointer() && !shell.classList.contains(expandedClass)) expand();
+			else jump();
+		});
+		input.addEventListener("input", hideError);
+		input.addEventListener("keydown", (event) => {
+			if (event.key !== "Enter") return;
+			event.preventDefault();
+			jump();
+		});
+	}
+
+	function initPagination() {
+		for (const container of document.querySelectorAll<HTMLElement>("[data-static-pagination]")) {
+			if (container.dataset.paginationBound) continue;
+			container.dataset.paginationBound = "true";
+			bindJump(container);
 		}
-		if (document.readyState === "loading") {
-			document.addEventListener("DOMContentLoaded", init);
-		} else {
-			init();
-		}
-	})();
+	}
+
+	initPagination();
+	document.addEventListener("astro:page-load", initPagination);
 </script>
 
 <style>
@@ -304,7 +266,6 @@ const jumpSubmitClass =
 			flex-wrap: nowrap;
 		}
 	}
-	/* 触摸设备：由脚本添加 jump-touch-expanded，点按后展开 */
 	.pagination-jump-group.jump-touch-expanded .jump-input-slot {
 		max-width: 3rem;
 		opacity: 1;

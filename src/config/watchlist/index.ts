@@ -1,5 +1,5 @@
 import { animeItems } from "./animeConfig";
-import type { WatchlistConfig } from "./types";
+import type { WatchlistConfig, WatchlistItem } from "./types";
 
 export type { WatchlistConfig, WatchlistItem } from "./types";
 
@@ -13,3 +13,7 @@ export const watchlistConfig: WatchlistConfig = {
 		showProgress: true,
 	},
 };
+
+export function getEnabledWatchlistItems(): WatchlistItem[] {
+	return watchlistConfig.items.filter((item) => item.enabled);
+}
