@@ -424,7 +424,6 @@ export const profileConfig: ProfileConfig = {
 {
   title: "某部动画",
   cover: "/assets/images/watch-example.webp",
-  type: "anime",
   status: "watching",
   rating: 8,
   episodes: { current: 3, total: 12 },
@@ -432,7 +431,7 @@ export const profileConfig: ProfileConfig = {
 },
 ```
 
-状态支持 `watching`、`completed` 和 `plan_to_watch`。评分范围为 1–10；进度、日期、标签和置顶都可选。只有配置有效封面的示例才适合长期保留。
+状态支持 `watching`、`completed` 和 `plan_to_watch`。评分范围为 1–10；进度、日期和置顶都可选。只有配置有效封面的示例才适合长期保留。
 
 ### 公告展示位置
 

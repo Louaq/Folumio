@@ -373,12 +373,6 @@ const jumpInvalidMsg = i18n(I18nKey.paginationJumpInvalid);
 			}
 		}
 
-		pagination.addEventListener("pagination:reset", () => {
-			currentPage = 1;
-			jumpInput.value = "";
-			hideJumpError();
-			updatePage(false);
-		});
 		updatePage(false);
 	}
 

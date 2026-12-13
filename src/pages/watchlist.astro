@@ -40,18 +40,11 @@ const compareItems = (a: WatchlistItem, b: WatchlistItem) => {
 };
 
 const items = watchlistConfig.items
-	.filter((item) => item.enabled && item.type === "anime")
+	.filter((item) => item.enabled)
 	.sort(compareItems);
-const tags = [...new Set(items.flatMap((item) => item.tags?.map((tag) => tag.trim()) ?? []))]
-	.filter(Boolean)
-	.sort((a, b) => a.localeCompare(b, "zh-CN"));
-const watchYear = (item: WatchlistItem) => watchDate(item).slice(0, 4);
-const years = [...new Set(items.map(watchYear))]
-	.filter(Boolean)
-	.sort((a, b) => Number(b) - Number(a));
 
 const makeWatchAnchorId = (item: WatchlistItem) => {
-	const raw = `${item.type} ${item.title}`.trim();
+	const raw = `anime ${item.title}`.trim();
 	const base = encodeURIComponent(raw).replace(/%/g, "").replace(/[()]/g, "");
 	const short = base.length > 80 ? base.slice(0, 80) : base;
 	return `watch-${short}` || "watch";
@@ -76,58 +69,25 @@ const statusColor = {
 	title={i18n(I18nKey.watchlistTitle)}
 	description={i18n(I18nKey.watchlistSubtitle)}
 >
-	<div class="watchlist-page card-base p-5 sm:p-8" data-watchlist>
+	<div class="watchlist-page card-base p-5 sm:p-8">
 		<div class="watchlist-shell">
+			<header class="mb-6 border-b border-(--juejin-border) pb-4">
+				<h1 class="text-2xl font-bold text-(--juejin-text-primary)">
+					{i18n(I18nKey.watchlistTitle)}
+				</h1>
+				<p class="mt-2 text-sm leading-relaxed text-(--juejin-text-secondary)">
+					{i18n(I18nKey.watchlistSubtitle)}
+					{watchlistConfig.display.showRating && i18n(I18nKey.watchlistRatingNote)}
+				</p>
+			</header>
 			{items.length > 0 ? (
 				<>
-					<div class="watchlist-filters" data-watchlist-filters>
-						<label>
-							观看状态
-							<select name="status">
-								<option value="">全部状态</option>
-								{Object.entries(statusText).map(([value, label]) => (
-									<option value={value}>{label}</option>
-								))}
-							</select>
-						</label>
-						<label>
-							观看题材
-							<select name="tag">
-								<option value="">全部题材</option>
-								{tags.map((tag) => <option value={tag}>{tag}</option>)}
-							</select>
-						</label>
-						<label>
-							观看年份
-							<select name="year">
-								<option value="">全部年份</option>
-								{years.map((year) => <option value={year}>{year} 年</option>)}
-							</select>
-						</label>
-						<label>
-							动漫评分
-							<select name="rating">
-								<option value="">全部评分</option>
-								{[9, 8, 7, 6].map((score) => (
-									<option value={score}>{score} 分及以上</option>
-								))}
-								<option value="unrated">未评分</option>
-							</select>
-						</label>
-					</div>
-					<p class="watchlist-filter-empty" data-watchlist-filter-empty role="status" hidden>
-						没有符合筛选条件的动漫。
-					</p>
 					<div class="watchlist-grid">
 						{items.map((item, itemIndex) => (
 							<article
 								class="watchlist-card"
 								id={makeWatchAnchorId(item)}
 								data-item-section="anime"
-								data-watch-status={item.status}
-								data-watch-tags={JSON.stringify(item.tags?.map((tag) => tag.trim()) ?? [])}
-								data-watch-year={watchYear(item)}
-								data-watch-rating={item.rating ?? 0}
 							>
 								{/* 封面图 */}
 								<div class="watchlist-poster">
@@ -164,13 +124,6 @@ const statusColor = {
 									<h3 class="watchlist-title line-clamp-2" title={item.title}>
 										{item.title}
 									</h3>
-
-									{/* 标签 */}
-									{item.tags && item.tags.length > 0 && (
-										<p class="watchlist-tags line-clamp-2">
-											{item.tags.slice(0, 3).join(" · ")}
-										</p>
-									)}
 								</div>
 							</article>
 						))}
@@ -202,60 +155,6 @@ const statusColor = {
 	</div>
 </MainGridLayout>
 
-<script>
-	function initWatchlistFilters() {
-		const watchlist = document.querySelector("[data-watchlist]");
-		if (!watchlist) return;
-		const filters = watchlist.querySelector<HTMLElement>("[data-watchlist-filters]");
-		if (!filters || filters.dataset.bound) return;
-		filters.dataset.bound = "true";
-
-		const status = filters.querySelector('select[name="status"]') as HTMLSelectElement;
-		const tag = filters.querySelector('select[name="tag"]') as HTMLSelectElement;
-		const year = filters.querySelector('select[name="year"]') as HTMLSelectElement;
-		const rating = filters.querySelector('select[name="rating"]') as HTMLSelectElement;
-		const empty = watchlist.querySelector("[data-watchlist-filter-empty]") as HTMLElement;
-		const pagination = watchlist.querySelector("[data-pagination-section]");
-		const cards = Array.from(
-			watchlist.querySelectorAll<HTMLElement>("[data-watch-status]"),
-			(card) => ({
-				element: card,
-				status: card.dataset.watchStatus,
-				tags: JSON.parse(card.dataset.watchTags as string) as string[],
-				year: card.dataset.watchYear,
-				rating: Number(card.dataset.watchRating),
-			}),
-		);
-
-		function applyFilters() {
-			const ratingFilter = rating.value;
-			const minimumRating = Number(ratingFilter);
-			let hasMatches = false;
-			for (const card of cards) {
-				const matchesRating =
-					ratingFilter === "unrated"
-						? card.rating === 0
-						: !ratingFilter || card.rating >= minimumRating;
-				const matches =
-					(!status.value || card.status === status.value) &&
-					(!tag.value || card.tags.includes(tag.value)) &&
-					(!year.value || card.year === year.value) &&
-					matchesRating;
-				card.element.classList.toggle("hidden", !matches);
-				hasMatches ||= matches;
-			}
-			empty.hidden = hasMatches;
-			pagination?.dispatchEvent(new Event("pagination:reset"));
-		}
-
-		filters.addEventListener("change", applyFilters);
-		applyFilters();
-	}
-
-	initWatchlistFilters();
-	document.addEventListener("astro:page-load", initWatchlistFilters);
-</script>
-
 <style>
 	.watchlist-page {
 		width: 100%;
@@ -263,126 +162,6 @@ const statusColor = {
 
 	.watchlist-shell {
 		padding: 0 0 1rem;
-	}
-
-	.watchlist-filters {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-		gap: 0.75rem 1rem;
-		margin-bottom: 1.5rem;
-		padding: 0.75rem clamp(0.75rem, 2vw, 1rem);
-		border: 1px solid var(--juejin-border);
-		border-radius: 0.75rem;
-		background: var(--juejin-tag-bg);
-		color: var(--juejin-text-secondary);
-		font-size: 0.875rem;
-		line-height: 1.25rem;
-	}
-
-	.watchlist-filters label {
-		display: grid;
-		grid-template-columns: 4em minmax(0, 1fr);
-		align-items: center;
-		gap: 0.5rem;
-	}
-
-	.watchlist-filters select {
-		min-block-size: 2.375rem;
-		min-inline-size: 0;
-		inline-size: 100%;
-		padding: 0.375rem 0.625rem;
-		border: 1px solid var(--juejin-border);
-		border-radius: 0.625rem;
-		background: var(--card-bg);
-		color: var(--juejin-text-primary);
-		font: inherit;
-		cursor: pointer;
-	}
-
-	.watchlist-filters select:focus-visible {
-		outline: 2px solid var(--primary);
-		outline-offset: 2px;
-	}
-
-	@supports (appearance: base-select) and selector(::picker(select)) {
-		.watchlist-filters select,
-		.watchlist-filters select::picker(select) {
-			appearance: base-select;
-		}
-
-		.watchlist-filters select {
-			align-items: center;
-			justify-content: space-between;
-		}
-
-		.watchlist-filters select::picker(select) {
-			margin-block: 0.375rem;
-			padding: 0.25rem;
-			border: 1px solid var(--juejin-border);
-			border-radius: 0.75rem;
-			background: var(--card-bg);
-			color: var(--juejin-text-primary);
-			box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
-		}
-
-		.watchlist-filters select::picker-icon {
-			content: "";
-			align-self: center;
-			inline-size: 1.25rem;
-			block-size: 1.25rem;
-			margin-inline-start: 0.375rem;
-			background: var(--juejin-text-secondary);
-			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.625 14.913q-.175-.063-.325-.213l-4.6-4.6q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l3.9 3.9l3.9-3.9q.275-.275.7-.275t.7.275t.275.7t-.275.7l-4.6 4.6q-.15.15-.325.213t-.375.062t-.375-.062'/%3E%3C/svg%3E") center / contain no-repeat;
-		}
-
-		.watchlist-filters select:open::picker-icon {
-			rotate: 180deg;
-		}
-
-		.watchlist-filters option {
-			gap: 0.5rem;
-			padding: 0.4375rem 0.625rem;
-			border-radius: 0.5rem;
-			cursor: pointer;
-		}
-
-		.watchlist-filters option:checked {
-			background: color-mix(in oklch, var(--primary) 14%, var(--card-bg));
-			font-weight: 600;
-		}
-
-		.watchlist-filters option:is(:hover, :focus-visible) {
-			background: var(--btn-plain-bg-hover);
-		}
-
-		.watchlist-filters option::checkmark {
-			order: 1;
-			margin-inline-start: auto;
-			color: var(--primary);
-		}
-
-		@media (prefers-reduced-motion: no-preference) {
-			.watchlist-filters select:open::picker(select) {
-				animation: watchlist-picker-open 160ms ease-out;
-			}
-
-			.watchlist-filters select::picker-icon {
-				transition: rotate 160ms ease-out;
-			}
-
-			@keyframes watchlist-picker-open {
-				from {
-					opacity: 0;
-					scale: 0.97;
-				}
-			}
-		}
-	}
-
-	.watchlist-filter-empty {
-		padding: 2rem 0;
-		text-align: center;
-		color: var(--juejin-text-secondary);
 	}
 
 	.watchlist-grid {
@@ -395,10 +174,6 @@ const statusColor = {
 		min-width: 0;
 		max-width: 15rem;
 		color: var(--juejin-text-primary);
-	}
-
-	.watchlist-card.hidden {
-		display: none !important;
 	}
 
 	.watchlist-poster {
@@ -458,14 +233,6 @@ const statusColor = {
 		font-weight: 700;
 		line-height: 1;
 		color: white;
-	}
-
-	.watchlist-tags {
-		min-height: 2.8em;
-		margin: 0.25rem 0 0;
-		font-size: 0.75rem;
-		line-height: 1.4;
-		color: var(--juejin-text-tertiary);
 	}
 
 	@media (max-width: 640px) {

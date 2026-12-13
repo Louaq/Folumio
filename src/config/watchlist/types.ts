@@ -3,7 +3,6 @@
 export type WatchlistItem = {
 	title: string; // 作品名称
 	cover: string; // 封面图片URL
-	type: "anime" | "movie" | "tv" | "documentary" | "other"; // 作品类型
 	status: "watching" | "completed" | "plan_to_watch"; // 观看状态
 	rating?: number; // 评分（1-10）
 	episodes?: {
@@ -12,7 +11,6 @@ export type WatchlistItem = {
 	};
 	startDate?: string; // 开始观看日期 YYYY-MM-DD
 	endDate?: string; // 完成观看日期 YYYY-MM-DD
-	tags?: string[]; // 标签
 	pinned?: boolean; // 是否置顶（置顶项排在分类最前）
 	enabled: boolean; // 是否启用
 };
