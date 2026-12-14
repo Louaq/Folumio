@@ -171,6 +171,16 @@ const [desktop, mobile] = await Promise.all([
     object-position: center;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not(:has(#banner-reload-frame))) .banner-stage__image {
+      animation: banner-wallpaper-zoom 12s ease-in-out;
+    }
+  }
+
+  @keyframes banner-wallpaper-zoom {
+    50% { transform: scale(1.05); }
+  }
+
   .banner-stage__scrim {
     z-index: 1;
     background: var(--banner-scrim-color);

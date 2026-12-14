@@ -17,18 +17,6 @@ export const profileConfig: ProfileConfig = {
 			color: "#191717",
 			url: "https://github.com/Louaq",
 		},
-		// {
-		// 	name: "CSDN",
-		// 	icon: "/assets/images/CSDN.24mmyqv-nyyoc.svg",
-		// 	color: "#ce000d",
-		// 	url: "#",
-		// },
-		// {
-		// 	name: "Gitee",
-		// 	icon: "/assets/images/Gitee.0jouzwjw2-b4e.svg",
-		// 	color: "#c71d23",
-		// 	url: "#",
-		// },
 		{
 			name: "RSS",
 			icon: "ri:rss-line",

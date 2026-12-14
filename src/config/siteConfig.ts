@@ -6,7 +6,6 @@ const SITE_LANG = "zh_CN";
 export const siteConfig: SiteConfig = {
 	title: "Louaq",
 	subtitle: "",
-	// 横幅壁纸：src/assets 下图片相对于 src 的路径、public 路径（以 / 开头）或 https URL。
 	homeBanner: {
 		hitokoto: true, // 是否在首页和分类、标签详情页的横幅中显示一言
 		waves: true, // 是否显示横幅底部波浪，false 关闭
@@ -46,7 +45,7 @@ export const siteConfig: SiteConfig = {
 
 	favicon: [
 		{
-			src: "/assets/images/index.webp",
+			src: "/assets/images/avatar.webp",
 			theme: "light",
 			sizes: "32x32",
 		},
