@@ -76,13 +76,23 @@ const bannerSources = {
       if (!window.swup) {
         const scrollKey = "folumio:reload-scroll";
         window.addEventListener("pagehide", () => {
-          sessionStorage.setItem(scrollKey, JSON.stringify({ url: location.href, top: scrollY }));
+          const wallpaper = document.querySelector("#banner-reload-frame img") ?? document.querySelector(".banner-stage__image");
+          const zoom = wallpaper?.getAnimations()[0];
+          let zoomTime = 0;
+          if (zoom) {
+            const { delay, duration } = zoom.effect.getTiming();
+            zoomTime = (zoom.currentTime - delay) % duration;
+          }
+          sessionStorage.setItem(scrollKey, JSON.stringify({ url: location.href, top: scrollY, zoomTime }));
         });
         history.scrollRestoration = "auto";
         if (performance.getEntriesByType("navigation")[0].type === "reload") {
           const root = document.documentElement;
           root.classList.add("is-reload");
           const saved = JSON.parse(sessionStorage.getItem(scrollKey) || "null");
+          if (saved?.url === location.href && saved.zoomTime > 0) {
+            root.style.setProperty("--banner-zoom-delay", `${-saved.zoomTime}ms`);
+          }
           if (saved?.url === location.href && saved.top > 0) {
             history.scrollRestoration = "manual";
             root.dataset.reloadScroll = String(saved.top);
@@ -131,6 +141,14 @@ const bannerSources = {
         width: 100%;
         height: 100%;
         object-fit: cover;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .banner-stage__image, #banner-reload-frame img {
+          animation: banner-wallpaper-zoom 12s ease-in-out var(--banner-zoom-delay, 0ms) infinite;
+        }
+      }
+      @keyframes banner-wallpaper-zoom {
+        50% { transform: scale(1.05); }
       }
       #banner-reload-frame::after {
         content: "";

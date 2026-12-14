@@ -111,9 +111,18 @@ const [desktop, mobile] = await Promise.all([
       root.classList.add("has-banner-preview");
 
       const frame = document.getElementById("banner-reload-frame");
+      const removePreview = () => {
+        if (!frame?.isConnected) return;
+        const [previewZoom] = frame.querySelector("img").getAnimations();
+        const [wallpaperZoom] = image.getAnimations();
+        if (previewZoom?.startTime != null && wallpaperZoom) {
+          wallpaperZoom.startTime = previewZoom.startTime;
+        }
+        frame.remove();
+      };
       void image.decode().then(() => {
         // Keep the cover through the first paint of the in-page image.
-        requestAnimationFrame(() => requestAnimationFrame(() => frame?.remove()));
+        requestAnimationFrame(() => requestAnimationFrame(removePreview));
       }, () => {});
 
       const originalImage = new Image();
@@ -124,7 +133,7 @@ const [desktop, mobile] = await Promise.all([
         await image.decode();
         void this.cacheWallpaper(image, true);
         requestAnimationFrame(() => requestAnimationFrame(() => {
-          frame?.remove();
+          removePreview();
           root.style.removeProperty("--banner-reload-image");
         }));
       }).catch(() => {});
@@ -169,16 +178,6 @@ const [desktop, mobile] = await Promise.all([
     height: 100%;
     object-fit: cover;
     object-position: center;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html:not(:has(#banner-reload-frame))) .banner-stage__image {
-      animation: banner-wallpaper-zoom 12s ease-in-out;
-    }
-  }
-
-  @keyframes banner-wallpaper-zoom {
-    50% { transform: scale(1.05); }
   }
 
   .banner-stage__scrim {
