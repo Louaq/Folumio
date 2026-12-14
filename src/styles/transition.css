@@ -28,7 +28,7 @@ html.to-history-back .transition-swup-fade {
 /* Fade-in animations for components */
 @keyframes fade-in-up {
     0% {
-        transform: translateY(1rem);
+        transform: translateY(var(--fade-in-offset, 1rem));
         opacity: 0;
     }
     100% {
@@ -46,7 +46,8 @@ html.to-history-back .transition-swup-fade {
 
 /* Start the entry effect at the restored viewport, without fading the banner. */
 html.is-reload:not(.is-restoring-scroll) :is(#main-grid, .footer, .floating-controls-container) {
-    animation: 200ms fade-in-up cubic-bezier(0.2, 0, 0, 1) backwards;
+    --fade-in-offset: var(--reload-animation-offset);
+    animation: var(--reload-animation-duration) fade-in-up cubic-bezier(0.2, 0, 0, 1) backwards;
 }
 html.is-reload .onload-animation,
 html.is-reload #post-container {
