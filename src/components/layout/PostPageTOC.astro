@@ -3,11 +3,29 @@ import "@/styles/toc.css";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { KoharuPostTOC } from "./KoharuPostTOC";
+
+const title = i18n(I18nKey.tableOfContents);
 ---
 
-<aside class="koharu-toc-wrap" data-no-swup>
+<aside class="koharu-toc-wrap" aria-labelledby="post-toc-title" data-no-swup>
   <div class="koharu-toc">
-    <KoharuPostTOC client:load title={i18n(I18nKey.tableOfContents)} />
+    <h2 id="post-toc-title" class="koharu-toc-title">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        stroke="currentColor"
+        fill="currentColor"
+        stroke-width="0"
+        viewBox="0 0 24 24"
+        class="size-4"
+        height="1em"
+        width="1em"
+        aria-hidden="true"
+      >
+        <path d="M5.75024 3.5H4.71733L3.25 3.89317V5.44582L4.25002 5.17782L4.25018 8.5H3V10H7V8.5H5.75024V3.5ZM10 4H21V6H10V4ZM10 11H21V13H10V11ZM10 18H21V20H10V18ZM2.875 15.625C2.875 14.4514 3.82639 13.5 5 13.5C6.17361 13.5 7.125 14.4514 7.125 15.625C7.125 16.1106 6.96183 16.5587 6.68747 16.9167L6.68271 16.9229L5.31587 18.5H7V20H3.00012L2.99959 18.8786L5.4717 16.035C5.5673 15.9252 5.625 15.7821 5.625 15.625C5.625 15.2798 5.34518 15 5 15C4.67378 15 4.40573 15.2501 4.37747 15.5688L4.3651 15.875H2.875V15.625Z"></path>
+      </svg>
+      {title}
+    </h2>
+    <KoharuPostTOC client:load title={title} />
   </div>
 </aside>
 
@@ -25,6 +43,20 @@ import { KoharuPostTOC } from "./KoharuPostTOC";
   --gradient-shoka-button-end: var(--primary);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-quart: cubic-bezier(0.5, 0, 0.75, 0);
+}
+
+.koharu-toc-title {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: fit-content;
+  height: 2rem;
+  margin: 0 0 0.5rem 0.25rem;
+  padding-inline: 0.625rem;
+  border-radius: 0.5rem;
+  color: var(--deep-text);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .koharu-toc :global(.heading-tree-item) {
@@ -158,7 +190,7 @@ import { KoharuPostTOC } from "./KoharuPostTOC";
   }
 
   .koharu-toc :global(.toc-container) {
-    max-height: calc(100dvh - 8rem);
+    max-height: calc(100dvh - 10.5rem);
   }
 }
 </style>

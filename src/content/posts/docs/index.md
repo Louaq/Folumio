@@ -1,6 +1,7 @@
 ---
 title: Folumio 主题完整使用指南
 published: 2026-10-05
+updated: 2026-12-14
 category: Folumio 文档
 tags: [Folumio, Astro]
 description: 从克隆项目、发布第一篇文章，到配置首页、独立页面、搜索、评论与部署。
@@ -90,7 +91,6 @@ pinned: false
 
 放在 `public/assets/posts/` 的静态资源可用 `/assets/posts/文件名` 引用。上线前检查文件名大小写，Linux 部署环境会区分大小写。
 
-#### 正文图片展示
 
 下面用主题自带的 Banner 演示正文插图。方括号内填写能说明画面的替代文本，圆括号内填写图片路径。
 
@@ -201,9 +201,9 @@ npm run dev
 
 :::
 
-#### GitHub 风格提示块
+#### Obsidian 风格提示块
 
-Folumio 当前使用 GitHub 风格，内置下面五种提示框。每组先给出 Markdown 写法，再显示实际渲染效果。
+Folumio 当前使用 obsidian 风格，内置下面五种提示框。每组先给出 Markdown 写法，再显示实际渲染效果。
 
 **NOTE · 补充说明**
 

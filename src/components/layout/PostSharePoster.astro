@@ -1,0 +1,76 @@
+---
+import { Icon } from "astro-icon/components";
+import { getLocalImage, isLocalImage } from "@/components/common/local-image";
+import { siteConfig } from "@/config/siteConfig";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import { url } from "@/utils/navigation";
+
+interface Props {
+  title: string;
+  description?: string;
+  author: string;
+  date: string;
+  cover?: string;
+  coverBasePath: string;
+}
+
+const { title, description, author, date, cover, coverBasePath } = Astro.props;
+const posterTitle = i18n(I18nKey.postPosterTitle);
+
+async function resolveCover(src: string, basePath: string) {
+  if (isLocalImage(src)) return (await getLocalImage(src, basePath)?.())?.src;
+  return src.startsWith("/") ? url(src) : src;
+}
+
+const [coverSrc, bannerSrc] = await Promise.all([
+  cover ? resolveCover(cover, coverBasePath) : undefined,
+  resolveCover(siteConfig.homeBanner.desktop, "src"),
+]);
+---
+
+<button
+  id="post-poster"
+  type="button"
+  aria-haspopup="dialog"
+  aria-controls="post-poster-dialog"
+  class="group flex flex-col items-center gap-2 min-w-11 text-black/65 dark:text-white/65 hover:text-(--primary) transition-colors"
+>
+  <span class="flex items-center justify-center w-11 h-11 rounded-full bg-slate-100 dark:bg-white/5 group-hover:bg-slate-200 dark:group-hover:bg-white/10 transition-colors">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+      <path d="m21 15-5-5L5 21"></path>
+    </svg>
+  </span>
+  <span class="text-xs">{i18n(I18nKey.postPoster)}</span>
+</button>
+<dialog
+  id="post-poster-dialog"
+  aria-labelledby="post-poster-title"
+  data-title={title}
+  data-description={description}
+  data-byline={`作者：${author} · ${date}`}
+  data-site={siteConfig.title}
+  data-cover={coverSrc}
+  data-banner={bannerSrc}
+  data-accent={siteConfig.themeColor.color}
+  data-loading={i18n(I18nKey.postPosterLoading)}
+  data-failed={i18n(I18nKey.postPosterFailed)}
+  class="post-share-surface m-auto w-100 max-w-[calc(100vw-2rem)] max-h-[94dvh] overflow-y-auto rounded-xl border-0 bg-[#ebebeb] p-6 text-center text-slate-800 shadow-xl"
+>
+  <h2 id="post-poster-title" tabindex="-1" autofocus class="mb-4 px-8 text-lg leading-6 font-bold outline-none">{posterTitle}</h2>
+  <form method="dialog">
+    <button type="submit" class="absolute top-2.5 right-3 flex size-8 items-center justify-center rounded-md text-slate-400 hover:text-slate-700" aria-label="关闭">
+      <Icon name="material-symbols:close-rounded" class="text-lg" aria-hidden="true" />
+    </button>
+  </form>
+  <p data-poster-status role="status" class="text-sm"></p>
+  <img data-poster-image hidden alt={`${posterTitle} · ${title}`} class="mx-auto h-auto w-auto max-w-full max-h-[72dvh] rounded-lg" />
+  <a
+    data-poster-download
+    hidden
+    download={`${title}.png`}
+    class="mx-auto mt-5 block w-fit rounded-md bg-(--primary) px-6 py-2 text-sm font-semibold text-white"
+  >{i18n(I18nKey.postPosterDownload)}</a>
+</dialog>

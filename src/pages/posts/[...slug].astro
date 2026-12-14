@@ -7,11 +7,12 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
-import { getResolvedPostPath } from "@utils/navigation";
+import { getFileDirFromPath, getResolvedPostPath } from "@utils/navigation";
 import { Icon } from "astro-icon/components";
 import qrcode from "qrcode-generator";
 import PostMetadata from "@/components/layout/PostMeta.astro";
 import PostPageTOC from "@/components/layout/PostPageTOC.astro";
+import PostSharePoster from "@/components/layout/PostSharePoster.astro";
 import PostStaleNoticeBanner from "@/components/layout/PostStaleNoticeBanner.astro";
 import { profileConfig } from "@/config/profileConfig";
 import { siteConfig } from "@/config/siteConfig";
@@ -196,15 +197,23 @@ const jsonLd = {
           </span>
           <span class="text-xs">{i18n(I18nKey.postQrCode)}</span>
         </button>
+        <PostSharePoster
+          title={entry.data.title}
+          description={entry.data.description}
+          author={entry.data.author || profileConfig.name}
+          date={formatDateToYYYYMMDD(entry.data.published)}
+          cover={entry.data.image}
+          coverBasePath={getFileDirFromPath(entry.filePath || "")}
+        />
       </div>
       <div
         id="wechat-share"
         popover
-        class="m-auto w-100 max-w-[calc(100vw-2rem)] rounded-xl border-0 bg-[#ebebeb] p-6 text-center shadow-xl text-slate-800"
+        class="post-share-surface m-auto w-100 max-w-[calc(100vw-2rem)] rounded-xl border-0 bg-[#ebebeb] p-6 text-center shadow-xl text-slate-800"
         aria-labelledby="wechat-share-title"
       >
         <h2 id="wechat-share-title" class="text-lg leading-6 font-bold mb-3">{i18n(I18nKey.postScanToVisit)}</h2>
-        <img src={wechatQrImage} width="200" height="200" alt={i18n(I18nKey.postScanToVisit)} class="mx-auto bg-white" />
+        <img data-share-qr src={wechatQrImage} width="200" height="200" alt={i18n(I18nKey.postScanToVisit)} class="mx-auto bg-white" />
         <button type="button" popovertarget="wechat-share" popovertargetaction="hide" class="absolute top-2.5 right-3 flex items-center justify-center w-8 h-8 text-slate-400" aria-label="关闭">
           <Icon name="material-symbols:close-rounded" class="text-lg" />
         </button>
@@ -255,21 +264,21 @@ const jsonLd = {
     }
   }
 
-  #wechat-share::backdrop {
+  #post-container :global(.post-share-surface::backdrop) {
     background: rgb(0 0 0 / 50%);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    #wechat-share:popover-open {
-      animation: wechat-share-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    #post-container :global(.post-share-surface:is(:popover-open, [open])) {
+      animation: post-share-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    #wechat-share:popover-open::backdrop {
-      animation: wechat-share-backdrop-enter 220ms ease-out;
+    #post-container :global(.post-share-surface:is(:popover-open, [open])::backdrop) {
+      animation: post-share-backdrop-enter 220ms ease-out;
     }
   }
 
-  @keyframes wechat-share-enter {
+  @keyframes post-share-enter {
     from {
       opacity: 0;
       transform: translateY(12px) scale(0.96);
@@ -280,7 +289,7 @@ const jsonLd = {
     }
   }
 
-  @keyframes wechat-share-backdrop-enter {
+  @keyframes post-share-backdrop-enter {
     from { opacity: 0; }
     to { opacity: 1; }
   }

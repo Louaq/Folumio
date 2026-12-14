@@ -22,6 +22,38 @@ function initPostShare(post: HTMLElement): void {
 	};
 }
 
+function initPostPoster(post: HTMLElement): void {
+	const button = post.querySelector<HTMLButtonElement>("#post-poster")!;
+	const dialog = post.querySelector<HTMLDialogElement>("#post-poster-dialog")!;
+	const qr = post.querySelector<HTMLImageElement>("[data-share-qr]")!;
+	const status = dialog.querySelector<HTMLElement>("[data-poster-status]")!;
+	const preview = dialog.querySelector<HTMLImageElement>("[data-poster-image]")!;
+	const download = dialog.querySelector<HTMLAnchorElement>("[data-poster-download]")!;
+	let generating = false;
+
+	button.onclick = async () => {
+		dialog.showModal();
+		if (generating || download.hasAttribute("href")) return;
+
+		generating = true;
+		status.textContent = dialog.dataset.loading!;
+		try {
+			const { renderSharePoster } = await import("./share-poster");
+			const image = await renderSharePoster(dialog, qr);
+			preview.src = image;
+			download.href = image;
+			preview.hidden = false;
+			download.hidden = false;
+			status.textContent = "";
+		} catch (error) {
+			status.textContent = dialog.dataset.failed!;
+			console.warn("文章海报生成失败", error);
+		} finally {
+			generating = false;
+		}
+	};
+}
+
 function initCustomScrollbar() {
 	const katexElements = document.querySelectorAll(
 		".katex-display:not([data-scrollbar-initialized])",
@@ -44,6 +76,7 @@ function initCustomScrollbar() {
 
 export function initPostPage(post: HTMLElement): void {
 	initPostShare(post);
+	initPostPoster(post);
 	initCustomScrollbar();
 
 	initPostRendering(post);
