@@ -55,10 +55,6 @@ const collapsibleEnabled =
 	expressiveCodeConfig.pluginCollapsible?.enable === true;
 const collapsiblePreviewLines =
 	expressiveCodeConfig.pluginCollapsible?.previewLines ?? 8;
-const bannerSources = {
-	desktop: siteConfig.homeBanner.desktop,
-	mobile: siteConfig.homeBanner.mobile,
-};
 ---
 
 <!doctype html>
@@ -75,96 +71,6 @@ const bannerSources = {
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline define:vars={{ bannerSources }}>
-      // Restore reloads before the first paint; Swup owns client navigation.
-      if (!window.swup) {
-        const scrollKey = "folumio:reload-scroll";
-        window.addEventListener("pagehide", () => {
-          const wallpaper = document.querySelector("#banner-reload-frame img") ?? document.querySelector(".banner-stage__image");
-          const zoom = wallpaper?.getAnimations()[0];
-          let zoomTime = 0;
-          if (zoom) {
-            const { delay, duration } = zoom.effect.getTiming();
-            zoomTime = (zoom.currentTime - delay) % duration;
-          }
-          sessionStorage.setItem(scrollKey, JSON.stringify({ url: location.href, top: scrollY, zoomTime }));
-        });
-        history.scrollRestoration = "auto";
-        if (performance.getEntriesByType("navigation")[0].type === "reload") {
-          const root = document.documentElement;
-          root.classList.add("is-reload");
-          const saved = JSON.parse(sessionStorage.getItem(scrollKey) || "null");
-          if (saved?.url === location.href && saved.zoomTime > 0) {
-            root.style.setProperty("--banner-zoom-delay", `${-saved.zoomTime}ms`);
-          }
-          if (saved?.url === location.href && saved.top > 0) {
-            history.scrollRestoration = "manual";
-            root.dataset.reloadScroll = String(saved.top);
-            root.classList.add("is-restoring-scroll");
-          }
-          const preview = JSON.parse(sessionStorage.getItem("folumio:banner-preview"));
-          const source = matchMedia("(max-width: 1023px)").matches ? bannerSources.mobile : bannerSources.desktop;
-          if (preview?.url === new URL(source, location.href).href) {
-            root.style.setProperty("--banner-reload-image", `url("${preview.data}")`);
-            root.style.setProperty("--banner-reload-offset", `${-Number(root.dataset.reloadScroll || 0)}px`);
-            root.classList.add("has-banner-preview");
-
-            const frame = document.createElement("div");
-            frame.id = "banner-reload-frame";
-            frame.setAttribute("aria-hidden", "true");
-            const image = new Image();
-            image.alt = "";
-            image.decoding = "sync";
-            image.src = preview.data;
-            frame.append(image);
-            root.append(frame);
-          }
-        }
-      }
-    </script>
-    <style is:inline>
-      html {
-        --banner-height: 65vh;
-        --banner-scrim-color: rgb(0 0 0 / .132);
-      }
-      html.dark { --banner-scrim-color: rgb(0 0 0 / .24); }
-      @media (max-width: 1023px) {
-        html { --banner-height: 40vh; }
-      }
-      html.is-restoring-scroll { visibility: hidden; }
-      #banner-reload-frame {
-        position: fixed;
-        inset: var(--banner-reload-offset) 0 auto;
-        z-index: 31;
-        height: var(--banner-height);
-        visibility: visible;
-        pointer-events: none;
-        overflow: hidden;
-      }
-      #banner-reload-frame img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-      @media (prefers-reduced-motion: no-preference) {
-        .banner-stage__image, #banner-reload-frame img {
-          animation: banner-wallpaper-zoom 12s ease-in-out var(--banner-zoom-delay, 0ms) infinite;
-        }
-      }
-      @keyframes banner-wallpaper-zoom {
-        50% { transform: scale(1.05); }
-      }
-      #banner-reload-frame::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: var(--banner-scrim-color);
-      }
-      /* Keep measured block sizes stable throughout a reloaded page. */
-      html.is-reload .custom-md :is(.expressive-code, .katex-display-container) {
-        content-visibility: visible;
-      }
-    </style>
     <style is:inline>@layer properties, theme, base, components, utilities;</style>
 
     <meta
@@ -181,6 +87,10 @@ const bannerSources = {
     <meta property="og:site_name" content={siteConfig.title} />
     <meta property="og:url" content={Astro.url} />
     <meta property="og:title" content={pageTitle} />
+    <meta
+      property="og:image"
+      content={new URL(url("/assets/images/share-avatar.png"), siteConfig.site_url).href}
+    />
     <meta
       property="og:description"
       content={description || siteConfig.description || pageTitle}
@@ -274,78 +184,6 @@ const bannerSources = {
     <ImageLightboxManager />
     <FloatingControls><slot name="floating-controls" /></FloatingControls>
 
-    <script is:inline>
-      {
-        // Scroll-driven app bar state adapted from LyraVoid/Shirone Layout.astro (MIT).
-        const navbar = document.getElementById("navbar");
-        const banner = document.querySelector(".banner-stage");
-        let bannerHeight = 0;
-
-        function updateNavbarHeroOverlap() {
-          const scrollTop = Math.max(document.body.scrollTop, document.documentElement.scrollTop);
-          const overBanner = scrollTop < Math.max(0, bannerHeight - 64);
-          const bannerScrolled = String(!overBanner);
-          if (document.body.dataset.bannerScrolled !== bannerScrolled) {
-            document.body.dataset.bannerScrolled = bannerScrolled;
-          }
-          navbar.classList.toggle("top-app-bar--transparent", overBanner);
-          navbar.classList.toggle("top-app-bar--scrolled", scrollTop > 16);
-        }
-
-        function measureNavbarHeroOverlap() {
-          if (!navbar) return;
-          bannerHeight = banner.getBoundingClientRect().height;
-          updateNavbarHeroOverlap();
-        }
-
-        if (navbar) {
-          window.addEventListener("scroll", updateNavbarHeroOverlap, { passive: true });
-          window.addEventListener("resize", measureNavbarHeroOverlap);
-          document.addEventListener("swup:page:view", measureNavbarHeroOverlap);
-          document.addEventListener("swup:visit:abort", measureNavbarHeroOverlap);
-        }
-
-        const root = document.documentElement;
-        function revealPage() {
-          // Match the restored viewport before revealing it.
-          measureNavbarHeroOverlap();
-          if (navbar) {
-            // Commit the initial background before enabling scroll transitions.
-            getComputedStyle(navbar.firstElementChild).backgroundColor;
-            navbar.dataset.ready = "";
-          }
-          root.classList.remove("is-restoring-scroll");
-        }
-        if (root.dataset.reloadScroll !== undefined) {
-          measureNavbarHeroOverlap();
-          // Formula wrappers must be initialized before measuring the restored page.
-          document.addEventListener("folumio:page-features-ready", async () => {
-            root.getBoundingClientRect();
-            const top = Number(root.dataset.reloadScroll);
-            const comments = document.getElementById("tcomment");
-            if (comments?.commentsReady && top + innerHeight > comments.getBoundingClientRect().top + scrollY) {
-              // The comments API may fail without calling onCommentLoaded.
-              let timeout;
-              await Promise.race([
-                comments.commentsReady,
-                new Promise((resolve) => { timeout = window.setTimeout(resolve, 5000); }),
-              ]);
-              window.clearTimeout(timeout);
-            }
-            await document.fonts.ready;
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                window.scrollTo({ top, behavior: "instant" });
-                delete root.dataset.reloadScroll;
-                revealPage();
-              });
-            });
-          }, { once: true });
-        } else {
-          revealPage();
-        }
-      }
-    </script>
   </body>
 </html>
 

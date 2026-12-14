@@ -1,32 +1,19 @@
 ﻿---
 // Adapted from LyraVoid/Shirone BannerStage.astro (MIT).
-import type { ImageMetadata } from "astro";
 import { siteConfig } from "@/config";
 import { usesBannerHitokoto } from "@/utils/home-banner-description";
 import { isHomePage } from "@/utils/navigation";
 interface Props {
+	desktop: { src: string; width?: number; height?: number };
+	mobile: { src: string };
 	title?: string;
 	description?: string;
 	metadata?: string;
 	isPost?: boolean;
 }
-const { title, description, metadata, isPost } = Astro.props;
+const { desktop, mobile, title, description, metadata, isPost } = Astro.props;
 const pathname = Astro.url.pathname;
 const bannerDescription = isHomePage(pathname) ? siteConfig.subtitle : description || siteConfig.subtitle;
-const images = import.meta.glob<ImageMetadata>(
-	"/src/assets/**/*.{png,jpg,jpeg,webp,gif,avif,svg}",
-	{ import: "default" }
-);
-async function resolveWallpaper(
-	src: string
-): Promise<{ src: string; width?: number; height?: number }> {
-  if (src.startsWith("/") || /^https?:\/\//.test(src)) return { src };
-  return images[`/src/${src}`]();
-}
-const [desktop, mobile] = await Promise.all([
-  resolveWallpaper(siteConfig.homeBanner.desktop),
-  resolveWallpaper(siteConfig.homeBanner.mobile),
-]);
 ---
 <section class="banner-stage" aria-label={title || siteConfig.title}>
   <banner-wallpaper class="banner-stage__media" aria-hidden="true">
@@ -99,21 +86,26 @@ const [desktop, mobile] = await Promise.all([
     }
 
     restoreWallpaperPreview(image, mobile, root) {
+      const frame = document.getElementById("banner-reload-frame");
+      if (!frame) return;
+
       const source = mobile ? this.querySelector("source") : image;
       const attribute = mobile ? "srcset" : "src";
       const original = source.getAttribute(attribute);
-      const cached = JSON.parse(sessionStorage.getItem("folumio:banner-preview"));
-      if (cached?.url !== new URL(original, location.href).href) return;
+      if (frame.dataset.source !== new URL(original, location.href).href) {
+        frame.remove();
+        root.classList.remove("has-banner-preview");
+        root.style.removeProperty("--banner-reload-image");
+        return;
+      }
 
-      source.setAttribute(attribute, cached.data);
-      root.style.setProperty("--banner-reload-image", `url("${cached.data}")`);
-      root.style.setProperty("--banner-reload-offset", `${-Number(root.dataset.reloadScroll || 0)}px`);
-      root.classList.add("has-banner-preview");
+      const previewImage = frame.querySelector("img");
+      const previewSource = previewImage.src;
+      source.setAttribute(attribute, previewSource);
 
-      const frame = document.getElementById("banner-reload-frame");
       const removePreview = () => {
-        if (!frame?.isConnected) return;
-        const [previewZoom] = frame.querySelector("img").getAnimations();
+        if (!frame.isConnected) return;
+        const [previewZoom] = previewImage.getAnimations();
         const [wallpaperZoom] = image.getAnimations();
         if (previewZoom?.startTime != null && wallpaperZoom) {
           wallpaperZoom.startTime = previewZoom.startTime;
@@ -126,9 +118,9 @@ const [desktop, mobile] = await Promise.all([
       }, () => {});
 
       const originalImage = new Image();
-      originalImage.src = cached.url;
+      originalImage.src = original;
       void originalImage.decode().then(async () => {
-        if (source.getAttribute(attribute) !== cached.data) return;
+        if (source.getAttribute(attribute) !== previewSource) return;
         source.setAttribute(attribute, original);
         await image.decode();
         void this.cacheWallpaper(image, true);
