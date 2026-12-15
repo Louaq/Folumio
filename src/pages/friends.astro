@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components";
 import Comment from "@components/comment/index.astro";
 import GroupSection from "./_friends/GroupSection.astro";
 import ApplicationInfo from "./_friends/ApplicationInfo.astro";
@@ -34,6 +35,15 @@ const description =
   <!-- 友链列表 -->
   <div class="card-base card-plain z-10 relative w-full overflow-hidden mb-4">
     <div class="relative px-5 py-7 sm:px-8 sm:py-9">
+      <header class="mb-6 border-b border-(--juejin-border) pb-4">
+        <h1 class="flex items-center gap-2.5 text-2xl font-bold text-(--juejin-text-primary)">
+          <Icon name="material-symbols:handshake-outline" class="size-7 shrink-0 text-(--primary)" aria-hidden="true" />
+          {title}
+        </h1>
+        <p class="mt-2 text-sm leading-relaxed text-(--juejin-text-secondary)">
+          {description}
+        </p>
+      </header>
       {friendGroupList.map((group) => (
         <GroupSection group={group} />
       ))}

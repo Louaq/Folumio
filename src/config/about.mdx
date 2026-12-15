@@ -7,8 +7,25 @@ import { commentConfig, footerConfig, profileConfig, siteConfig } from "@/config
 import { url as siteUrl } from "@/utils/navigation";
 
 <article class="about-page card-base" aria-labelledby="about-title">
+  <header class="mb-6 border-b border-(--juejin-border) pb-4">
+    <h1
+      id="about-title"
+      class="flex items-center gap-2.5 text-2xl font-bold text-(--juejin-text-primary)"
+    >
+      <Icon
+        name="material-symbols:person-outline-rounded"
+        class="size-7 shrink-0 text-(--primary)"
+        aria-hidden="true"
+      />
+      {props.title}
+    </h1>
+    <p class="mt-2 text-sm leading-relaxed text-(--juejin-text-secondary)">
+      {props.description}
+    </p>
+  </header>
+
   <section class="about-section" aria-labelledby="profile-title">
-    <h3 id="profile-title" class="section-heading"><Icon name="material-symbols:person-outline-rounded" aria-hidden="true" /> 关于我</h3>
+    <h3 id="profile-title" class="section-heading">关于我</h3>
     <div class="profile-intro">
       {profileConfig.avatar && (
         <img
@@ -19,8 +36,17 @@ import { url as siteUrl } from "@/utils/navigation";
           height="48"
         />
       )}
-      <p><strong>很高兴，在这里与你相遇。</strong><span title="持续学习中"><span aria-hidden="true">🌱</span><span class="sr-only">持续学习中</span></span><br />在医学影像与人工智能的交叉处，读论文、做研究，也把探索的过程记录下来。</p>
+      <p>
+        <strong>很高兴，在这里与你相遇。</strong>
+        <span title="持续学习中">
+          <span aria-hidden="true">🌱</span>
+          <span class="sr-only">持续学习中</span>
+        </span>
+        <br />
+        {"在医学影像与人工智能的交叉处，读论文、做研究，也把探索的过程记录下来。"}
+      </p>
     </div>
+
     <ul class="about-tags" role="list">
       <li>医学影像</li>
       <li>多模态学习</li>
@@ -29,6 +55,7 @@ import { url as siteUrl } from "@/utils/navigation";
       <li>深度学习</li>
       <li>实践记录</li>
     </ul>
+
     <h4 class="subheading">研究与探索</h4>
     <p>让影像中的信息被更好地理解。</p>
     <p class="muted">MRI · CT · PET · 多模态融合 · 医学图像分割 · 图像配准 · 图像重建 · 辅助诊断</p>
@@ -38,19 +65,31 @@ import { url as siteUrl } from "@/utils/navigation";
       <li><strong>把探索写下来</strong> 分享前沿论文的阅读心得、技术分析与实践经验。</li>
     </ul>
   </section>
+
   <section class="about-section" aria-labelledby="blog-title">
-    <h3 id="blog-title" class="section-heading"><Icon name="material-symbols:home-outline" aria-hidden="true" /> 关于本站</h3>
+    <h3 id="blog-title" class="section-heading">
+      {" 关于本站"}
+    </h3>
     <p><strong>让知识慢慢积累。</strong> {props.startDate && `始于 ${props.startDate}，`}每一篇都是探索的足迹。</p>
     <ul class="article-list">
-      {footerConfig.poweredBy.map(({ name, url }) => <li><a href={url}>{name}</a></li>)}
+      {footerConfig.poweredBy.map(({ name, url }) => (
+        <li>
+          <a href={url}>{name}</a>
+        </li>
+      ))}
       <li>站点支持 <a href={footerConfig.support.url}>{footerConfig.support.name}</a></li>
       {commentConfig.type === "twikoo" && <li>评论系统 <span>Twikoo</span></li>}
-      {siteConfig.license.enable && <li>内容许可 <a href={siteConfig.license.url}>{siteConfig.license.name}</a></li>}
+      {siteConfig.license.enable && (
+        <li>内容许可 <a href={siteConfig.license.url}>{siteConfig.license.name}</a></li>
+      )}
       <li>{props.statistics} · <a href={siteUrl("/archive/")}>看看我的记录</a></li>
     </ul>
   </section>
+
   <section class="about-section" aria-labelledby="timeline-title">
-    <h3 id="timeline-title" class="section-heading"><Icon name="material-symbols:hourglass-empty-rounded" aria-hidden="true" /> 本站时间线</h3>
+    <h3 id="timeline-title" class="section-heading">
+      {" 本站时间线"}
+    </h3>
     <ol class="timeline" role="list">
       {props.timeline.map(({ date, href, title }) => (
         <li>
@@ -58,14 +97,25 @@ import { url as siteUrl } from "@/utils/navigation";
           <strong><a href={href}>{title}</a></strong>
         </li>
       ))}
-      {props.startDate && <li><time datetime={props.startDate}>{props.startDate}</time><strong>博客开站</strong></li>}
+      {props.startDate && (
+        <li>
+          <time datetime={props.startDate}>{props.startDate}</time>
+          <strong>博客开站</strong>
+        </li>
+      )}
     </ol>
   </section>
+
   <section class="about-section" aria-labelledby="contact-title">
-    <h3 id="contact-title" class="section-heading"><Icon name="ri:mail-line" aria-hidden="true" /> 联系方式</h3>
+    <h3 id="contact-title" class="section-heading">
+      <Icon name="ri:mail-line" aria-hidden="true" />
+      {" 联系方式"}
+    </h3>
     <ul class="article-list">
       {props.contactLinks.map(({ name, href, isInternal }) => (
-        <li><a href={href} data-no-swup={isInternal ? "" : undefined}>{name}</a></li>
+        <li>
+          <a href={href} data-no-swup={isInternal ? "" : undefined}>{name}</a>
+        </li>
       ))}
     </ul>
   </section>
