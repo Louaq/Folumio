@@ -4,7 +4,7 @@ description: "了解本站作者的研究方向和建站记录。"
 
 import { Icon } from "astro-icon/components";
 import { commentConfig, footerConfig, profileConfig, siteConfig } from "@/config";
-import { url } from "@/utils/navigation";
+import { url as siteUrl } from "@/utils/navigation";
 
 <article class="about-page card-base" aria-labelledby="about-title">
   <section class="about-section" aria-labelledby="profile-title">
@@ -13,7 +13,7 @@ import { url } from "@/utils/navigation";
       {profileConfig.avatar && (
         <img
           class="about-avatar lg:hidden"
-          src={url(profileConfig.avatar)}
+          src={siteUrl(profileConfig.avatar)}
           alt={`${profileConfig.name}的头像`}
           width="48"
           height="48"
@@ -46,7 +46,7 @@ import { url } from "@/utils/navigation";
       <li>站点支持 <a href={footerConfig.support.url}>{footerConfig.support.name}</a></li>
       {commentConfig.type === "twikoo" && <li>评论系统 <span>Twikoo</span></li>}
       {siteConfig.license.enable && <li>内容许可 <a href={siteConfig.license.url}>{siteConfig.license.name}</a></li>}
-      <li>{props.statistics} · <a href={url("/archive/")}>看看我的记录</a></li>
+      <li>{props.statistics} · <a href={siteUrl("/archive/")}>看看我的记录</a></li>
     </ul>
   </section>
   <section class="about-section" aria-labelledby="timeline-title">
