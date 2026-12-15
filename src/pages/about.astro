@@ -1,250 +1,246 @@
 ﻿---
+import { profileConfig, siteConfig } from "@/config";
+import About, { frontmatter } from "@/config/about.mdx";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import { aboutPageConfig } from "@/config/aboutConfig";
 import { getCategoryList, getSortedPosts, getTagList } from "@/utils/content-utils";
-import { url } from "@/utils/navigation";
+import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import { getPostUrlForEntry, url } from "@/utils/navigation";
 
 const [posts, tags, categories] = await Promise.all([
 	getSortedPosts(),
 	getTagList(),
 	getCategoryList(),
 ]);
+const title = i18n(I18nKey.about);
+const startDate = siteConfig.siteStartDate;
+const words = frontmatter.words;
 const statistics = [
-	{ value: posts.length, label: aboutPageConfig.statisticsLabels.posts },
-	{ value: tags.length, label: aboutPageConfig.statisticsLabels.tags },
-	{ value: categories.length, label: aboutPageConfig.statisticsLabels.categories },
-];
+	`${posts.length} 篇文章`,
+	`${tags.length} 个标签`,
+	`${categories.length} 个分类`,
+].join(" · ");
+const timeline = posts
+	.filter(({ data }) => !data.draft && (!startDate || formatDateToYYYYMMDD(data.published) >= startDate))
+	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
+	.slice(0, 6)
+	.map((post) => ({
+		date: formatDateToYYYYMMDD(post.data.published),
+		href: getPostUrlForEntry(post),
+		title: post.data.title,
+	}));
+const contactLinks = profileConfig.links
+	.filter((link) => !link.url.startsWith("mailto:"))
+	.map((link) => {
+		const isInternal = link.url.startsWith("/");
+		return {
+			name: link.name,
+			href: isInternal ? url(link.url) : link.url,
+			isInternal,
+		};
+	});
 ---
 
-<MainGridLayout
-	title={aboutPageConfig.pageTitle}
-	description={aboutPageConfig.introduction}
->
-	<article class="about-page card-base">
-		<header class="about-header">
-			<div class="avatar-stage">
-				<div class="identity-tags tags-left" aria-hidden="true">
-					{aboutPageConfig.identityTags.slice(0, 3).map((tag) => <span>{tag}</span>)}
-				</div>
-				<div class="avatar-ring">
-					<img
-						src={url(aboutPageConfig.avatar)}
-						alt={aboutPageConfig.avatarAlt}
-						width="136"
-						height="136"
-					/>
-					<span class="avatar-status" aria-label={aboutPageConfig.status.label}>
-						{aboutPageConfig.status.icon}
-					</span>
-				</div>
-				<div class="identity-tags tags-right" aria-hidden="true">
-					{aboutPageConfig.identityTags.slice(3).map((tag) => <span>{tag}</span>)}
-				</div>
-			</div>
-			<p class="eyebrow">{aboutPageConfig.eyebrow}</p>
-			<h1>{aboutPageConfig.title}</h1>
-			<p class="header-description">{aboutPageConfig.headerDescription}</p>
-		</header>
-
-		<div class="about-introduction">
-			<p>{aboutPageConfig.introduction}</p>
-		</div>
-
-		<section class="about-section" aria-labelledby="research-title">
-			<p class="eyebrow">{aboutPageConfig.researchLabel}</p>
-			<h2 id="research-title">{aboutPageConfig.pursuit}</h2>
-			<p class="research-keywords">{aboutPageConfig.keywords.join(" · ")}</p>
-			<dl class="research-directions">
-				{aboutPageConfig.directions.map((direction) => (
-					<div>
-						<dt>{direction.title}</dt>
-						<dd>{direction.description}</dd>
-					</div>
-				))}
-			</dl>
-		</section>
-
-		<section class="about-section" aria-labelledby="blog-title">
-			<p class="eyebrow">{aboutPageConfig.blog.label}</p>
-			<h2 id="blog-title">{aboutPageConfig.blog.title}</h2>
-			<p>{aboutPageConfig.blog.description}</p>
-			<dl class="statistics">
-				{statistics.map((stat) => (
-					<div>
-						<dt>{stat.label}</dt>
-						<dd>{stat.value}</dd>
-					</div>
-				))}
-			</dl>
-			<a class="archive-link" href={url(aboutPageConfig.archiveLink.url)}>{aboutPageConfig.archiveLink.label} <span aria-hidden="true">↗</span></a>
-		</section>
-	</article>
+<MainGridLayout title={title} description={frontmatter.description}>
+	<About
+		title={title}
+		startDate={startDate}
+		words={words}
+		readingMinutes={Math.ceil(words / 300)}
+		statistics={statistics}
+		timeline={timeline}
+		contactLinks={contactLinks}
+	/>
 </MainGridLayout>
 
-<style>
-	.about-page {
-		padding: clamp(24px, 5vw, 64px);
-		color: var(--juejin-text-primary);
-		line-height: 1.9;
-	}
-	.about-header {
-		text-align: center;
-		padding: 16px 0 32px;
-	}
-	.avatar-stage {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 40px;
-		margin-bottom: 28px;
-	}
-	.avatar-ring {
-		position: relative;
-		flex-shrink: 0;
-		padding: 8px;
-		border: 1px solid var(--line-divider);
-		border-radius: 50%;
-	}
-	.avatar-ring img {
-		width: 136px;
-		height: 136px;
-		border-radius: 50%;
-		object-fit: cover;
-	}
-	.avatar-status {
-		position: absolute;
-		right: 0;
-		bottom: 8px;
-		display: grid;
-		place-items: center;
-		width: 36px;
-		height: 36px;
-		border-radius: 50%;
-		background: var(--card-bg);
-	}
-	.identity-tags {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-	}
-	.identity-tags span {
-		padding: 6px 16px;
-		border: 1px solid var(--line-divider);
-		border-radius: 10px;
-		background: var(--card-bg);
-		font-size: 14px;
-	}
-	.tags-left {
-		transform: rotate(-5deg);
-		align-items: flex-end;
-	}
-	.tags-left span:nth-child(2) {
-		margin-right: 16px;
-	}
-	.tags-right {
-		transform: rotate(5deg);
-		align-items: flex-start;
-	}
-	.tags-right span:nth-child(2) {
-		margin-left: 16px;
-	}
-	.header-description {
-		margin-top: 12px;
-		color: var(--content-meta);
-		font-size: 14px;
-	}
-	.eyebrow {
-		margin-bottom: 8px;
-		font-size: 12px;
-		letter-spacing: 0.1em;
-		color: var(--primary);
-	}
-	h1 {
-		font-size: clamp(26px, 3vw, 38px);
-		font-weight: 700;
-		line-height: 1.4;
-	}
-	h2 {
-		margin-bottom: 16px;
-		font-size: clamp(22px, 2.3vw, 28px);
-		font-weight: 600;
-		line-height: 1.5;
-	}
-	.research-keywords, dd, .about-section > p:not(.eyebrow) {
-		color: var(--content-meta);
-	}
-	.about-introduction {
-		margin-top: 32px;
-		font-size: 17px;
-	}
-	.about-introduction p + p {
-		margin-top: 8px;
-	}
-	.about-section {
-		margin-top: 40px;
-		padding-top: 32px;
-		border-top: 1px solid var(--line-divider);
-	}
-	.research-keywords {
-		font-size: 14px;
-	}
-	.research-directions {
-		margin-top: 24px;
-	}
-	.research-directions div + div {
-		margin-top: 20px;
-	}
-	.research-directions dt {
-		font-weight: 600;
-	}
-	.research-directions dd {
-		margin-top: 4px;
-	}
-	.statistics {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 24px 48px;
-		margin: 24px 0;
-	}
-	.statistics div {
-		display: flex;
-		flex-direction: column-reverse;
-	}
-	.statistics dt {
-		font-size: 13px;
-		color: var(--content-meta);
-	}
-	.statistics dd {
-		font-size: 32px;
-		font-weight: 600;
-		line-height: 1.4;
-		color: var(--primary);
-		font-variant-numeric: tabular-nums;
-	}
-	.archive-link {
-		color: var(--primary);
-		text-underline-offset: 4px;
-	}
-	.archive-link:hover {
-		text-decoration: underline;
-	}
-	@media (max-width: 479px) {
-		.avatar-stage {
-			gap: 12px;
+<style is:global>
+	.about-page.card-base {
+		--about-inset: clamp(1.25rem, 3.5vw, 2rem);
+		--timeline-rail: color-mix(in oklch, var(--primary) 28%, var(--card-bg));
+		padding: 1.75rem var(--about-inset);
+		border: 0;
+		border-radius: 0.875rem;
+		color: var(--deep-text);
+		line-height: 1.8;
+
+		.article-header h2,
+		.section-heading {
+			color: var(--primary);
+			font-size: 1.5rem;
+			font-weight: 700;
+			line-height: 1.35;
 		}
-		.avatar-ring img {
-			width: 88px;
-			height: 88px;
+
+		.article-meta,
+		.article-footer {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.35rem 1rem;
+			color: var(--content-meta);
+			font-size: 0.875rem;
 		}
-		.identity-tags span {
-			padding: 4px 6px;
-			font-size: 11px;
+
+		.article-meta {
+			margin-top: 0.65rem;
 		}
-		.tags-left span:nth-child(2) {
-			margin-right: 0;
+
+		.article-meta li,
+		.profile-intro {
+			display: flex;
+			align-items: center;
+			gap: 0.65rem;
 		}
-		.tags-right span:nth-child(2) {
-			margin-left: 0;
+
+		.article-meta svg,
+		.article-footer svg {
+			flex: none;
+			color: var(--primary);
+			font-size: 1rem;
+		}
+
+		.about-section {
+			margin-top: 1.75rem;
+		}
+
+		.section-heading {
+			margin: 0 0 1.15rem calc(-1 * var(--about-inset));
+			padding: 0.35rem 0 0.35rem calc(var(--about-inset) - 0.375rem);
+			border-inline-start: 0.375rem solid var(--primary);
+		}
+
+		.section-heading svg {
+			display: inline-block;
+			margin-inline-end: 0.25rem;
+			vertical-align: -0.12em;
+		}
+
+		.profile-intro img {
+			flex: none;
+			border-radius: 50%;
+			object-fit: cover;
+		}
+
+		.about-tags {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.35rem 0.5rem;
+			margin-top: 0.75rem;
+			font-size: 0.8rem;
+		}
+
+		.about-tags li {
+			padding: 0.1rem 0.55rem;
+			border-radius: 0.375rem;
+			background: var(--btn-plain-bg-hover);
+			color: var(--primary);
+		}
+
+		.subheading {
+			margin-top: 1.25rem;
+			font-size: 1.125rem;
+			font-weight: 700;
+		}
+
+		.muted,
+		.timeline time {
+			color: var(--content-meta);
+		}
+
+		.muted {
+			font-size: 0.875rem;
+		}
+
+		.article-list {
+			margin-top: 0.6rem;
+			padding-inline-start: 1.5rem;
+			list-style: disc;
+		}
+
+		.article-list li::marker {
+			color: var(--primary);
+		}
+
+		a {
+			color: var(--primary);
+			text-decoration: underline;
+			text-decoration-color: var(--link-underline);
+			text-underline-offset: 0.18em;
+		}
+
+		a:hover {
+			text-decoration-color: currentColor;
+		}
+
+		.timeline {
+			--timeline-date-width: 8.5rem;
+			margin: 1.25rem 0 0;
+		}
+
+		.timeline li {
+			display: grid;
+			grid-template-columns: var(--timeline-date-width) minmax(0, 1fr);
+			align-items: start;
+			min-height: 4.15rem;
+		}
+
+		.timeline time {
+			padding: 0.35rem 1rem 0.35rem 0;
+			text-align: end;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.timeline strong {
+			position: relative;
+			align-self: stretch;
+			padding: 0.35rem 0 1.25rem 1.5rem;
+			border-inline-start: 1px solid var(--timeline-rail);
+		}
+
+		.timeline strong::before {
+			position: absolute;
+			inset-block-start: 0.95rem;
+			inset-inline-start: -0.3rem;
+			width: 0.55rem;
+			height: 0.55rem;
+			border-radius: 50%;
+			background: var(--primary);
+			content: "";
+		}
+
+		.timeline a {
+			text-decoration: none;
+		}
+
+		.timeline a:hover,
+		.timeline a:focus-visible {
+			text-decoration: underline;
+		}
+
+		.article-footer {
+			margin-top: 1.75rem;
+			padding-top: 1rem;
+			border-top: 1px solid var(--line-divider);
+		}
+
+		@media (max-width: 480px) {
+			.section-heading {
+				font-size: 1.25rem;
+			}
+
+			.timeline {
+				--timeline-date-width: 6.4rem;
+				font-size: 0.875rem;
+			}
+
+			.timeline time {
+				padding-inline-end: 0.65rem;
+			}
+
+			.timeline strong {
+				padding-inline-start: 1rem;
+			}
 		}
 	}
 </style>

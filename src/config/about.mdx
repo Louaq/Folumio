@@ -1,0 +1,72 @@
+---
+description: "了解本站作者的研究方向和建站记录。"
+---
+
+import { Icon } from "astro-icon/components";
+import { commentConfig, footerConfig, profileConfig, siteConfig } from "@/config";
+import { url } from "@/utils/navigation";
+
+<article class="about-page card-base" aria-labelledby="about-title">
+  <section class="about-section" aria-labelledby="profile-title">
+    <h3 id="profile-title" class="section-heading"><Icon name="material-symbols:person-outline-rounded" aria-hidden="true" /> 关于我</h3>
+    <div class="profile-intro">
+      {profileConfig.avatar && (
+        <img
+          class="about-avatar lg:hidden"
+          src={url(profileConfig.avatar)}
+          alt={`${profileConfig.name}的头像`}
+          width="48"
+          height="48"
+        />
+      )}
+      <p><strong>很高兴，在这里与你相遇。</strong><span title="持续学习中"><span aria-hidden="true">🌱</span><span class="sr-only">持续学习中</span></span><br />在医学影像与人工智能的交叉处，读论文、做研究，也把探索的过程记录下来。</p>
+    </div>
+    <ul class="about-tags" role="list">
+      <li>医学影像</li>
+      <li>多模态学习</li>
+      <li>论文阅读</li>
+      <li>计算机视觉</li>
+      <li>深度学习</li>
+      <li>实践记录</li>
+    </ul>
+    <h4 class="subheading">研究与探索</h4>
+    <p>让影像中的信息被更好地理解。</p>
+    <p class="muted">MRI · CT · PET · 多模态融合 · 医学图像分割 · 图像配准 · 图像重建 · 辅助诊断</p>
+    <ul class="article-list">
+      <li><strong>多模态，更多视角</strong> 关注 MRI、CT、PET 等不同成像模态的融合与分析。</li>
+      <li><strong>从影像到理解</strong> 探索深度学习在医学图像分割、配准与重建中的应用。</li>
+      <li><strong>把探索写下来</strong> 分享前沿论文的阅读心得、技术分析与实践经验。</li>
+    </ul>
+  </section>
+  <section class="about-section" aria-labelledby="blog-title">
+    <h3 id="blog-title" class="section-heading"><Icon name="material-symbols:home-outline" aria-hidden="true" /> 关于本站</h3>
+    <p><strong>让知识慢慢积累。</strong> {props.startDate && `始于 ${props.startDate}，`}每一篇都是探索的足迹。</p>
+    <ul class="article-list">
+      {footerConfig.poweredBy.map(({ name, url }) => <li><a href={url}>{name}</a></li>)}
+      <li>站点支持 <a href={footerConfig.support.url}>{footerConfig.support.name}</a></li>
+      {commentConfig.type === "twikoo" && <li>评论系统 <span>Twikoo</span></li>}
+      {siteConfig.license.enable && <li>内容许可 <a href={siteConfig.license.url}>{siteConfig.license.name}</a></li>}
+      <li>{props.statistics} · <a href={url("/archive/")}>看看我的记录</a></li>
+    </ul>
+  </section>
+  <section class="about-section" aria-labelledby="timeline-title">
+    <h3 id="timeline-title" class="section-heading"><Icon name="material-symbols:hourglass-empty-rounded" aria-hidden="true" /> 本站时间线</h3>
+    <ol class="timeline" role="list">
+      {props.timeline.map(({ date, href, title }) => (
+        <li>
+          <time datetime={date}>{date}</time>
+          <strong><a href={href}>{title}</a></strong>
+        </li>
+      ))}
+      {props.startDate && <li><time datetime={props.startDate}>{props.startDate}</time><strong>博客开站</strong></li>}
+    </ol>
+  </section>
+  <section class="about-section" aria-labelledby="contact-title">
+    <h3 id="contact-title" class="section-heading"><Icon name="ri:mail-line" aria-hidden="true" /> 联系方式</h3>
+    <ul class="article-list">
+      {props.contactLinks.map(({ name, href, isInternal }) => (
+        <li><a href={href} data-no-swup={isInternal ? "" : undefined}>{name}</a></li>
+      ))}
+    </ul>
+  </section>
+</article>

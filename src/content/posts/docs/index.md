@@ -38,7 +38,7 @@ pnpm dev
 ### 首次设置的顺序
 
 1. 在 `src/config/siteConfig.ts` 修改 `title`、`subtitle`、`site_url` 和 `description`。
-2. 在 `profileConfig.ts`、`aboutConfig.ts` 和 `footerConfig.ts` 替换个人信息、邮箱、社交链接与版权信息。
+2. 在 `profileConfig.ts` 和 `footerConfig.ts` 替换个人信息、邮箱、社交链接与版权信息，在 `src/config/about.mdx` 修改关于页文案。
 3. 将头像、Banner 和图标放进 `public/assets/`，并更新对应路径。`public/assets/images/avatar.webp` 的网页地址是 `/assets/images/avatar.webp`。
 4. 新建一篇自己的文章，确认首页、文章页和归档能找到它。替换样例时，先列出已有页面仍在引用的文章与图片，再清理演示素材。
 5. 核对默认配置中的第三方地址与外链。暂时不接入音乐或评论时，分别关闭 `floatingControls.music` 和 `commentConfig.type`（设为 `"none"`）。
@@ -385,9 +385,9 @@ export const profileConfig: ProfileConfig = {
 
 ### 关于页与随笔
 
-关于页在 `/about/`，主要数据来自 `aboutConfig.ts`。请先修改简介与联系方式，再检查链接。随笔页在 `/essays/`，从 `essaysConfig.ts` 的 `items` 读取数据，按日期倒序展示。
+关于页在 `/about/`，正文和章节结构在 `src/config/about.mdx` 中维护，联系方式和头像来自 `profileConfig.ts`。随笔页在 `/essays/`，从 `essaysConfig.ts` 的 `items` 读取数据，按日期倒序展示。
 
-修改 `aboutPageConfig.title` 可替换页内大标题，`headerDescription` 是标题下的小字，`introduction` 是正文简介。页面默认复用 `profileConfig.avatar`。还可以直接替换 `identityTags` 和 `directions`，清掉原作者的研究方向。
+在 `about.mdx` 的正文中直接修改问候语、简介、身份标签和研究方向。文章统计和时间线由 `/about/` 路由读取本站文章后传入。
 
 ```ts
 {

@@ -153,6 +153,7 @@ export default defineConfig({
 					"handshake-outline",
 					"group-outline",
 					"home-outline",
+					"hourglass-empty-rounded",
 					"keyboard-arrow-down-rounded",
 					"keyboard-arrow-down",
 					"keyboard-arrow-right",

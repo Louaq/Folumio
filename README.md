@@ -191,7 +191,6 @@ homeBanner: {
 | `sidebarConfig.ts` | 侧边栏组件顺序与开关 |
 | `announcementConfig.ts` | 侧边栏公告 |
 | `homeTopNoticeConfig.ts` | 首页顶部通知 |
-| `aboutConfig.ts` | 关于页内容 |
 | `essaysConfig.ts` | 随笔页标题、简介及随笔列表 |
 | `commentConfig.ts` | 评论系统（Twikoo） |
 | `expressiveCodeConfig.ts` | 代码块主题 |
@@ -229,7 +228,7 @@ src/
 ├── content/      # posts/ 文章
 ├── i18n/         # 多语言文案
 ├── layouts/      # 页面布局
-├── pages/        # 路由页面，含 about.astro 关于页（内容配置见 config/aboutConfig.ts）
+├── pages/        # 路由页面，关于页的文案在 config/about.mdx 内维护
 ├── plugins/      # remark/rehype 自定义插件
 └── styles/       # 全局样式
 scripts/          # 新建文章、pdf.js 裁剪
