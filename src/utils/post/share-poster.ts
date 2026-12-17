@@ -1,3 +1,5 @@
+import { fontConfig } from "@/config/fontConfig";
+
 function wrapText(
 	context: CanvasRenderingContext2D,
 	text: string,
@@ -58,9 +60,10 @@ export async function renderSharePoster(
 	const width = 768;
 	const inset = 52;
 	const textWidth = width - inset * 2;
-	const titleFont = "700 40px system-ui, sans-serif";
+	const titleFont = `700 40px "${fontConfig.body.family}", system-ui, sans-serif`;
 	const summaryFont = "28px system-ui, sans-serif";
 
+	await document.fonts.load(titleFont, `${title!}…`);
 	context.font = titleFont;
 	const titleLines = wrapText(context, title!, textWidth, 6);
 	context.font = summaryFont;

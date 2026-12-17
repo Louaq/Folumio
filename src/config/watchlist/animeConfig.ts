@@ -4,7 +4,7 @@ export const animeItems: WatchlistItem[] = [
 	{
 		title: "雪中悍刀行",
 		cover: "https://ss1.tupinayun.cn/autoupload/pzwl0/20261210/nnGi/0X0/p2933477980.webp",
-		status: "plan_to_watch",
+		status: "watching",
 		rating: 0.0,
 		startDate: "2026-12-17",
 		enabled: true,
@@ -12,7 +12,7 @@ export const animeItems: WatchlistItem[] = [
 	{
 		title: "第一序列 第二季",
 		cover: "https://ss1.tupinayun.cn/autoupload/pzwl0/20261210/Ye4v/0X0/p2937733442.webp",
-		status: "plan_to_watch",
+		status: "watching",
 		rating: 0.0,
 		startDate: "2026-12-17",
 		enabled: true,
@@ -20,7 +20,7 @@ export const animeItems: WatchlistItem[] = [
 	{
 		title: "火旺",
 		cover: "https://ss1.tupinayun.cn/autoupload/pzwl0/20261210/BeRu/0X0/p2938044898.webp",
-		status: "plan_to_watch",
+		status: "watching",
 		rating: 0.0,
 		startDate: "2026-12-05",
 		enabled: true,
