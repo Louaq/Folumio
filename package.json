@@ -29,7 +29,7 @@
     "@iconify-json/fa6-brands": "^1.2.6",
     "@iconify-json/fa6-regular": "^1.2.4",
     "@iconify-json/fa6-solid": "^1.2.4",
-    "@iconify-json/lucide": "^1.2.167",
+    "@iconify-json/lucide": "^1.2.168",
     "@iconify-json/material-symbols": "^1.2.103",
     "@iconify-json/mingcute": "^1.2.10",
     "@iconify-json/ri": "^1.2.6",
@@ -40,8 +40,8 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.2.3",
-    "@videojs/hlsjs-video": "10.9.0",
-    "@videojs/html": "10.9.0",
+    "@videojs/hlsjs-video": "10.10.0",
+    "@videojs/html": "10.10.0",
     "astro": "7.5.2",
     "astro-expressive-code": "^0.44.4",
     "astro-icon": "^1.2.0",
@@ -63,7 +63,7 @@
     "remark-directive": "^4.0.0",
     "remark-math": "^6.0.0",
     "remark-sectionize": "^2.1.0",
-    "sanitize-html": "^2.18.2",
+    "sanitize-html": "^2.19.0",
     "sharp": "^0.35.6",
     "svelte": "^5.61.1",
     "tailwind-merge": "^3.7.3",
@@ -77,10 +77,10 @@
     "@types/sanitize-html": "^2.16.2",
     "cn-font-split": "8.0.0",
     "esbuild": "0.28.2",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": "24.x"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.30.1"
 }
