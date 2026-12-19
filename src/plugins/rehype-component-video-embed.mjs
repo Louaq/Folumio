@@ -25,7 +25,7 @@ export function VideoEmbedComponent(properties, children) {
 		);
 	}
 
-	return h(
+	const player = h(
 		"video-player",
 		{
 			class: "video-embed not-prose my-6 block w-full max-w-full",
@@ -38,4 +38,5 @@ export function VideoEmbedComponent(properties, children) {
 		// 不固定尺寸：高度随视频自身比例，避免黑边
 		[h("video-skin", { style: "display: block; width: 100%; --media-border-radius: 12px;" })],
 	);
+	return h("media-i18n", { lang: "zh-CN" }, [player]);
 }

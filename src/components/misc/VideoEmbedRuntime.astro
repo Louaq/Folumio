@@ -5,7 +5,10 @@ async function initVideos() {
 	const players = Array.from(document.querySelectorAll<HTMLElement>("video-player[data-video-src]"));
 	if (players.length === 0) return;
 	// player 必须先于 skin 注册，否则 skin 拿不到 feature，控制条偶发不显示
-	const playerReady = import("@videojs/html/video/player");
+	const playerReady = Promise.all([
+		import("@videojs/html/i18n"),
+		import("@videojs/html/i18n/locales/zh-CN/register"),
+	]).then(() => import("@videojs/html/video/player"));
 	const skinReady = playerReady.then(() => import("@videojs/html/video/skin"));
 	let hasHls = false;
 	for (const player of players) {
