@@ -40,19 +40,19 @@
 
 **首页**
 
-![首页](https://ss1.tupinayun.cn/autoupload/pzwl0/20261119/Mgue/0X0/034uRnRIKFL5z4ahy4qmzm.webp)
+![首页](https://ss1.tupinayun.cn/autoupload/pzwl0/20261219/yD6f/1700X911/Snipaste_2026-12-19_19-48-13.png/webp)
 
 **文章页**
 
-![文章页](https://ss1.tupinayun.cn/autoupload/pzwl0/20261119/eQvq/0X0/034uRnX2K3cEnySMLqYuvJ.webp)
+![文章页](https://ss1.tupinayun.cn/autoupload/pzwl0/20261219/b2Aa/1700X911/Snipaste_2026-12-19_19-48-24.png/webp)
 
 **归档页**
 
-![归档页](https://ss1.tupinayun.cn/autoupload/pzwl0/20261119/Dehl/0X0/034uRnVSSD0Fm3fOBm1WVF.webp)
+![归档页](https://ss1.tupinayun.cn/autoupload/pzwl0/20261219/ZZUO/1700X911/Snipaste_2026-12-19_19-48-29.png/webp)
 
 **追番**
 
-![追番](https://ss1.tupinayun.cn/autoupload/pzwl0/20261119/0hFM/0X0/034uRnUz0km9RT1DdzjVyh.webp)
+![追番](https://ss1.tupinayun.cn/autoupload/pzwl0/20261219/gG2v/1700X911/Snipaste_2026-12-19_19-48-37.png/webp)
 
 
 ## 特性
