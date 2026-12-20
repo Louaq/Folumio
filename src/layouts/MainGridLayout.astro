@@ -67,7 +67,11 @@ const bannerSources = { desktop: desktop.src, mobile: mobile.src };
             const { delay, duration } = zoom.effect.getTiming();
             zoomTime = (zoom.currentTime - delay) % duration;
           }
-          sessionStorage.setItem(scrollKey, JSON.stringify({ url: location.href, top: scrollY, zoomTime }));
+          const blocks = Array.from(document.querySelectorAll(".custom-md :is(.expressive-code, .katex-display-container)"));
+          const blockCount = blocks.findLastIndex((block) => block.getClientRects().length && block.getBoundingClientRect().top < innerHeight) + 1;
+          const comments = document.getElementById("tcomment");
+          const commentHeight = comments && comments.getBoundingClientRect().top < innerHeight ? comments.offsetHeight : 0;
+          sessionStorage.setItem(scrollKey, JSON.stringify({ url: location.href, top: scrollY, zoomTime, blockCount, commentHeight }));
         });
         history.scrollRestoration = "auto";
         if (performance.getEntriesByType("navigation")[0].type === "reload") {
@@ -80,6 +84,8 @@ const bannerSources = { desktop: desktop.src, mobile: mobile.src };
           if (saved?.url === location.href && saved.top > 0) {
             history.scrollRestoration = "manual";
             root.dataset.reloadScroll = String(saved.top);
+            if (saved.blockCount !== undefined) root.dataset.reloadBlockCount = String(saved.blockCount);
+            if (saved.commentHeight) root.dataset.reloadCommentHeight = String(saved.commentHeight);
             root.classList.add("is-restoring-scroll");
           }
           const preview = JSON.parse(sessionStorage.getItem("folumio:banner-preview"));
@@ -141,10 +147,6 @@ const bannerSources = { desktop: desktop.src, mobile: mobile.src };
         inset: 0;
         background: var(--banner-scrim-color);
       }
-      /* Keep measured block sizes stable throughout a reloaded page. */
-      html.is-reload .custom-md :is(.expressive-code, .katex-display-container) {
-        content-visibility: visible;
-      }
     </style>
     <slot name="head" />
 </Fragment>
@@ -167,7 +169,6 @@ const bannerSources = { desktop: desktop.src, mobile: mobile.src };
             <div id="left-sidebar-wrapper" class="contents">
                 {!isPostPageCheck && (
                     <LeftSideBar
-                        isPostPage={isPostPageCheck}
                         class="hidden lg:flex lg:flex-col lg:row-start-[var(--content-row)] lg:row-span-1 lg:col-start-1 lg:col-end-2 lg:self-stretch transition-swup-fade transition-main"
                     />
                 )}
@@ -245,34 +246,30 @@ const bannerSources = { desktop: desktop.src, mobile: mobile.src };
         }
         if (root.dataset.reloadScroll !== undefined) {
           measureNavbarHeroOverlap();
-          // Formula wrappers must be initialized before measuring the restored page.
-          async function restoreScroll() {
-            window.clearTimeout(featuresTimeout);
-            document.removeEventListener("folumio:page-features-ready", restoreScroll);
-            try {
-              const top = Number(root.dataset.reloadScroll);
-              root.getBoundingClientRect();
-              const comments = document.getElementById("tcomment");
-              if (comments?.commentsReady && top + innerHeight > comments.getBoundingClientRect().top + scrollY) {
-                // The comments API may fail without calling onCommentLoaded.
-                let timeout;
-                await Promise.race([
-                  comments.commentsReady,
-                  new Promise((resolve) => { timeout = window.setTimeout(resolve, 5000); }),
-                ]).finally(() => window.clearTimeout(timeout));
+          const top = Number(root.dataset.reloadScroll);
+          const blocks = Array.from(document.querySelectorAll(".custom-md :is(.expressive-code, .katex-display-container)"));
+          const preceding = root.dataset.reloadBlockCount === undefined
+            ? blocks.filter((block) => block.getBoundingClientRect().top + scrollY < top + innerHeight)
+            : blocks.slice(0, Number(root.dataset.reloadBlockCount));
+          for (const block of preceding) block.style.contentVisibility = "visible";
+          window.scrollTo({ top, behavior: "instant" });
+          const restoredTop = scrollY;
+          const content = document.getElementById("swup-container");
+          delete root.dataset.reloadScroll;
+          delete root.dataset.reloadBlockCount;
+          delete root.dataset.reloadCommentHeight;
+          revealPage();
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            for (const block of preceding) block.style.contentVisibility = "";
+          }));
+          // 字体加载后仅补偿初次滚动被页面高度截断的情况，且不打断用户继续阅读。
+          if (restoredTop < top) {
+            document.fonts.ready.then(() => {
+              if (content.isConnected && scrollY === restoredTop) {
+                window.scrollTo({ top, behavior: "instant" });
               }
-              await document.fonts.ready;
-              await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-              window.scrollTo({ top, behavior: "instant" });
-            } catch (error) {
-              console.warn("刷新后恢复滚动位置失败:", error);
-            } finally {
-              delete root.dataset.reloadScroll;
-              revealPage();
-            }
+            });
           }
-          const featuresTimeout = window.setTimeout(restoreScroll, 5000);
-          document.addEventListener("folumio:page-features-ready", restoreScroll, { once: true });
         } else {
           revealPage();
         }

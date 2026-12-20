@@ -4,6 +4,8 @@ published: 2026-10-05
 updated: 2026-12-14
 category: Folumio 文档
 tags: [Folumio, Astro]
+pdf: true
+video: true
 description: 从克隆项目、发布第一篇文章，到配置首页、独立页面、搜索、评论与部署。
 ---
 ## 1. 从零搭建
@@ -269,7 +271,7 @@ Folumio 当前使用 obsidian 风格，内置下面五种提示框。每组先�
 
 #### 在文章内阅读 PDF
 
-下面是一份两页的示例 PDF。试试用工具栏翻到第 2 页，或放大页面。
+在文章的 frontmatter 中设置 `pdf: true` 才会启用 PDF 预览，默认关闭。下面是一份两页的示例 PDF。试试用工具栏翻到第 2 页，或放大页面。
 
 ```markdown
 ::pdf{src="/assets/docs/embed-demo.pdf" title="Folumio PDF 嵌入示例" height="520px"}
@@ -281,7 +283,7 @@ PDF 支持 `src` 或 `url`。本例的文件位于 `public/assets/docs/`，引�
 
 #### 在文章内播放视频
 
-点击播放即可查看一段 5 秒的无声演示。播放器加载前会显示 `poster` 指定的封面。
+在文章的 frontmatter 中设置 `video: true` 才会启用视频播放，默认关闭。点击播放即可查看一段 5 秒的无声演示。播放器加载前会显示 `poster` 指定的封面。
 
 ```markdown
 ::video{src="/assets/docs/embed-demo.webm" poster="/assets/docs/embed-demo.webp" title="Folumio 视频嵌入示例"}
@@ -341,7 +343,7 @@ themeColor: {
 - `navBarConfig.ts` 管理顶部导航。站内页面可使用 `LinkPreset`。预设定义在 `src/constants/link-presets.ts`，中文标签在 `src/i18n/languages/zh_CN.ts`。
 - 添加站外链接时在导航项中填写 `name`、`url` 和 `external: true`。站内路径保持项目的末尾斜杠风格。
 - `profileConfig.ts` 管理个人卡片，包含头像、简介与社交入口；`footerConfig.ts` 管理页脚版权、导航、支持方、友链和访客统计。
-- `sidebarConfig.ts` 的 `components` 列表可设置小组件的 `enable`、`order`、`position` 和 `showOnPostPage`。改完后同时检查首页和文章页，因为两者的布局不同。
+- `sidebarConfig.ts` 的 `components` 列表可设置小组件的 `enable`、`order` 和 `position`。文章详情页不显示侧边栏。
 - `floatingControls` 分别控制音乐、返回顶部与返回底部按钮。
 
 例如，要把个人卡片改成自己的信息，可先将头像放进 `public/assets/images/my-avatar.webp`，再用以下示例替换 `src/config/profileConfig.ts` 中的 `profileConfig` 对象。文件顶部的类型导入保留。

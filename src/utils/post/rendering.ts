@@ -29,11 +29,6 @@ function initMarkdownImages(): void {
 	}
 }
 
-let pendingWarmup: number | null = null;
-let resizeListenerBound = false;
-let resizeTimeout: number | null = null;
-let lastWarmedWidth = 0;
-
 function collectDeferredBlocks(): HTMLElement[] {
 	return Array.from(
 		document.querySelectorAll<HTMLElement>(
@@ -55,24 +50,6 @@ function renderOnceToRememberSizes(blocks: HTMLElement[]): void {
 	});
 }
 
-function scheduleWarmup(): void {
-	if (pendingWarmup !== null) {
-		window.clearTimeout(pendingWarmup);
-	}
-	// Safari 未普遍支持 requestIdleCallback，直接调用会中断页面初始化和布局钩子注册。
-	pendingWarmup = window.setTimeout(() => {
-		pendingWarmup = null;
-		// 等 web 字体就绪后再量：字体换用会改变换行数与块高，
-		// 提前记住的尺寸会作废
-		document.fonts.ready.then(() => {
-			const blocks = collectDeferredBlocks();
-			if (blocks.length === 0) return;
-			lastWarmedWidth = window.innerWidth;
-			renderOnceToRememberSizes(blocks);
-		});
-	}, 0);
-}
-
 export function warmBlocksBeforeElement(target: Element): void {
 	const blocks = collectDeferredBlocks().filter(
 		(block) =>
@@ -82,36 +59,6 @@ export function warmBlocksBeforeElement(target: Element): void {
 	renderOnceToRememberSizes(blocks);
 }
 
-/**
- * 每次进入新页面（首载与 swup content:replace）调用。
- * 非文章页无匹配块，内部空转，无副作用。
- */
-function warmUpDeferredBlocks(): void {
-	scheduleWarmup();
-
-	if (!resizeListenerBound) {
-		resizeListenerBound = true;
-		window.addEventListener("resize", () => {
-			if (resizeTimeout !== null) {
-				clearTimeout(resizeTimeout);
-			}
-			resizeTimeout = window.setTimeout(() => {
-				resizeTimeout = null;
-				// 仅宽度变化会改变换行与块高；移动端滚动引发的工具栏高度抖动忽略
-				if (window.innerWidth !== lastWarmedWidth) {
-					scheduleWarmup();
-				}
-			}, 300);
-		});
-	}
-}
-
 export function initPostRendering(post: HTMLElement): void {
 	if (post.querySelector(".custom-md img.markdown-img")) initMarkdownImages();
-	if (
-		post.querySelector(
-			".custom-md .expressive-code, .custom-md .katex-display-container",
-		)
-	)
-		warmUpDeferredBlocks();
 }

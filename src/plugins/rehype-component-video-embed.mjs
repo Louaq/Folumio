@@ -2,7 +2,7 @@
 import { h } from "hastscript";
 
 /**
- * 内嵌视频播放（Video.js 10，@videojs/html），运行时按需加载，见 VideoEmbedRuntime.astro。
+ * 内嵌视频播放（Video.js 10，@videojs/html），运行时按需加载，见 video-embed-init.ts。
  * 用法：::video{src="https://..." poster="可选" title="可选"}
  * - src / url：视频直链（mp4/webm 等；.m3u8 走 hls.js）
  * - poster：封面图

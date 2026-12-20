@@ -7,7 +7,7 @@ const twikooScriptUrl = url("/assets/js/twikoo-2.0.9.all.min.js");
 const twikooCssUrl = url("/assets/css/twikoo.css");
 ---
 
-<div id="tcomment"></div>
+<div id="tcomment" style="min-height: 1px"></div>
 <script is:inline define:vars={{ config, twikooScriptUrl, twikooCssUrl }}>
   function getCurrentPath() {
     const pathname = window.location.pathname;
@@ -19,7 +19,7 @@ const twikooCssUrl = url("/assets/css/twikoo.css");
   function createTwikooConfig() {
     return {
       ...config,
-      path: getCurrentPath(),
+      path,
       el: "#tcomment",
     };
   }
@@ -84,15 +84,15 @@ const twikooCssUrl = url("/assets/css/twikoo.css");
     return twikooScriptPromise;
   }
 
-  function initTwikoo() {
-    const commentEl = document.getElementById("tcomment");
-    if (!commentEl) {
-      return;
-    }
+  function initTwikoo(commentEl) {
     const stylesheetReady = loadTwikooCss();
     const commentsLoaded = new Promise(function (resolve) {
       loadTwikooScript()
         .then(function () {
+          if (!commentEl.isConnected) {
+            resolve();
+            return;
+          }
           commentEl.innerHTML = "";
           const initialized = twikoo.init({ ...createTwikooConfig(), onCommentLoaded: resolve });
           // init 同步注入的样式先标记一次，异步补注入的在 resolve 后再标记
@@ -105,8 +105,35 @@ const twikooCssUrl = url("/assets/css/twikoo.css");
           resolve();
         });
     });
-    commentEl.commentsReady = Promise.all([stylesheetReady, commentsLoaded]);
+    if (reloadHeight) {
+      const releaseHeight = () => { commentEl.style.minHeight = "1px"; };
+      const timeout = window.setTimeout(releaseHeight, 5000);
+      Promise.all([stylesheetReady, commentsLoaded]).then(function () {
+        window.clearTimeout(timeout);
+        releaseHeight();
+      });
+    }
   }
 
-  initTwikoo();
+  const commentEl = document.getElementById("tcomment");
+  const path = getCurrentPath();
+  const reloadHeight = document.documentElement.dataset.reloadCommentHeight;
+  if (reloadHeight) {
+    commentEl.style.minHeight = `${reloadHeight}px`;
+    delete document.documentElement.dataset.reloadCommentHeight;
+  }
+  const observer = new IntersectionObserver(function (entries) {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    document.removeEventListener("swup:page:view", disconnectObserver);
+    if (commentEl.isConnected) initTwikoo(commentEl);
+  }, { rootMargin: "600px 0px" });
+  function disconnectObserver() {
+    if (!commentEl.isConnected) {
+      observer.disconnect();
+      document.removeEventListener("swup:page:view", disconnectObserver);
+    }
+  }
+  observer.observe(commentEl);
+  document.addEventListener("swup:page:view", disconnectObserver);
 </script>

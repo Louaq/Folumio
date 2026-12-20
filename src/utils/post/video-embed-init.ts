@@ -1,8 +1,7 @@
-<script>
-// Video.js 10 仅在含 ::video 的页面动态加载，不进全站包；hls.js 只在有 .m3u8 时加载
-async function initVideos() {
+// Video.js 10 仅在 video: true 的文章动态加载；hls.js 只在有 .m3u8 时加载。
+export async function initVideoEmbeds(post: HTMLElement) {
 	// 同步插入媒体元素并摘掉标记再 await，避免首屏直调与 astro:page-load 重复初始化
-	const players = Array.from(document.querySelectorAll<HTMLElement>("video-player[data-video-src]"));
+	const players = Array.from(post.querySelectorAll<HTMLElement>("video-player[data-video-src]"));
 	if (players.length === 0) return;
 	// player 必须先于 skin 注册，否则 skin 拿不到 feature，控制条偶发不显示
 	const playerReady = Promise.all([
@@ -30,7 +29,3 @@ async function initVideos() {
 	}
 	await Promise.all([skinReady, hasHls && playerReady.then(() => import("@videojs/html/media/hlsjs-video"))]);
 }
-
-initVideos();
-document.addEventListener("astro:page-load", initVideos);
-</script>

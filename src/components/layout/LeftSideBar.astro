@@ -2,7 +2,6 @@
 import Announcement from "@/components/widget/Announcement.astro";
 import Categories from "@/components/widget/Categories.astro";
 import Profile from "@/components/widget/Profile.astro";
-import SidebarClock from "@/components/widget/SidebarClock.astro";
 import SiteRuntime from "@/components/widget/SiteRuntime.astro";
 import SiteStats from "@/components/widget/SiteStats.astro";
 import Tags from "@/components/widget/Tags.astro";
@@ -14,23 +13,15 @@ import {
 
 interface Props {
 	class?: string;
-	isPostPage?: boolean;
 }
 
-const { class: className, isPostPage = false } = Astro.props;
+const { class: className } = Astro.props;
 
-const topComponents = getComponentsByPosition("top", isPostPage);
-const stickyComponents = getComponentsByPosition("sticky", isPostPage);
-const scrollingComponents = isPostPage
-	? [...topComponents, ...stickyComponents.slice(0, -1)]
-	: topComponents;
-const pinnedComponents = isPostPage
-	? stickyComponents.slice(-1)
-	: stickyComponents;
+const topComponents = getComponentsByPosition("top");
+const stickyComponents = getComponentsByPosition("sticky");
 
 const componentMap = {
 	profile: Profile,
-	clock: SidebarClock,
 	announcement: Announcement,
 	categories: Categories,
 	tags: Tags,
@@ -56,9 +47,9 @@ function renderComponent(
 <div id="left-sidebar" class:list={[className, "w-full gap-5"]}>
   <!-- 随页面滚动的组件区域 -->
   {
-    scrollingComponents.length > 0 && (
+    topComponents.length > 0 && (
       <div class="flex flex-col w-full gap-5 shrink-0">
-        {scrollingComponents.map((component, index) => {
+        {topComponents.map((component, index) => {
           const { Component, props } = renderComponent(component, index);
           return <Component {...props} />;
         })}
@@ -68,16 +59,15 @@ function renderComponent(
 
   <!-- 组件组吸顶时避开固定导航栏，并保留 1rem 间距 -->
   {
-    (pinnedComponents.length > 0 || isPostPage) && (
+    stickyComponents.length > 0 && (
       <div
         id="left-sidebar-sticky"
         class="sticky top-[calc(var(--navbar-height)+1rem)] flex flex-col w-full gap-5 shrink-0"
       >
-        {pinnedComponents.map((component, index) => {
+        {stickyComponents.map((component, index) => {
           const { Component, props } = renderComponent(component, index);
           return <Component {...props} />;
         })}
-        {isPostPage && <slot />}
       </div>
     )
   }

@@ -4,8 +4,6 @@ import "@/styles/code-block.css";
 import "@/styles/markdown.css";
 import "@rehype-callouts-theme";
 import KatexManager from "@/components/features/KatexManager.astro";
-import PdfEmbedRuntime from "@/components/misc/PdfEmbedRuntime.astro";
-import VideoEmbedRuntime from "@/components/misc/VideoEmbedRuntime.astro";
 
 interface Props {
 	class: string;
@@ -13,10 +11,6 @@ interface Props {
 const className = Astro.props.class;
 const content = await Astro.slots.render("default");
 const hasKatex = /<span\b[^>]*\sclass="(?:[^"]*\s)?katex(?:\s[^"]*)?"/.test(content);
-const hasPdf = /<iframe\b[^>]*\sdata-pdf-viewer-src=/.test(content);
-const hasVideo = /<video-player\b[^>]*\sdata-video-src=/.test(content);
 ---
 <div class={`prose dark:prose-invert prose-base max-w-none! custom-md ${className}`} set:html={content} />
 {hasKatex && <KatexManager />}
-{hasPdf && <PdfEmbedRuntime />}
-{hasVideo && <VideoEmbedRuntime />}

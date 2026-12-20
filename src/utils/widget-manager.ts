@@ -8,18 +8,12 @@ export const sidebarComponents = sidebarLayoutConfig.components;
 export const showSidebarOnMobile =
 	(sidebarLayoutConfig.responsive?.layout?.mobile ?? "sidebar") === "sidebar";
 
-/** 按位置和页面取启用的组件，order 未设置时按 0 排 */
+/** 按位置取启用的组件，order 未设置时按 0 排 */
 export function getComponentsByPosition(
 	position: "top" | "sticky",
-	isPostPage = false,
 ): WidgetComponentConfig[] {
 	return sidebarComponents
-		.filter(
-			(component) =>
-				component.enable &&
-				component.position === position &&
-				(!isPostPage || component.showOnPostPage !== false),
-		)
+		.filter((component) => component.enable && component.position === position)
 		.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 

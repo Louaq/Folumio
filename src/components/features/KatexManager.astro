@@ -17,6 +17,18 @@ const katexCssHref = url("/katex/katex.min.css");
         }
     }
 
+    // 文章公式容器在首次布局时就准备好，刷新恢复滚动无需等待文章脚本。
+    if (document.getElementById('post-container')) {
+        for (const element of document.querySelectorAll('.katex-display:not([data-scrollbar-initialized])')) {
+            const container = document.createElement('div');
+            container.className = 'katex-display-container';
+            container.style.overflowX = 'auto';
+            element.before(container);
+            container.append(element);
+            element.setAttribute('data-scrollbar-initialized', 'true');
+        }
+    }
+
     // 本组件随 Markdown 正文出现；swup 导航后 scripts 插件会重新执行内联脚本
     loadKatex();
 </script>

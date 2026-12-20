@@ -4,8 +4,7 @@ import { pathsEqual, url } from "@/utils/navigation";
 import { initPageFeatures } from "@/utils/page-features-init";
 
 void initPageFeatures()
-	.catch((error) => console.warn("页面功能初始化失败:", error))
-	.finally(() => document.dispatchEvent(new Event("folumio:page-features-ready")));
+	.catch((error) => console.warn("页面功能初始化失败:", error));
 // Swup 导航后初始化页面功能。
 document.addEventListener("astro:page-load", initPageFeatures);
 

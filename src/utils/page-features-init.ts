@@ -23,6 +23,16 @@ export async function initPageFeatures(): Promise<void> {
 
 	const post = document.getElementById("post-container");
 	if (post) {
+		if (post.dataset.pdf === "true") {
+			void import("./post/pdf-embed-init").then(({ initPdfEmbeds }) => {
+				if (post.isConnected) initPdfEmbeds(post);
+			});
+		}
+		if (post.dataset.video === "true") {
+			void import("./post/video-embed-init").then(({ initVideoEmbeds }) => {
+				if (post.isConnected) return initVideoEmbeds(post);
+			});
+		}
 		const { initPostPage } = await import("./post/index");
 		if (post.isConnected) initPostPage(post);
 	}

@@ -54,30 +54,9 @@ function initPostPoster(post: HTMLElement): void {
 	};
 }
 
-function initCustomScrollbar() {
-	const katexElements = document.querySelectorAll(
-		".katex-display:not([data-scrollbar-initialized])",
-	) as NodeListOf<HTMLElement>;
-	katexElements.forEach((element) => {
-		if (!element.parentNode) return;
-
-		const container = document.createElement("div");
-		container.className = "katex-display-container";
-		element.parentNode.insertBefore(container, element);
-		container.appendChild(element);
-
-		container.style.cssText = `
-			overflow-x: auto;
-		`;
-
-		element.setAttribute("data-scrollbar-initialized", "true");
-	});
-}
-
 export function initPostPage(post: HTMLElement): void {
 	initPostShare(post);
 	initPostPoster(post);
-	initCustomScrollbar();
 
 	initPostRendering(post);
 }

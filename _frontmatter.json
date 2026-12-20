@@ -57,6 +57,18 @@
           "type": "boolean"
         },
         {
+          "title": "pdf",
+          "name": "pdf",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "title": "video",
+          "name": "video",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "title": "language",
           "name": "language",
           "type": "string"

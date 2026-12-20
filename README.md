@@ -154,6 +154,8 @@ homeBanner: {
 
 ### 自定义指令
 
+PDF 预览和视频播放默认关闭，使用对应指令时请在文章 frontmatter 中分别设置 `pdf: true` 或 `video: true`。
+
 ```md
 ::github{repo="owner/repo"}
 

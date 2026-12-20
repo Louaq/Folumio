@@ -46,6 +46,8 @@ image: ''
 tags: []
 category: ''
 draft: false 
+pdf: false
+video: false
 lang: ''
 ---
 `

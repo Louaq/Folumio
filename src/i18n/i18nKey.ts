@@ -112,7 +112,6 @@ enum I18nKey {
 	siteRuntimeUnitDay = "siteRuntimeUnitDay",
 	siteRuntimeUnitYear = "siteRuntimeUnitYear",
 	siteRuntimeUnitMonth = "siteRuntimeUnitMonth",
-	eyeClock = "eyeClock",
 
 	// 音乐播放器
 	music = "music",

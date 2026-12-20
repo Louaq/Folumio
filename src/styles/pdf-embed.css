@@ -1,0 +1,25 @@
+@layer base {
+/* PDF 内嵌：pdf.js 自带 viewer（含工具栏），iframe 自托管于 /pdfjs/web/viewer.html */
+.custom-md .pdf-embed {
+  display: block;
+  width: 100%;
+  height: var(--pdf-embed-h, 600px) !important;
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .custom-md .pdf-embed {
+    min-height: 0;
+  }
+}
+
+.custom-md .pdf-embed .pdf-embed-viewer {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: inherit;
+  border: 0;
+  background: #f5f5f5;
+  aspect-ratio: auto !important;
+}
+}

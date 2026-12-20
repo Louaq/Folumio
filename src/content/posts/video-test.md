@@ -5,6 +5,7 @@ updated: 2026-10-31
 category: 测试
 tags: [测试]
 description: video 测试
+video: true
 ---
 
 ## 测试视频
