@@ -15,6 +15,15 @@ export const homeTopNoticeConfig: HomeTopNoticeConfig = {
 			},
 		},
 		{
+			title: "最新通知",
+			content: "23:00-6:00关停",
+			link: {
+				enable: false,
+				url: "",
+				external: false,
+			},
+		},
+		{
 			title: "每日一言",
 			content: "天上白玉京, 十二楼五城",
 			link: {

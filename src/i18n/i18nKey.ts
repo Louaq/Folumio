@@ -81,13 +81,10 @@ enum I18nKey {
 	rssCopyLink = "rssCopyLink",
 
 	//最后编辑时间卡片
-	lastModifiedPrefix = "lastModifiedPrefix",
-	lastModifiedOutdated = "lastModifiedOutdated",
 	lastModifiedDaysAgo = "lastModifiedDaysAgo",
+	lastModifiedOutdated = "lastModifiedOutdated",
 	/** 与首页通告条一致：加粗前缀 + 正文一行 */
 	lastModifiedNoticeTitle = "lastModifiedNoticeTitle",
-	/** 连接「更新日期」与「过时说明」的标点（如中文。「」，英文 ". "） */
-	lastModifiedNoticeJoiner = "lastModifiedNoticeJoiner",
 
 	// 访问量统计
 	pageViews = "pageViews",

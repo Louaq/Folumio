@@ -78,11 +78,9 @@ export const zh_CN: Translation = {
 	[Key.rssCopyLink]: "复制链接",
 
 	//最后编辑时间卡片
-	[Key.lastModifiedPrefix]: "最后更新于 ",
+	[Key.lastModifiedDaysAgo]: "本文距今已过 {days} 天, ",
 	[Key.lastModifiedOutdated]: "部分内容可能已过时",
-	[Key.lastModifiedDaysAgo]: "距今已过 {days} 天",
 	[Key.lastModifiedNoticeTitle]: "温馨提示",
-	[Key.lastModifiedNoticeJoiner]: "。",
 
 	// 访问量统计
 	[Key.pageViews]: "浏览量",

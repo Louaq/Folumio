@@ -57,14 +57,7 @@ const daysDiff = Math.floor((Date.now() - lastModified.getTime()) / 86400000);
 const outdatedThreshold = siteConfig.outdatedThreshold ?? 1;
 const shouldShowOutdatedNotice =
 	siteConfig.showLastModified && daysDiff >= outdatedThreshold;
-// sv-SE 的本地化日期格式恰好就是 YYYY-MM-DD，且走构建机本地时区
-const lastModifiedDateStr = lastModified.toLocaleDateString("sv-SE");
-const lastModifiedMain = `${i18n(I18nKey.lastModifiedPrefix)}${lastModifiedDateStr}${
-	daysDiff >= 1
-		? `，${i18n(I18nKey.lastModifiedDaysAgo).replace("{days}", daysDiff.toString())}`
-		: ""
-}`;
-const staleNoticeBody = `${lastModifiedMain}${i18n(I18nKey.lastModifiedNoticeJoiner)}${i18n(I18nKey.lastModifiedOutdated)}`;
+const staleNoticeBody = i18n(I18nKey.lastModifiedDaysAgo).replace("{days}", daysDiff.toString()) + i18n(I18nKey.lastModifiedOutdated);
 
 const jsonLd = {
 	"@context": "https://schema.org",
