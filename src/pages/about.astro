@@ -1,4 +1,4 @@
-﻿---
+---
 import { profileConfig, siteConfig } from "@/config";
 import About, { frontmatter } from "@/config/about.mdx";
 import I18nKey from "@/i18n/i18nKey";
@@ -45,7 +45,6 @@ const contactLinks = profileConfig.links
 <MainGridLayout title={title} description={frontmatter.description}>
 	<About
 		title={title}
-		description={frontmatter.description}
 		startDate={startDate}
 		words={words}
 		readingMinutes={Math.ceil(words / 300)}
@@ -103,6 +102,10 @@ const contactLinks = profileConfig.links
 
 		.about-section {
 			margin-top: 1.75rem;
+		}
+
+		.about-section:first-child {
+			margin-top: 0;
 		}
 
 		.section-heading {

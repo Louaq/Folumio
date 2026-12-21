@@ -1,7 +1,7 @@
 /**
  * TableOfContents Component (Refactored with Sub-components)
  *
- * Displays a hierarchical table of contents with active heading detection and accordion behavior.
+ * Displays a hierarchical table of contents with active heading detection.
  * Uses custom hooks for state management and sub-components for better organization.
  */
 
@@ -33,7 +33,7 @@ export function TableOfContents({ initialHeadings }: { initialHeadings: Markdown
 
   return (
     <nav
-      className="toc-container toc-silk-container toc-scroll-fade scrollbar-hidden flex h-full flex-col gap-1 overflow-y-auto overflow-x-hidden md:pb-3 md:pl-1"
+      className="toc-container toc-tree"
       aria-label={t('toc.title')}
       data-toc-scroller
     >

@@ -4,12 +4,19 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 	// 组件位置position：top=顶部，sticky=粘性定位(会跟随页面滚动)
 	components: [
 		{
+			type: "stats",
+			enable: true,
+			showPost: false,
+			order: 3,
+			position: "top",
+		},
+		{
 			// 组件类型：用户资料组件
 			type: "profile",
 			// 是否启用该组件
-			enable: true,
+			enable: false,
 			// 是否在文章详情页显示
-			showPost: true,
+			showPost: false,
 			// 组件显示顺序（数字越小越靠前）
 			order: 1,
 			// 组件位置
@@ -38,7 +45,7 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			// 组件类型：站点运行时间组件
 			type: "runtime",
 			// 是否启用该组件
-			enable: true,
+			enable: false,
 			showPost: false,
 			// 组件显示顺序
 			order: 3,

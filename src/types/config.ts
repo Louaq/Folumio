@@ -1,11 +1,8 @@
-﻿export type SiteConfig = {
+export type SiteConfig = {
 	title: string;
 	subtitle: string;
 	homeBanner: {
 		hitokoto: boolean;
-		waves: boolean;
-		desktop: string;
-		mobile: string;
 	};
 	reloadAnimationOffset: string;
 	reloadAnimationDurationMs: number;
@@ -18,7 +15,7 @@
 	themeColor: {
 		color: string; // 主题色，任意 CSS 颜色，如 "#43bc85" 或 "rgb(67, 188, 133)"
 		showModeSwitch?: boolean; // 是否显示明暗模式切换按钮，默认 true
-		defaultMode?: LIGHT_DARK_MODE; // 默认模式：浅色或深色
+		defaultMode?: LIGHT_DARK_MODE; // 默认模式：浅色、深色或跟随系统
 	};
 
 	// 字体配置
@@ -26,8 +23,6 @@
 
 	floatingControls: {
 		music: boolean;
-		backToTop: boolean;
-		backToBottom: boolean;
 	};
 
 	// 站点开始日期，用于计算运行天数
@@ -140,7 +135,7 @@ export type CommentConfig = {
 	};
 };
 
-export type LIGHT_DARK_MODE = "light" | "dark";
+export type LIGHT_DARK_MODE = "light" | "system" | "dark";
 
 export type ExpressiveCodeConfig = {
 	theme?: string;
@@ -160,25 +155,6 @@ export type AnnouncementConfig = {
 	// enable 属性已移除，现在通过 sidebarLayoutConfig 统一控制
 	title?: string; // 公告栏标题
 	content: string; // 公告栏内容（支持 HTML）
-};
-
-export type HomeTopNoticeItem = {
-	title?: string;
-
-	content: string;
-	icon?: string;
-	link?: {
-		enable: boolean;
-		url: string;
-		external?: boolean;
-	};
-};
-
-export type HomeTopNoticeConfig = {
-	enable: boolean;
-	items: HomeTopNoticeItem[];
-	/** 多条通知的轮播间隔（毫秒），仅在通知条数 > 1 时生效；缺省 8000 */
-	switchInterval?: number;
 };
 
 // 正文字体（本地托管，以样式表形式加载）
@@ -224,6 +200,7 @@ export type FooterConfig = {
 	friendLinks: {
 		name: string;
 		url: string;
+		icon?: string;
 		image: string;
 		alt: string;
 		width: number;

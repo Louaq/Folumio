@@ -1,6 +1,7 @@
 import "@/utils/page-scrollbar-init";
 import { updateHomeBannerDescription, usesBannerHitokoto } from "@/utils/home-banner-description";
-import { pathsEqual, url } from "@/utils/navigation";
+import { isHomePage } from "@/utils/navigation";
+import { getPaginationPageUrl } from "@/utils/pagination";
 import { initPageFeatures } from "@/utils/page-features-init";
 
 void initPageFeatures()
@@ -12,11 +13,29 @@ document.addEventListener("click", (event) => {
 	const panel = document.getElementById("nav-menu-panel");
 	const target = event.target;
 	if (!panel || !(target instanceof Node) || panel.contains(target)) return;
-	if (document.getElementById("nav-menu-switch")?.contains(target)) return;
-	panel.classList.add("float-panel-closed");
+	if (target instanceof Element && target.closest("#nav-menu-switch, .navbar-tools")) return;
+	panel.classList.add("mobile-menu-closed");
 });
 
 // Navigation lifecycle ported from LyraVoid/Shirone Layout.astro (MIT).
+function isPaginationVisit(targetUrl: string): boolean {
+	const pagination = document.querySelector<HTMLElement>("#swup-container [data-static-pagination]");
+	if (!pagination) return false;
+
+	const root = pagination.dataset.paginationRoot!;
+	const currentPage = Number(pagination.dataset.paginationCurrentPage);
+	const lastPage = Number(pagination.dataset.paginationLastPage);
+	const targetPath = new URL(targetUrl, window.location.origin).pathname.replace(/\/$/, "");
+	const firstPagePath = getPaginationPageUrl(root, 1).replace(/\/$/, "");
+	const page = targetPath === firstPagePath ? 1 : Number(targetPath.split("/").at(-1));
+
+	return Number.isInteger(page)
+		&& page >= 1
+		&& page <= lastPage
+		&& page !== currentPage
+		&& targetPath === getPaginationPageUrl(root, page).replace(/\/$/, "");
+}
+
 let navigationBound = false;
 const setup = () => {
 	if (navigationBound) return;
@@ -85,25 +104,22 @@ const setup = () => {
 		"visit:start",
 		(visit: {
 			history: { popstate: boolean };
-			to: { hash: string };
-			scroll: { reset: boolean; target?: string | false };
+			to: { url: string };
+			containers: string[];
+			animation: { selector: string | false };
 		}) => {
+			const pagination = isPaginationVisit(visit.to.url);
+			document.documentElement.classList.toggle("to-pagination", pagination);
+			if (pagination) {
+				visit.containers = ["#swup-container"];
+				visit.animation.selector = "#swup-container";
+			}
+
 			if (!visit.history.popstate) saveHistoryScroll();
 			window.clearTimeout(finishTimer);
 			visitActive = true;
 			scrollStarted = false;
 			document.getElementById("page-height-extend")?.classList.remove("hidden");
-			if (
-				!visit.history.popstate &&
-				visit.scroll.reset &&
-				!visit.to.hash &&
-				!visit.scroll.target
-			) {
-				document
-					.getElementById("navbar")!
-					.classList.add("top-app-bar--transparent");
-				document.body.dataset.bannerScrolled = "false";
-			}
 		},
 	);
 	window.swup.hooks.on("visit:end", () => {
@@ -124,10 +140,12 @@ const setup = () => {
 		),
 	);
 	// Module entries may be injected into the head; only new content needs classic inline scripts rerun.
-	window.swup.hooks.on("content:replace", () => {
-		for (const old of document.querySelectorAll<HTMLScriptElement>(
-			'script[type="module"], #swup-container script:not([type="module"]), #left-sidebar-wrapper script:not([type="module"])',
-		)) {
+	window.swup.hooks.on("content:replace", (visit: { containers: string[] }) => {
+		const scripts = [
+			'script[type="module"]',
+			...visit.containers.map((container) => `${container} script:not([type="module"])`),
+		].join(", ");
+		for (const old of document.querySelectorAll<HTMLScriptElement>(scripts)) {
 			if (old.type === "module") {
 				const key = moduleKey(old);
 				if (executedModules.has(key)) continue;
@@ -143,42 +161,34 @@ const setup = () => {
 			old.replaceWith(script);
 		}
 	});
-	window.swup.hooks.on("content:replace", (visit: { to: { url: string } }) => {
-		// Swup animates both columns; first-load animations must not run again.
-		document
-			.querySelectorAll(
-				"#main-grid.onload-animation, #left-sidebar .onload-animation, #swup-container .onload-animation",
-			)
+	window.swup.hooks.on("content:replace", (visit: { to: { url: string }; containers: string[] }) => {
+		// First-load animations only need to be removed from replaced content.
+		const animations = [
+			"#main-grid.onload-animation",
+			...visit.containers.map((container) => `${container} .onload-animation`),
+		].join(", ");
+		document.querySelectorAll(animations)
 			.forEach((element) => element.classList.remove("onload-animation"));
 		document.documentElement.classList.remove("is-reload");
-		const isHomePage = pathsEqual(visit.to.url, url("/"));
+
+		if (!visit.containers.includes("#left-sidebar-wrapper")) return;
+
 		const toPathname = new URL(visit.to.url, window.location.href).pathname;
+		const isHomePageCheck = isHomePage(toPathname);
 		const isPostPage = /\/posts\/.+/.test(toPathname);
-		document.body.dataset.pageType = isHomePage
+		document.body.dataset.pageType = isHomePageCheck
 			? "home"
 			: isPostPage
 				? "post"
 				: "page";
 
-		document.body.classList.toggle("lg:is-home", isHomePage);
+		document.body.classList.toggle("lg:is-home", isHomePageCheck);
 		document
 			.getElementById("navbar")
-			?.setAttribute("data-is-home", String(isHomePage));
-		const banner = document.querySelector<HTMLElement>(".banner-stage")!;
-		const carrier = document.getElementById("grid-class-carrier")!;
-		const bannerTitle = banner.querySelector(".banner-stage__title")!;
-		bannerTitle.textContent = carrier.dataset.bannerTitle!;
-		if (isPostPage) bannerTitle.id = "post-title";
-		else bannerTitle.removeAttribute("id");
-		updateHomeBannerDescription(carrier.dataset.bannerDescription!, toPathname);
-		const metadata = document.getElementById(
-			"banner-metadata-template",
-		) as HTMLTemplateElement;
-		banner
-			.querySelector(".banner-stage__metadata")!
-			.replaceChildren(metadata.content.cloneNode(true));
-		banner.setAttribute("aria-label", carrier.dataset.bannerTitle!);
+			?.setAttribute("data-is-home", String(isHomePageCheck));
+		updateHomeBannerDescription(toPathname);
 
+		const carrier = document.getElementById("grid-class-carrier")!;
 		const gridClass = carrier.dataset.gridClass!;
 		const mainGrid = document.getElementById("main-grid")!;
 		const currentClasses = mainGrid.className.split(" ");
@@ -195,5 +205,5 @@ if (window.swup?.hooks) setup();
 else document.addEventListener("swup:enable", setup, { once: true });
 
 if (usesBannerHitokoto(window.location.pathname)) {
-	updateHomeBannerDescription("", window.location.pathname);
+	updateHomeBannerDescription(window.location.pathname);
 }

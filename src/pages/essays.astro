@@ -1,6 +1,6 @@
 ---
-import { Icon } from "astro-icon/components";
-import { siteConfig } from "@/config";
+import ImageWrapper from "@/components/common/ImageWrapper.astro";
+import { profileConfig, siteConfig } from "@/config";
 import { essaysConfig } from "@/config/essaysConfig";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { url } from "@/utils/navigation";
@@ -18,42 +18,53 @@ const monthDay = new Intl.DateTimeFormat(locale, {
 	day: "numeric",
 	timeZone: "UTC",
 });
-const weekday = new Intl.DateTimeFormat(locale, {
-	weekday: "short",
+const fullDate = new Intl.DateTimeFormat(locale, {
+	year: "numeric",
+	month: "long",
+	day: "numeric",
 	timeZone: "UTC",
 });
+const currentYear = new Date().getUTCFullYear();
 ---
 
 <MainGridLayout title={essaysConfig.title} description={essaysConfig.description}>
-	<section class="essays-page card-base" aria-labelledby="essays-title">
-		<header class="mx-4 mb-6 border-b border-(--juejin-border) pb-4 text-left">
-			<h1 id="essays-title" class="flex items-center gap-2.5 text-2xl font-bold text-(--juejin-text-primary)">
-				<Icon name="material-symbols:edit-note-outline" class="size-7 shrink-0 text-(--primary)" aria-hidden="true" />
-				{essaysConfig.title}
-			</h1>
-			<p class="mt-2 text-sm leading-relaxed text-(--juejin-text-secondary)">
-				{essaysConfig.description}
-			</p>
-		</header>
+	<section class="essays-page" aria-labelledby="essays-title">
+		<h1 id="essays-title" class="sr-only">{essaysConfig.title}</h1>
 		{essays.length > 0 ? (
 			<ol class="essays-list">
 				{essays.map((essay) => {
 					const date = new Date(essay.date);
+					const dateText = date.getUTCFullYear() === currentYear
+						? monthDay.format(date)
+						: fullDate.format(date);
 
 					return (
 						<li class="essay-item">
-							<time class="essay-date" datetime={essay.date} title={essay.date}>
-								<span>{monthDay.format(date)}</span>
-								<span class="essay-weekday">{weekday.format(date)}</span>
-							</time>
-							<article class="essay-entry card-base">
+							{profileConfig.avatar && (
+								<ImageWrapper
+									src={profileConfig.avatar}
+									alt=""
+									width={48}
+									height={48}
+									class="essay-avatar"
+									loading="lazy"
+								/>
+							)}
+							<article class="essay-entry">
+								<header class="essay-header">
+									<span class="essay-author">{profileConfig.name}</span>
+									<span class="essay-separator" aria-hidden="true">·</span>
+									<time class="essay-date" datetime={essay.date} title={essay.date}>{dateText}</time>
+								</header>
 								<p class="essay-content">{essay.content}</p>
 								{essay.images && essay.images.length > 0 && (
 									<div class="essay-images">
 										{essay.images.map((image) => (
 											<img
 												src={image.startsWith("/") ? url(image) : image}
+												alt=""
 												loading="lazy"
+												decoding="async"
 											/>
 										))}
 									</div>
@@ -71,93 +82,114 @@ const weekday = new Intl.DateTimeFormat(locale, {
 
 <style>
 	.essays-page {
-		padding: clamp(16px, 4vw, 32px) clamp(4px, 2vw, 16px);
+		padding: 1.25rem .45rem 2rem;
 		color: var(--juejin-text-primary);
 	}
+
 	.essays-empty {
-		margin-top: 12px;
-		color: var(--juejin-text-secondary);
+		color: var(--content-meta);
 		line-height: 1.8;
 		text-align: center;
 	}
+
 	.essays-list {
-		--date-width: clamp(3.5rem, 7vw, 5.5rem);
-		--timeline-gap: clamp(1.25rem, 4vw, 3.5rem);
-		--entry-spacing: 24px;
-		--marker-top: 28px;
 		display: grid;
-		gap: var(--entry-spacing);
+		gap: clamp(2.5rem, 5vw, 3.75rem);
 		list-style: none;
-		max-width: 46rem;
-		margin: 0 auto;
+		margin: 0;
 		padding: 0;
 	}
+
 	.essay-item {
-		position: relative;
-		display: grid;
-		grid-template-columns: var(--date-width) minmax(0, 1fr);
-		align-items: start;
-		gap: var(--timeline-gap);
+		display: flex;
+		align-items: flex-start;
+		gap: 1rem;
+		min-width: 0;
 	}
-	.essay-item::before,
-	.essay-item:not(:last-child)::after {
-		content: "";
-		position: absolute;
-		inset-inline-start: calc(var(--date-width) + var(--timeline-gap) / 2);
-		top: var(--marker-top);
-		transform: translate(-50%, -50%);
-	}
-	.essay-item::before {
-		z-index: 1;
-		width: 10px;
-		height: 10px;
+
+	.essay-item :global(.essay-avatar) {
+		width: 3rem;
+		height: 3rem;
+		flex: none;
 		border-radius: 50%;
-		background: var(--primary);
 	}
-	.essay-item:not(:last-child)::after {
-		bottom: calc(0px - var(--entry-spacing) - var(--marker-top));
-		width: 1px;
-		transform: translateX(-50%);
-		background: var(--line-divider);
-	}
-	.essay-date {
-		padding-top: calc(var(--marker-top) - 10px);
-		text-align: end;
-		font-size: 0.875rem;
-		line-height: 20px;
-		color: var(--juejin-text-secondary);
-	}
-	.essay-weekday {
-		display: block;
-		font-size: 0.75rem;
-	}
+
 	.essay-entry {
-		padding: clamp(12px, 3vw, 20px);
-		border: 0;
+		flex: 1;
+		min-width: 0;
+		padding: .05rem 0 .5rem;
 	}
+
+	.essay-header {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: .45rem;
+		margin-bottom: .85rem;
+		line-height: 1.5;
+	}
+
+	.essay-author {
+		font-size: .95rem;
+		font-weight: 500;
+		color: var(--deep-text);
+	}
+
+	.essay-separator,
+	.essay-date {
+		font-size: .85rem;
+		color: var(--content-meta);
+	}
+
 	.essay-content {
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
+		font-size: .95rem;
 		line-height: 1.9;
+		margin: 0;
 	}
+
 	.essay-images {
-		display: flex;
-		align-items: flex-start;
-		gap: 12px;
-		margin-top: 16px;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: .75rem;
+		max-width: 20rem;
+		margin-top: 1rem;
 	}
+
+	.essay-images:has(img:only-child) {
+		display: block;
+	}
+
 	.essay-images img {
 		cursor: zoom-in;
 		display: block;
-		width: auto;
 		min-width: 0;
 		max-width: 100%;
-		height: auto;
 		border-radius: 8px;
 	}
+
+	.essay-images img:only-child {
+		width: auto;
+		height: auto;
+		max-height: 15rem;
+		object-fit: contain;
+	}
+
 	.essay-images img:not(:only-child) {
-		flex: 1 1 0;
+		width: 100%;
 		aspect-ratio: 9 / 16;
 		object-fit: cover;
+	}
+
+	@media (max-width: 640px) {
+		.essay-item {
+			gap: .75rem;
+		}
+
+		.essay-item :global(.essay-avatar) {
+			width: 2.5rem;
+			height: 2.5rem;
+		}
 	}
 </style>

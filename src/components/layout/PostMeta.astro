@@ -121,7 +121,7 @@ const wordLabel =
    }
 
   {
-    showWordCount && (
+    (showWordCount || words != null) && (
       <div class="flex items-center">
         <div class="meta-icon meta-icon--words">
           <Icon name="material-symbols:article-outline-rounded" class="text-xl" />

@@ -25,6 +25,13 @@ html.to-history-back .transition-swup-fade {
     }
 }
 
+/* Keep persistent layout elements visible during list pagination. */
+html.to-pagination :is(#home-banner-wrapper, #left-sidebar, .footer) {
+    transition: none;
+    transform: none;
+    opacity: 1;
+}
+
 /* Fade-in animations for components */
 @keyframes fade-in-up {
     0% {
@@ -54,7 +61,7 @@ body[data-page-type="post"] #main-grid .onload-animation {
     opacity: 1;
 }
 
-/* Start the entry effect at the restored viewport, without fading the banner. */
+/* Start the entry effect at the restored viewport. */
 html.is-reload:not(.is-restoring-scroll) :is(#main-grid, .footer, .floating-controls-container) {
     --fade-in-offset: var(--reload-animation-offset);
     animation: var(--reload-animation-duration) fade-in-up cubic-bezier(0.2, 0, 0, 1) backwards;

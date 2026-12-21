@@ -7,11 +7,7 @@ export const siteConfig: SiteConfig = {
 	title: "Louaq",
 	subtitle: "",
 	homeBanner: {
-		hitokoto: true, // 是否在首页和分类、标签详情页的横幅中显示一言
-		waves: true, // 是否显示横幅底部波浪，false 关闭
-		desktop: "/assets/images/banner-desktop.webp",
-		mobile: "/assets/images/banner-mobile.webp",
-
+		hitokoto: true, // 是否在首页显示一言
 	},
 	// 刷新入场的上移距离，例如 "1rem"、"12px" 或 "0px"。
 	reloadAnimationOffset: "1rem",
@@ -58,8 +54,6 @@ export const siteConfig: SiteConfig = {
 	// 悬浮按钮开关（移动端沿用现有隐藏规则）
 	floatingControls: {
 		music: true, // 是否启用音乐播放器按钮及播放器
-		backToTop: true, // 是否启用返回顶部按钮
-		backToBottom: true, // 是否启用返回底部按钮
 	},
 
 	// 导航栏配置

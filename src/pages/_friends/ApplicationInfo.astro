@@ -1,40 +1,38 @@
 ---
-import "@/styles/code-block.css";
+const example = JSON.stringify(
+	{
+		title: "我的博客",
+		imgurl: "https://example.com/avatar.webp",
+		siteurl: "https://example.com",
+		desc: "一句话介绍",
+	},
+	null,
+	2,
+);
 ---
 
-<section class="friend-application px-5 py-7 sm:px-8 sm:py-9" aria-labelledby="friend-application-title">
-	<div class="application-panel" data-friend-application>
-		<div class="application-editor">
-			<h2 id="friend-application-title">申请友链</h2>
-			<p class="application-subtitle">在本页留言，格式如下</p>
-			<div class="application-fields">
-				<label>
-					站点名称
-					<input name="title" placeholder="我的博客" />
-				</label>
-				<label>
-					头像链接
-					<input name="imgurl" type="url" placeholder="https://example.com/avatar.jpg" />
-				</label>
-				<label class="full-width">
-					站点地址
-					<input name="siteurl" type="url" placeholder="https://your-site.com" />
-				</label>
-				<label class="full-width">
-					站点简介
-					<input name="desc" placeholder="一句话描述…" />
-				</label>
-			</div>
+<section class="friend-application" aria-label="申请友链" data-friend-application>
+	<ul class="application-instructions">
+		<li>申请信息
+			<ul>
+				<li>请提供博客名称、站点地址、头像链接及简介。</li>
+			</ul>
+		</li>
+		<li>申请方式
+			<ul>
+				<li>在本页评论区留言，附上您的友链信息。</li>
+				<li>可直接编辑下方示例，复制后粘贴至评论区。</li>
+			</ul>
+		</li>
+	</ul>
+	<div class="application-template">
+		<div class="template-header">
+			<span>JSON</span>
+			<button type="button" data-copy-config>复制配置</button>
 		</div>
-		<div class="application-preview">
-			<div class="preview-heading">
-				<h3>配置预览</h3>
-				<button type="button" data-copy-config>复制配置</button>
-			</div>
-			<pre aria-label="友链配置预览"><code data-config-preview></code></pre>
-			<p class="application-tip" role="status" data-copy-status>提示：复制上方代码并在下方评论区粘贴发送即可。</p>
-		</div>
+		<textarea aria-label="友链配置" spellcheck="false" rows="6" data-config-preview>{example}</textarea>
 	</div>
+	<p class="application-status" role="status" data-copy-status></p>
 </section>
 
 <script>
@@ -44,42 +42,21 @@ import "@/styles/code-block.css";
 			.forEach((panel) => {
 				if (panel.dataset.initialized) return;
 				panel.dataset.initialized = "true";
-				const preview = panel.querySelector<HTMLElement>(
-					"[data-config-preview]",
-				)!;
+				const preview = panel.querySelector<HTMLTextAreaElement>("[data-config-preview]")!;
 				const status = panel.querySelector<HTMLElement>("[data-copy-status]")!;
-				const copy =
-					panel.querySelector<HTMLButtonElement>("[data-copy-config]")!;
-				const defaults: Record<string, string> = {
-					title: "我的博客",
-					imgurl: "https://example.com/avatar.webp",
-					siteurl: "https://example.com",
-					desc: "一句话描述…",
-				};
-				function updatePreview() {
-					const config = Object.fromEntries(
-						Object.keys(defaults).map((key) => {
-							const input = panel.querySelector<HTMLInputElement>(
-								`input[name="${key}"]`,
-							)!;
-							return [key, input.value || defaults[key]];
-						}),
-					);
-					preview.textContent = JSON.stringify(config, null, 2);
-				}
-				panel.addEventListener("input", () => {
-					updatePreview();
-					status.textContent = "提示：复制上方代码并在下方评论区粘贴发送即可。";
+				const copy = panel.querySelector<HTMLButtonElement>("[data-copy-config]")!;
+
+				preview.addEventListener("input", () => {
+					status.textContent = "";
 				});
 				copy.addEventListener("click", async () => {
 					try {
-						await navigator.clipboard.writeText(preview.textContent!);
+						await navigator.clipboard.writeText(preview.value);
 						status.textContent = "配置已复制，请在下方评论区粘贴发送。";
 					} catch {
 						status.textContent = "复制失败，请选中上方配置手动复制。";
 					}
 				});
-				updatePreview();
 			});
 	}
 	initFriendApplication();
@@ -88,115 +65,71 @@ import "@/styles/code-block.css";
 
 <style>
 	.friend-application {
-		color: var(--juejin-text-primary);
-		min-width: 0;
+		max-width: 36rem;
+		margin: 0 auto;
+		color: var(--deep-text);
+		font-size: 0.875rem;
+		line-height: 1.9;
 	}
-	.application-panel {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 2rem;
-		padding: 1.5rem;
-		border-radius: 1.5rem;
+	.application-instructions,
+	.application-instructions ul {
+		list-style: disc;
+		padding-left: 1.25rem;
 	}
-	.application-editor,
-	.application-preview {
-		min-width: 0;
+	.application-instructions > li + li {
+		margin-top: 0.5rem;
 	}
-	h2 {
-		font-size: 1.5rem;
-		font-weight: 700;
-	}
-	h2 span {
+	.application-instructions li::marker {
 		color: var(--primary);
 	}
-	.application-subtitle {
-		margin: 0.35rem 0 1.5rem;
+	.application-instructions ul {
 		color: var(--juejin-text-secondary);
-		font-size: 0.875rem;
 	}
-	.application-fields {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1rem;
-	}
-	label {
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-		min-width: 0;
-		font-size: 0.8rem;
-		font-weight: 600;
-	}
-	.full-width {
-		grid-column: 1 / -1;
-	}
-	input {
-		width: 100%;
-		min-width: 0;
-		border: 1px solid color-mix(in oklch, var(--primary) 20%, var(--line-divider));
-		border-radius: 0.75rem;
+	.application-template {
+		margin: 0.875rem 0 0 1.25rem;
+		border: 1px solid var(--line-divider);
+		border-radius: 0.5rem;
 		background: var(--card-bg);
-		color: var(--juejin-text-primary);
-		padding: 0.65rem 0.9rem;
-		font: inherit;
+		overflow: hidden;
 	}
-	input:focus {
-		outline: none;
-	}
-	.application-preview {
-		padding: 1.5rem;
-		border-radius: 1rem;
-	}
-	.preview-heading {
+	.template-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-	}
-	h3 {
-		font-size: 1.125rem;
-		font-weight: 700;
-	}
-	button {
-		padding: 0.4rem 0.65rem;
-		border: 2px dashed var(--primary);
-		border-radius: 0.8rem;
-		color: var(--primary);
-		font-weight: 600;
-		cursor: pointer;
-	}
-	pre {
-		margin-top: 1rem;
-		min-height: 13rem;
-		padding: 1rem;
-		border: 1px solid color-mix(in oklch, var(--primary) 20%, var(--line-divider));
-		border-radius: 0.75rem;
-		background: var(--card-bg);
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
+		padding: 0.3rem 0.75rem;
+		border-bottom: 1px solid var(--line-divider);
+		background: var(--btn-regular-bg);
+		color: var(--juejin-text-secondary);
 		font-size: 0.75rem;
-		line-height: 1.8;
 	}
-	.application-tip {
-		margin-top: 1.5rem;
-		padding: 1rem;
-		border-radius: 0.75rem;
-		background: color-mix(in oklch, var(--primary) 12%, var(--card-bg));
+	.template-header button {
+		cursor: pointer;
+		padding: 0.15rem 0.5rem;
+		border-radius: 0.3rem;
+	}
+	.template-header button:hover {
+		background: var(--card-bg);
 		color: var(--primary);
+	}
+	textarea {
+		display: block;
+		width: 100%;
+		padding: 0.75rem;
+		resize: vertical;
+		background: transparent;
+		color: var(--deep-text);
+		font-family: monospace;
 		font-size: 0.8rem;
+		line-height: 1.7;
 	}
-	@media (min-width: 1024px) {
-		.application-panel {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
+	textarea:focus-visible {
+		outline: 1px solid var(--primary);
+		outline-offset: -1px;
 	}
-	@media (max-width: 479px) {
-		.application-panel,
-		.application-preview {
-			padding: 1rem;
-		}
-		.application-fields {
-			grid-template-columns: minmax(0, 1fr);
-		}
+	.application-status {
+		min-height: 1.7em;
+		margin: 0.25rem 0 0 1.25rem;
+		font-size: 0.75rem;
+		color: var(--juejin-text-secondary);
 	}
 </style>

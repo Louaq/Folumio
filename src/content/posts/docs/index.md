@@ -41,13 +41,13 @@ pnpm dev
 
 1. 在 `src/config/siteConfig.ts` 修改 `title`、`subtitle`、`site_url` 和 `description`。
 2. 在 `profileConfig.ts` 和 `footerConfig.ts` 替换个人信息、邮箱、社交链接与版权信息，在 `src/config/about.mdx` 修改关于页文案。
-3. 将头像、Banner 和图标放进 `public/assets/`，并更新对应路径。`public/assets/images/avatar.webp` 的网页地址是 `/assets/images/avatar.webp`。
+3. 将头像和图标放进 `public/assets/`，并更新对应路径。`public/assets/images/avatar.webp` 的网页地址是 `/assets/images/avatar.webp`。
 4. 新建一篇自己的文章，确认首页、文章页和归档能找到它。替换样例时，先列出已有页面仍在引用的文章与图片，再清理演示素材。
 5. 核对默认配置中的第三方地址与外链。暂时不接入音乐或评论时，分别关闭 `floatingControls.music` 和 `commentConfig.type`（设为 `"none"`）。
 
 ### 本地验收
 
-检查桌面与手机宽度下的 Banner、导航和头像。打开一篇文章并点击分类、标签与 RSS。重启开发服务器后重复检查涉及环境变量的功能。
+检查桌面与手机宽度下的导航、首页一言和头像。打开一篇文章并点击分类、标签与 RSS。重启开发服务器后重复检查涉及环境变量的功能。
 
 ## 2. 文章与内容
 
@@ -94,7 +94,7 @@ pinned: false
 放在 `public/assets/posts/` 的静态资源可用 `/assets/posts/文件名` 引用。上线前检查文件名大小写，Linux 部署环境会区分大小写。
 
 
-下面用主题自带的 Banner 演示正文插图。方括号内填写能说明画面的替代文本，圆括号内填写图片路径。
+下面用主题自带的封面图演示正文插图。方括号内填写能说明画面的替代文本，圆括号内填写图片路径。
 
 ```markdown
 ![](/assets/coverImage/3.webp)
@@ -318,16 +318,13 @@ siteStartDate: "2026-01-15",
 timezone: "Asia/Shanghai",
 ```
 
-### Banner、主题色和图标
+### 首页一言、主题色和图标
 
-把示例图片替换为实际存在的文件。以 `/` 开头的图片路径映射到 `public/`，也可使用 HTTPS URL。Banner 另支持 `src/assets` 中相对于 `src` 的项目路径。桌面端和移动端各配置一个图片路径。
+首页可显示一言或站点副标题。以 `/` 开头的图标路径映射到 `public/`，也可使用 HTTPS URL。
 
 ```ts
 homeBanner: {
   hitokoto: false,
-  waves: true,
-  desktop: "/assets/coverImage/9.webp",
-  mobile: "/assets/images/banner-mobile.webp",
 },
 themeColor: {
   color: "#4fb185",
@@ -336,7 +333,7 @@ themeColor: {
 },
 ```
 
-`hitokoto: false` 时使用 `subtitle`。关闭 `waves` 可以去掉底部波浪。`favicon` 控制浏览器标签图标，`navbar.logo` 控制导航里的 Logo，两者独立。替换图标后可以通过新标签页或私密窗口排除浏览器缓存。
+`hitokoto: false` 时使用 `subtitle`。`favicon` 控制浏览器标签图标，`navbar.logo` 控制导航里的 Logo，两者独立。替换图标后可以通过新标签页或私密窗口排除浏览器缓存。
 
 ### 导航、个人资料与页脚
 
@@ -344,7 +341,7 @@ themeColor: {
 - 添加站外链接时在导航项中填写 `name`、`url` 和 `external: true`。站内路径保持项目的末尾斜杠风格。
 - `profileConfig.ts` 管理个人卡片，包含头像、简介与社交入口；`footerConfig.ts` 管理页脚版权、导航、支持方、友链和访客统计。
 - `sidebarConfig.ts` 的 `components` 列表可设置小组件的 `enable`、`order` 和 `position`。文章详情页不显示侧边栏。
-- `floatingControls` 分别控制音乐、返回顶部与返回底部按钮。
+- `floatingControls.music` 控制悬浮音乐按钮。
 
 例如，要把个人卡片改成自己的信息，可先将头像放进 `public/assets/images/my-avatar.webp`，再用以下示例替换 `src/config/profileConfig.ts` 中的 `profileConfig` 对象。文件顶部的类型导入保留。
 
@@ -362,7 +359,7 @@ export const profileConfig: ProfileConfig = {
 
 要把这篇文档加到导航，在 `navBarConfig.ts` 的 `return { links }` 之前添加 `links.push({ name: "使用文档", url: "/posts/docs/" });`。刷新首页后点击「使用文档」，确认打开的是文章页。若还修改了 `footerConfig.ts` 的署名，同时检查页脚。
 
-如果只想隐藏侧栏公告，在 `sidebarConfig.ts` 找到 `type: "announcement"` 的那一项，设置 `enable: false`。刷新首页时，公告卡片应消失，个人卡片保留。首页通知条由 `homeTopNoticeConfig.ts` 单独控制。
+如果只想隐藏侧栏公告，在 `sidebarConfig.ts` 找到 `type: "announcement"` 的那一项，设置 `enable: false`。刷新首页时，公告卡片应消失，个人卡片保留。
 
 ### 阅读和字体
 
@@ -440,19 +437,6 @@ export const profileConfig: ProfileConfig = {
 | 场景 | 配置 | 适合内容 |
 | --- | --- | --- |
 | 侧栏 | `announcementConfig.ts` | 简短的常驻通知，还需启用对应侧栏组件 |
-| 首页列表上方 | `homeTopNoticeConfig.ts` | 多条通知轮播或引导链接，可配置时间间隔 |
-
-如果要在首页文章列表上方放一个「如何使用本主题」链接，把下面的对象放进 `homeTopNoticeConfig.items`。同时确认外层 `enable` 为 `true`。
-
-```ts
-{
-  title: "文档",
-  content: "第一次使用 Folumio？从安装和配置开始。",
-  link: { enable: true, url: "/posts/docs/", external: false },
-},
-```
-
-单条内容不轮播。多条时由 `switchInterval` 控制间隔，单位为毫秒。首页有通知文字但无法点击时，先检查该条自己的 `link.enable`。
 
 ## 5. 评论、搜索与音乐
 
@@ -497,13 +481,11 @@ PUBLIC_MEILISEARCH_SEARCH_KEY=限指定索引的搜索密钥
 
 ### 悬浮音乐
 
-音乐开关统一放在 `src/config/siteConfig.ts` 的 `floatingControls.music` 中。设为 `false` 会关闭悬浮按钮及播放器，其余悬浮按钮仍按各自开关显示。
+音乐开关统一放在 `src/config/siteConfig.ts` 的 `floatingControls.music` 中。设为 `false` 会关闭悬浮按钮及播放器。
 
 ```ts
 floatingControls: {
   music: true,
-  backToTop: true,
-  backToBottom: true,
 },
 ```
 

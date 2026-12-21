@@ -23,10 +23,7 @@ async function resolveCover(src: string, basePath: string) {
   return src.startsWith("/") ? url(src) : src;
 }
 
-const [coverSrc, bannerSrc] = await Promise.all([
-  cover ? resolveCover(cover, coverBasePath) : undefined,
-  resolveCover(siteConfig.homeBanner.desktop, "src"),
-]);
+const coverSrc = cover ? await resolveCover(cover, coverBasePath) : undefined;
 ---
 
 <button
@@ -53,7 +50,6 @@ const [coverSrc, bannerSrc] = await Promise.all([
   data-byline={`作者：${author} · ${date}`}
   data-site={siteConfig.title}
   data-cover={coverSrc}
-  data-banner={bannerSrc}
   data-accent={siteConfig.themeColor.color}
   data-loading={i18n(I18nKey.postPosterLoading)}
   data-failed={i18n(I18nKey.postPosterFailed)}

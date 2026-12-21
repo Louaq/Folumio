@@ -1,4 +1,3 @@
-import { atom } from "nanostores";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 
@@ -11,5 +10,3 @@ const keys = {
 export function useTranslation() {
 	return { t: (key: keyof typeof keys) => i18n(keys[key]) };
 }
-
-export const $isDrawerOpen = atom(false);

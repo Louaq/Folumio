@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
-import { footerConfig } from "@/config";
+import { footerConfig, profileConfig } from "@/config";
+import Social from "@/components/widget/Social.astro";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { url } from "@/utils/navigation";
@@ -19,220 +20,158 @@ const visitorApiUrl =
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <div class="footer-information">
-      <div class="footer-copyright">
-        <span>&copy; <span id="copyright-year">{currentYear}</span> By <a href={url(footerConfig.copyright.url)}>{footerConfig.copyright.name}</a></span>
-        <span class="footer-powered">
-          Powered by
-          {footerConfig.poweredBy.map((link, index) => (
-            <>
-              {index > 0 && " & "}
-              <a href={link.url} target="_blank" rel="noopener noreferrer">{link.name}</a>
-            </>
-          ))}
-        </span>
-      </div>
-      <div class="footer-meta">
-        <span class="inline-flex items-center gap-2">
-          <span>Supported by</span>
-          <a
-            class="inline-flex items-center gap-1 text-(--primary) font-medium"
-            target="_blank"
-            rel="noopener noreferrer"
-            href={footerConfig.support.url}
-            aria-label={footerConfig.support.name}
-          >
-            <img
-              src={url(footerConfig.support.image)}
-              alt=""
-              width={80}
-              height={18}
-              class="h-[18px] w-20 shrink-0"
-              aria-hidden="true"
-              loading="lazy"
-              decoding="async"
-              fetchpriority="low"
-            />
-          </a>
-        </span>
-        {
-          showVisitorCount && (
-            <span
-              class="hidden flex-wrap items-center gap-x-3 gap-y-1"
-              data-visitor-count
-              data-api-url={visitorApiUrl}
+    <div class="footer-columns">
+      <section class="footer-column">
+        <h2>探索</h2>
+        <nav class="footer-list" aria-label="探索">
+          {footerConfig.navigation.map((link) => (
+            <a
+              href={link.external ? link.url : url(link.url)}
+              target={link.external ? "_blank" : undefined}
+              rel={link.external ? "noopener noreferrer" : undefined}
+              data-no-swup={link.noSwup ? true : undefined}
             >
+              <Icon name={link.icon || "material-symbols:arrow-outward-rounded"} aria-hidden="true" />
+              <span>{link.name}</span>
+            </a>
+          ))}
+          {footerConfig.friendLinks.map((link) => (
+            <a href={link.url} target="_blank" rel="noopener noreferrer">
+              <Icon name={link.icon || "material-symbols:handshake-outline"} aria-hidden="true" />
+              <span>{link.name}</span>
+            </a>
+          ))}
+        </nav>
+      </section>
+
+      <section class="footer-column">
+        <h2>社交</h2>
+        <Social
+          layout="list"
+          links={profileConfig.links.filter((link) => !footerConfig.navigation.some((item) => item.url === link.url))}
+        />
+      </section>
+
+      <section class="footer-column footer-information">
+        <h2>信息</h2>
+        <div class="footer-list">
+          <div class="footer-row">
+            <Icon name="material-symbols:book-2-outline-rounded" aria-hidden="true" />
+            <span>
+              Powered by{" "}
+              {footerConfig.poweredBy.map((link, index) => (
+                <>{index > 0 && " & "}<a href={link.url} class="font-semibold" target="_blank" rel="noopener noreferrer">{link.name}</a></>
+              ))}
+            </span>
+          </div>
+          {showVisitorCount && (
+            <div class="footer-visitors hidden flex-col gap-1" data-visitor-count data-api-url={visitorApiUrl}>
               {showSitePv && (
-                <span class="inline-flex items-center gap-1">
-                  <Icon
-                    name="material-symbols:visibility-outline-rounded"
-                    is:inline
-                    class="text-base text-(--primary)"
-                  />
-                  <span class="text-50">{i18n(I18nKey.visitorSitePv)}</span>
-                  <span
-                    class="font-medium text-(--primary) tabular-nums"
-                    data-visitor-value="site_pv"
-                  />
+                <span class="footer-row">
+                  <Icon name="material-symbols:visibility-outline-rounded" is:inline aria-hidden="true" />
+                  <span>{i18n(I18nKey.visitorSitePv)}</span>
+                  <span class="tabular-nums" data-visitor-value="site_pv" />
                 </span>
               )}
               {showSiteUv && (
-                <span class="inline-flex items-center gap-1">
-                  <Icon
-                    name="material-symbols:person-outline-rounded"
-                    is:inline
-                    class="text-base text-(--primary)"
-                  />
-                  <span class="text-50">{i18n(I18nKey.visitorSiteUv)}</span>
-                  <span
-                    class="font-medium text-(--primary) tabular-nums"
-                    data-visitor-value="site_uv"
-                  />
+                <span class="footer-row">
+                  <Icon name="material-symbols:person-outline-rounded" is:inline aria-hidden="true" />
+                  <span>{i18n(I18nKey.visitorSiteUv)}</span>
+                  <span class="tabular-nums" data-visitor-value="site_uv" />
                 </span>
               )}
-            </span>
-          )
-        }
-      </div>
+            </div>
+          )}
+        </div>
+      </section>
     </div>
-    <div class="footer-links">
-      <nav class="footer-navigation" aria-label="页脚导航">
-        {footerConfig.navigation.map((link) => (
-          <a
-            href={link.external ? link.url : url(link.url)}
-            target={link.external ? "_blank" : undefined}
-            rel={link.external ? "noopener noreferrer" : undefined}
-            data-no-swup={link.noSwup ? true : undefined}
-            aria-label={link.icon ? link.name : undefined}
-            title={link.icon ? link.name : undefined}
-          >{link.icon ? <Icon name={link.icon} /> : link.name}</a>
-        ))}
-      </nav>
-      <nav class="footer-friend-links" aria-label="友链集合">
-        {footerConfig.friendLinks.map((link) => (
-          <a href={link.url} target="_blank" rel="noopener noreferrer" title={link.name}>
-            <img
-              src={url(link.image)}
-              alt={link.alt}
-              width={link.width}
-              height={link.height}
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-        ))}
-      </nav>
+
+    <div class="footer-copyright">
+      &copy; <span id="copyright-year">{currentYear}</span> <a href={url(footerConfig.copyright.url)} class="font-semibold">{footerConfig.copyright.name}</a>
     </div>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    margin-top: 32px;
-    background-color: #f7f7f9;
-    border-top: 1px solid var(--line-divider);
+    margin-top: 4rem;
     color: var(--content-meta);
-    font-size: 14px;
-    line-height: 1.8;
+    font-size: .875rem;
+    line-height: 1.6;
   }
+
   .footer-inner {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    max-width: var(--page-width);
-    margin: 0 auto;
-    padding: 24px 16px;
+    flex-direction: column;
+    gap: 3rem;
+    padding: 1.5rem .45rem 2.5rem;
   }
-  .footer-information {
+
+  .footer-columns {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1.7fr);
+    gap: 1.75rem;
+  }
+
+  .footer-column {
     min-width: 0;
   }
-  .footer-copyright,
-  .footer-meta,
-  .footer-powered {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-  }
-  .footer-copyright > span > a {
-    color: var(--juejin-text-primary);
-    font-weight: 700;
-  }
-  .footer-powered {
-    gap: 4px;
-  }
-  .footer-powered a {
-    color: var(--primary);
-  }
-  .footer-meta {
-    margin-top: 4px;
-  }
-  .footer-links {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-  .footer-friend-links {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .footer-friend-links a {
-    display: inline-flex;
-  }
-  .footer-friend-links img {
-    display: block;
-    width: 80px;
-    height: auto;
-  }
-  :global(:root.dark) .footer-friend-links img {
-    filter: invert(1);
-  }
-  .footer-navigation {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-    flex-shrink: 0;
-    color: var(--juejin-text-primary);
-  }
-  .footer-navigation a {
-    display: inline-flex;
-    align-items: center;
+
+  .footer-column h2 {
+    margin: 0 0 .75rem;
+    font-size: .9rem;
     font-weight: 600;
+    color: var(--content-meta);
   }
-  .footer-navigation :global(svg) {
-    width: 18px;
-    height: 18px;
+
+  .footer-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .25rem;
   }
+
+  .footer-list > a,
+  .footer-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .3rem;
+  }
+
+  .footer-list :global(svg) {
+    width: .9rem;
+    height: .9rem;
+    flex: none;
+  }
+
+  .footer-list a,
+  .footer-copyright a {
+    color: inherit;
+    transition: color 150ms ease;
+  }
+
   .site-footer a:hover {
     color: var(--primary);
   }
-  :global(:root.dark) .site-footer {
-    background-color: #20222a;
+
+  .footer-copyright {
+    color: var(--content-meta);
   }
-  @media (max-width: 767px) {
-    .footer-inner {
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      padding: 20px 8px;
+
+  @media (max-width: 600px) {
+    .footer-columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
     }
+
     .footer-information {
-      text-align: center;
+      grid-column: 1 / -1;
     }
-    .footer-copyright,
-    .footer-meta,
-    [data-visitor-count],
-    .footer-navigation,
-    .footer-links {
-      justify-content: center;
-    }
-    .footer-links {
-      flex-wrap: wrap;
+
+    .footer-inner {
+      gap: 2rem;
+      padding-inline: 0;
     }
   }
 </style>

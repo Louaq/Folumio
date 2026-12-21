@@ -3,6 +3,7 @@ import { Icon } from "astro-icon/components";
 import Comment from "@components/comment/index.astro";
 import GroupSection from "./_friends/GroupSection.astro";
 import ApplicationInfo from "./_friends/ApplicationInfo.astro";
+import FriendInformation from "./_friends/FriendInformation.astro";
 import {
 	commentConfig,
 	friendsPageConfig,
@@ -31,63 +32,21 @@ const description =
 ---
 
 <MainGridLayout title={title} description={description}>
-  <div class="card-base">
-  <!-- 友链列表 -->
-  <div class="card-base card-plain z-10 relative w-full overflow-hidden mb-4">
-    <div class="relative px-5 py-7 sm:px-8 sm:py-9">
-      <header class="mb-6 border-b border-(--juejin-border) pb-4">
-        <h1 class="flex items-center gap-2.5 text-2xl font-bold text-(--juejin-text-primary)">
-          <Icon name="material-symbols:handshake-outline" class="size-7 shrink-0 text-(--primary)" aria-hidden="true" />
-          {title}
-        </h1>
-        <p class="mt-2 text-sm leading-relaxed text-(--juejin-text-secondary)">
-          {description}
-        </p>
-      </header>
-      {friendGroupList.map((group) => (
-        <GroupSection group={group} />
-      ))}
-    </div>
-  </div>
+	<div class="card-base card-plain px-3 py-5 sm:px-4">
+		<header class="mb-5">
+			<h1 class="flex items-center gap-2 text-2xl font-bold text-(--juejin-text-primary)">
+				<Icon name="material-symbols:handshake-outline" class="size-6 shrink-0 text-(--primary)" aria-hidden="true" />
+				{title}
+			</h1>
+			<p class="mt-2 text-sm text-(--juejin-text-secondary)">{description}</p>
+		</header>
+		{friendGroupList.map((group) => <GroupSection group={group} />)}
 
-  {friendsPageConfig.showCustomContent !== false && (
-    <ApplicationInfo />
-  )}
-
-  {isCommentEnabled && (
-    <div class="mt-4">
-      <Comment />
-    </div>
-  )}
-
-  <style is:global>
-    .friends-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 0.75rem;
-    }
-
-    /* 置顶徽标 */
-    .friend-card-badged {
-      padding-top: 1.25rem;
-    }
-    .friend-badge {
-      position: absolute;
-      top: 0.5rem;
-      right: 0.5rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.2rem;
-      padding: 0.15rem 0.5rem;
-      border-radius: 9999px;
-      font-size: 0.6rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      color: white;
-      background-color: var(--primary);
-      box-shadow: 0 1px 4px color-mix(in oklch, var(--primary) 40%, transparent);
-      z-index: 1;
-    }
-  </style>
-  </div>
+		{friendsPageConfig.showCustomContent !== false && (
+			<FriendInformation>
+				<ApplicationInfo />
+			</FriendInformation>
+		)}
+		{isCommentEnabled && <div class="mt-6"><Comment /></div>}
+	</div>
 </MainGridLayout>

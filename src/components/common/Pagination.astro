@@ -171,6 +171,7 @@ const navArrowDisabledClass =
 }
 
 <script>
+	import { navigateToPage } from "@/utils/navigation";
 	import { getPaginationPageUrl } from "@/utils/pagination";
 
 	const expandedClass = "jump-touch-expanded";
@@ -224,7 +225,7 @@ const navArrowDisabledClass =
 				return;
 			}
 			const targetPage = Math.min(lastPage, Math.max(1, page));
-			if (targetPage !== currentPage) window.location.href = getPaginationPageUrl(root, targetPage);
+			if (targetPage !== currentPage) navigateToPage(getPaginationPageUrl(root, targetPage));
 		}
 
 		shell.addEventListener("click", ({ target }) => {

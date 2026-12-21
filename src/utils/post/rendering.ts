@@ -37,26 +37,19 @@ function collectDeferredBlocks(): HTMLElement[] {
 	);
 }
 
-function renderOnceToRememberSizes(blocks: HTMLElement[]): void {
-	for (const block of blocks) {
-		block.style.contentVisibility = "visible";
-	}
-	requestAnimationFrame(() => {
-		requestAnimationFrame(() => {
-			for (const block of blocks) {
-				block.style.contentVisibility = "";
-			}
-		});
-	});
-}
-
-export function warmBlocksBeforeElement(target: Element): void {
+export function warmBlocksBeforeElement(target: Element): () => void {
 	const blocks = collectDeferredBlocks().filter(
 		(block) =>
 			target.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_PRECEDING,
 	);
-	if (blocks.length === 0) return;
-	renderOnceToRememberSizes(blocks);
+	for (const block of blocks) {
+		block.style.contentVisibility = "visible";
+	}
+	return () => {
+		for (const block of blocks) {
+			block.style.contentVisibility = "";
+		}
+	};
 }
 
 export function initPostRendering(post: HTMLElement): void {

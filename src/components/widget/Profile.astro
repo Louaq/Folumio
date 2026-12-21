@@ -17,55 +17,6 @@ const { class: className, style } = Astro.props;
 const { avatar, name, bio: description } = profileConfig;
 const bio = description?.trim().replace(/\s+([/|·])\s+/g, "\u00a0$1 ");
 
-/** 站内路径走 BASE_URL，外链/raw mailto 原样 */
-function resolveProfileHref(href?: string): string | undefined {
-	const h = href?.trim();
-	if (!h) return undefined;
-	if (/^https?:\/\//i.test(h) || h.startsWith("mailto:")) return h;
-	return url(h.startsWith("/") ? h : `/${h}`);
-}
-
-/** Swup 会按 HTML 取同站链接；rss.xml 等需整页打开，用默认的 data-no-swup 忽略规则 */
-function isNonHtmlInternalPath(profileUrl?: string): boolean {
-	const h = profileUrl?.trim();
-	if (!h || /^https?:\/\//i.test(h) || h.startsWith("mailto:")) return false;
-	const pathOnly = (h.split("?")[0] ?? "").split("#")[0] ?? "";
-	const normalized = pathOnly.startsWith("/") ? pathOnly : `/${pathOnly}`;
-	return normalized.toLowerCase().endsWith(".xml");
-}
-
-function isGithubLink(item: { url: string; icon?: string }): boolean {
-	return (
-		/github\.com/i.test(item.url) ||
-		(item.icon ?? "").toLowerCase().includes("github")
-	);
-}
-
-const socialLinks = profileConfig.links.map((item) => {
-	if (item.url.startsWith("mailto:")) {
-		return {
-			...item,
-			href: "#",
-			rel: "me",
-			encodedEmail: Buffer.from(item.url.slice("mailto:".length)).toString("base64"),
-		};
-	}
-
-	const isGitHub = isGithubLink(item);
-	const isExternal = /^https?:/i.test(item.url);
-	const skipSwup = !isGitHub && !isExternal && isNonHtmlInternalPath(item.url);
-	const openInNewTab = isGitHub || isExternal || skipSwup;
-
-	return {
-		...item,
-		href: isGitHub ? item.url : (resolveProfileHref(item.url) ?? item.url),
-		target: openInNewTab ? ("_blank" as const) : undefined,
-		rel: openInNewTab ? "me noopener noreferrer" : "me",
-		isGitHub,
-		skipSwup,
-	};
-});
-
 const [posts, categories, tags] = await Promise.all([
 	getSortedPosts(),
 	getCategoryList(),
@@ -89,7 +40,7 @@ const stats = [
     <div class="home-identity-text">
       <p class="home-name">{name}</p>
       {bio && <p class="home-description" title={description}>{bio}</p>}
-      <Social links={socialLinks} />
+      <Social links={profileConfig.links} />
     </div>
   </div>
   <div class="home-stats">

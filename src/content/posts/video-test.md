@@ -6,6 +6,8 @@ category: 测试
 tags: [测试]
 description: video 测试
 video: true
+pinned: true
+image: /assets/coverImage/11.webp
 ---
 
 ## 测试视频

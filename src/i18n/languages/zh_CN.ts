@@ -93,14 +93,14 @@ export const zh_CN: Translation = {
 	// 横幅设置
 
 	// 站点统计
-	[Key.siteStats]: "站点统计",
+	[Key.siteStats]: "博客统计",
 	[Key.siteStatsPostCount]: "文章",
 	[Key.siteStatsCategoryCount]: "分类",
 	[Key.siteStatsTagCount]: "标签",
 	[Key.siteStatsTotalWords]: "总字数",
-	[Key.siteStatsRunningDays]: "运行时长",
-	[Key.siteStatsLastUpdate]: "最后活动",
-	[Key.siteStatsDaysAgo]: "{days} 天前",
+	[Key.siteStatsRunningDays]: "运营时长",
+	[Key.siteStatsLastUpdate]: "上次更新",
+	[Key.siteStatsDaysAgo]: "{days}天前",
 	[Key.siteStatsDays]: "{days} 天",
 	[Key.today]: "今天",
 

@@ -1,9 +1,8 @@
 ---
 import { Icon } from "astro-icon/components";
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
-import { profileConfig } from "@/config/profileConfig";
+import { profileConfig, siteConfig } from "@/config";
 import type { ResolvedNavBarLink } from "@/types/config";
-import { getSortedPosts, getTagList, getCategoryList } from "@/utils/content-utils";
 import { isNavPathActive, url } from "@/utils/navigation";
 
 interface Props {
@@ -13,30 +12,17 @@ interface Props {
 
 const { links, activeGroup } = Astro.props;
 const currentPath = Astro.url.pathname;
-const [posts, tags, categories] = await Promise.all([
-    getSortedPosts(), getTagList(), getCategoryList(),
-]);
-const stats = [
-    { label: "文章", count: posts.length },
-    { label: "标签", count: tags.length },
-    { label: "分类", count: categories.length },
-];
 ---
-<div id="nav-menu-panel" class="float-panel-closed" inert aria-hidden="true">
-    <div class="mobile-nav-profile">
-        <a href={url('/about/')} aria-label={profileConfig.name} class="mobile-nav-avatar">
-            <ImageWrapper src={profileConfig.avatar || ""} alt={profileConfig.name} width={108} height={108} class="h-full w-full object-cover" />
-        </a>
-        <dl class="mobile-nav-stats">
-            {stats.map((stat) => (
-                <div><dt>{stat.label}</dt><dd>{stat.count}</dd></div>
-            ))}
-        </dl>
-        <svg class="mobile-nav-divider" viewBox="0 0 300 24" aria-hidden="true">
-            <path d="M0 22 60 2h116l34 10h-30l-12-5H62L20 22Z" fill="currentColor" opacity=".35" />
-            <path d="m90 12 34 10h116l60-20-20 0-42 15H132l-12-5Z" fill="currentColor" opacity=".7" />
-        </svg>
-    </div>
+<div id="nav-menu-panel" class="mobile-menu-closed" inert aria-hidden="true">
+    <a href={url('/')} class="mobile-nav-profile" aria-label={siteConfig.title}>
+        <span class="mobile-nav-avatar">
+            <ImageWrapper src={profileConfig.avatar || ""} alt="" width={48} height={48} class="h-full w-full object-cover" />
+        </span>
+        <span class="mobile-nav-brand">
+            <strong>{siteConfig.title}</strong>
+            <small>{siteConfig.subtitle || profileConfig.bio}</small>
+        </span>
+    </a>
     <div class="mobile-nav-links">
     {links.map((link, index) => {
         const active = index === activeGroup;
@@ -123,82 +109,76 @@ const stats = [
         position: fixed;
         inset: 0 auto 0 0;
         z-index: 50;
-        width: min(80vw, 360px);
+        width: var(--mobile-nav-width);
         height: 100dvh;
         border-radius: 0 var(--radius-large) var(--radius-large) 0;
         overflow-y: auto;
         overscroll-behavior: contain;
         background: var(--page-bg);
         color: var(--juejin-text-primary);
-        transform: translateX(0);
-        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, visibility 0.3s;
-    }
-    #nav-menu-panel.float-panel-closed {
-        transform: translateX(-100%);
-        visibility: hidden;
     }
     #nav-menu-backdrop {
         position: fixed;
         inset: 0;
         z-index: 40;
-        background: rgb(0 0 0 / .75);
+        background: rgb(0 0 0 / .35);
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
-        transition: opacity .3s ease;
+        transition: opacity var(--mobile-nav-motion), visibility var(--mobile-nav-motion);
     }
-    #nav-menu-panel:not(.float-panel-closed) ~ #nav-menu-backdrop {
+    #nav-menu-panel:not(.mobile-menu-closed) ~ #nav-menu-backdrop {
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
     }
-    :global(body:has(#nav-menu-panel:not(.float-panel-closed))) {
+    :global(body:has(#nav-menu-panel:not(.mobile-menu-closed))) {
         overflow: hidden;
     }
     .mobile-nav-profile {
-        padding: 24px 0 18px;
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        padding: 1.5rem 1rem 1rem;
     }
     .mobile-nav-avatar {
-        display: block;
-        width: 108px;
-        height: 108px;
+        width: 3rem;
+        height: 3rem;
+        flex: none;
         overflow: hidden;
-        margin: 0 auto 24px;
         border-radius: 50%;
     }
-    .mobile-nav-stats {
+    .mobile-nav-brand {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        text-align: center;
-        font-size: 16px;
-        line-height: 1.6;
-        margin: 0 8px 24px;
+        min-width: 0;
+        line-height: 1.4;
     }
-    .mobile-nav-stats dd {
-        margin: 6px 0 0;
-        font-size: 20px;
+    .mobile-nav-brand strong {
+        font-size: 1.4rem;
     }
-    .mobile-nav-divider {
-        width: 100%;
-        height: 24px;
-        color: #55bed8;
+    .mobile-nav-brand small {
+        font-size: .8rem;
+        color: var(--content-meta);
     }
     .mobile-nav-links {
-        padding: 0 8px 24px;
+        padding: 3.5rem .75rem 5.5rem;
     }
     .nav-menu-row {
-        min-height: 52px;
-        border: 1px solid transparent;
-        border-radius: 4px;
+        min-height: 2.6rem;
+        padding-block: .5rem;
+        border-radius: 7px;
+        color: var(--content-meta);
     }
     .nav-menu-row [data-nav-active-target],
     .nav-menu-row > div {
-        font-size: 18px;
+        font-size: .95rem;
+        color: inherit;
     }
-
     .nav-menu-row:hover,
-    .nav-menu-row:active {
-        background-color: color-mix(in oklch, #7bc5ed 70%, transparent);
+    .nav-menu-row:active,
+    a.nav-menu-row.navbar-link-active {
+        background: var(--btn-regular-bg-hover);
+        color: var(--deep-text);
     }
 
     .mobile-submenu {
@@ -219,17 +199,17 @@ const stats = [
     }
 
     #nav-menu-panel .navbar-link-active {
-        color: #334155 !important;
+        color: var(--primary) !important;
     }
 
     .mobile-menu-item [data-nav-path].navbar-link-active [data-nav-active-target] {
-        color: #334155 !important;
+        color: var(--primary) !important;
     }
     @media (min-width: 1024px) {
         #nav-menu-panel, #nav-menu-backdrop {
             display: none;
         }
-        :global(body:has(#nav-menu-panel:not(.float-panel-closed))) {
+        :global(body:has(#nav-menu-panel:not(.mobile-menu-closed))) {
             overflow: auto;
         }
     }
@@ -274,7 +254,7 @@ const stats = [
         const panel = document.getElementById('nav-menu-panel');
         const menuButton = document.getElementById('nav-menu-switch');
         const syncMenuState = () => {
-            const closed = panel!.classList.contains('float-panel-closed');
+            const closed = panel!.classList.contains('mobile-menu-closed');
             panel!.inert = closed;
             panel!.setAttribute('aria-hidden', String(closed));
             menuButton!.setAttribute('aria-expanded', String(!closed));
@@ -282,8 +262,8 @@ const stats = [
         new MutationObserver(syncMenuState).observe(panel!, { attributes: true, attributeFilter: ['class'] });
         syncMenuState();
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && !panel!.classList.contains('float-panel-closed')) {
-                panel!.classList.add('float-panel-closed');
+            if (event.key === 'Escape' && !panel!.classList.contains('mobile-menu-closed')) {
+                panel!.classList.add('mobile-menu-closed');
                 menuButton!.focus();
             }
         });
@@ -292,7 +272,7 @@ const stats = [
             if (!(target instanceof Element)) return;
             const link = target.closest('a[href]');
             if (link) {
-                panel.classList.add('float-panel-closed');
+                panel.classList.add('mobile-menu-closed');
             }
         });
     });

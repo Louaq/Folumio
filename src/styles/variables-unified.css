@@ -1,6 +1,6 @@
 @layer base {
 :root {
-  --radius-large: 8px;
+  --radius-large: 12px;
 
   --content-delay: 30ms;
 
@@ -9,18 +9,18 @@
 
   --juejin-primary: var(--theme-color);
   --juejin-primary-active: color-mix(in oklch, var(--theme-color) 85%, black);
-  --juejin-text-primary: #1d2129;
-  --juejin-text-secondary: #4e5969;
-  --juejin-text-tertiary: #8a919f;
-  --juejin-bg-page: #f7f9fa;
+  --juejin-text-primary: #202124;
+  --juejin-text-secondary: #66696e;
+  --juejin-text-tertiary: #85888c;
+  --juejin-bg-page: #f6f7f8;
   --juejin-bg-card: #ffffff;
-  --juejin-border: #e4e6eb;
+  --juejin-border: #e3e5e7;
   --juejin-border-hover: #c2c8d1;
-  --juejin-tag-bg: #f4f5f5;
+  --juejin-tag-bg: #edeff0;
   --primary: var(--juejin-primary);
   --page-bg: var(--juejin-bg-page);
   --card-bg: var(--juejin-bg-card);
-  --card-bg-transparent: rgba(255, 255, 255, 0.8);
+  --card-bg-transparent: var(--card-bg);
 
   --btn-content: var(--juejin-primary);
   --btn-regular-bg: var(--juejin-tag-bg);
@@ -50,13 +50,13 @@
   --juejin-text-primary: rgba(255, 255, 255, 0.92);
   --juejin-text-secondary: rgba(255, 255, 255, 0.72);
   --juejin-text-tertiary: rgba(255, 255, 255, 0.5);
-  --juejin-bg-page: #17171a;
-  --juejin-bg-card: #22222a;
+  --juejin-bg-page: #18191c;
+  --juejin-bg-card: #222428;
   --juejin-border: rgba(255, 255, 255, 0.12);
   --juejin-border-hover: rgba(255, 255, 255, 0.22);
-  --juejin-tag-bg: #2d2d35;
+  --juejin-tag-bg: #2c2e33;
 
-  --card-bg-transparent: rgba(34, 34, 42, 0.8);
+  --card-bg-transparent: var(--card-bg);
 
   --btn-regular-bg-hover: #383841;
   --btn-regular-bg-active: #43434d;

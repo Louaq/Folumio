@@ -29,21 +29,16 @@ function wrapText(
 	return [...lines.slice(0, limit - 1), `${last.join("").trimEnd()}…`];
 }
 
-async function loadCover(
-	cover: string | undefined,
-	banner: string | undefined,
-): Promise<HTMLImageElement | undefined> {
-	for (const src of new Set([cover, banner])) {
-		if (!src) continue;
-		const image = new Image();
-		image.crossOrigin = "anonymous";
-		image.src = src;
-		try {
-			await image.decode();
-			return image;
-		} catch {
-			// A remote cover must allow cross-origin reads to be exported in the PNG.
-		}
+async function loadCover(cover: string | undefined): Promise<HTMLImageElement | undefined> {
+	if (!cover) return;
+	const image = new Image();
+	image.crossOrigin = "anonymous";
+	image.src = cover;
+	try {
+		await image.decode();
+		return image;
+	} catch {
+		// A remote cover must allow cross-origin reads to be exported in the PNG.
 	}
 }
 
@@ -51,8 +46,8 @@ export async function renderSharePoster(
 	dialog: HTMLDialogElement,
 	qr: HTMLImageElement,
 ): Promise<string> {
-	const { title, description, byline, site, cover, banner, accent } = dialog.dataset;
-	const [coverImage] = await Promise.all([loadCover(cover, banner), qr.decode()]);
+	const { title, description, byline, site, cover, accent } = dialog.dataset;
+	const [coverImage] = await Promise.all([loadCover(cover), qr.decode()]);
 	const canvas = document.createElement("canvas");
 	const context = canvas.getContext("2d");
 	if (!context) throw new Error("Canvas 2D is unavailable");

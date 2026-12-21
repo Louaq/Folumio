@@ -14,6 +14,7 @@ import "@/styles/main.css";
 import "@/styles/theme-switch.css";
 import "@/styles/navbar.css";
 import "@/styles/post-list.css";
+import "@/styles/site-appearance.css";
 import "@/styles/transition.css";
 import "@/styles/image-zoom.css";
 import "@fancyapps/ui/dist/fancybox/fancybox.css";
@@ -126,29 +127,32 @@ const collapsiblePreviewLines =
       }}
     >
       const storedTheme = localStorage.getItem("theme");
-      const theme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : defaultMode;
+      const theme = storedTheme === "light" || storedTheme === "system" || storedTheme === "dark" ? storedTheme : defaultMode;
       if (storedTheme !== null && storedTheme !== theme) localStorage.removeItem("theme");
-      document.documentElement.setAttribute("data-theme-mode", theme);
-      const isDark = theme === "dark";
 
-      if (isDark) {
-        document.documentElement.classList.add("dark");
-      } else {
-        document.documentElement.classList.remove("dark");
+      const root = document.documentElement;
+      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+      root.dataset.themeMode = theme;
+      root.dataset.expressiveDarkTheme = darkTheme;
+      root.dataset.expressiveLightTheme = lightTheme;
+
+      function applyTheme() {
+        const mode = root.dataset.themeMode;
+        const isDark = mode === "dark" || (mode === "system" && systemTheme.matches);
+        root.classList.toggle("dark", isDark);
+        root.dataset.theme = isDark ? darkTheme : lightTheme;
       }
 
-      document.documentElement.setAttribute(
-        "data-theme",
-        isDark ? darkTheme : lightTheme
-      );
-      document.documentElement.dataset.expressiveDarkTheme = darkTheme;
-      document.documentElement.dataset.expressiveLightTheme = lightTheme;
+      applyTheme();
+      systemTheme.addEventListener("change", () => {
+        if (root.dataset.themeMode === "system") applyTheme();
+      });
 
       document.documentElement.style.setProperty("--theme-color", themeColor);
     </script>
     <style
       define:vars={{
-        "page-width": "81.25rem",
+        "page-width": "86rem",
       }}
     ></style>
     {collapsibleEnabled && (

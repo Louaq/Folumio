@@ -2,7 +2,7 @@
  * useTocController Hook
  *
  * Single assembly point for the TOC subsystem: heading tree, active heading,
- * accordion state and the click handler. Returns the tree plus a ready-made
+ * the click handler. Returns the tree plus a ready-made
  * `TocContextValue` for `TocProvider`.
  *
  * @example
@@ -15,7 +15,6 @@
 import type { Heading, TocContextValue } from './toc';
 import type { MarkdownHeading } from 'astro';
 import { useMemo } from 'react';
-import { useExpandedState } from './useExpandedState';
 import { useHeadingClickHandler } from './useHeadingClickHandler';
 import { useHeadingTree } from './useHeadingTree';
 import { type ReadingProgress, useReadingProgress } from './useReadingProgress';
@@ -32,10 +31,9 @@ export function useTocController(initialHeadings: MarkdownHeading[]): UseTocCont
   const headings = useHeadingTree(initialHeadings);
   const { flat, activeIndex, subscribeFrame } = useReadingProgress(headings);
   const activeId = flat[activeIndex]?.id ?? '';
-  const { expandedIds, revealTo } = useExpandedState({ headings, activeId });
-  const onHeadingClick = useHeadingClickHandler({ revealTo });
+  const onHeadingClick = useHeadingClickHandler();
 
-  const toc = useMemo(() => ({ activeId, expandedIds, onHeadingClick }), [activeId, expandedIds, onHeadingClick]);
+  const toc = useMemo(() => ({ activeId, onHeadingClick }), [activeId, onHeadingClick]);
 
   return { headings, toc, subscribeFrame };
 }

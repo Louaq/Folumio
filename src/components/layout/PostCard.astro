@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import { Icon } from "astro-icon/components";
 import CoverImage from "@/components/common/CoverImage.astro";
+import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { getCategoryUrl, getPostRenderMetadata } from "@/utils/content-utils";
@@ -28,6 +29,7 @@ const {
 	title,
 	url,
 	published,
+	updated,
 	category,
 	image,
 	description,
@@ -41,8 +43,24 @@ const coverLoading = index === 0 ? "eager" : "lazy";
 const remarkPluginFrontmatter = await getPostRenderMetadata(entry);
 const basePath = getFileDirFromPath(entry.filePath || "");
 const words = remarkPluginFrontmatter.words as number | undefined;
+const excerpt = description || remarkPluginFrontmatter.excerpt;
 const wordLabel =
 	words === 1 ? i18n(I18nKey.wordCount) : i18n(I18nKey.wordsCount);
+
+const currentYear = new Date().getUTCFullYear();
+function formatCardDate(date: Date): string {
+	return new Intl.DateTimeFormat("zh-CN", {
+		year: date.getUTCFullYear() === currentYear ? undefined : "2-digit",
+		month: "long",
+		day: "numeric",
+		timeZone: "UTC",
+	}).format(date);
+}
+
+const updatedDate = siteConfig.showLastModified && updated
+	&& formatDateToYYYYMMDD(updated) !== formatDateToYYYYMMDD(published)
+	? updated
+	: undefined;
 ---
 
 <div
@@ -58,10 +76,10 @@ const wordLabel =
   role="link"
   tabindex="0"
 >
-  <div class="hero-card-content relative z-20 w-full flex flex-col justify-between h-full pt-9 pb-5 px-5 sm:px-8">
+  <div class="hero-card-content relative z-20 w-full min-w-0">
     <a
       href={url}
-      class="hero-card-title my-1 font-bold text-lg md:text-xl line-clamp-1 text-left"
+      class="hero-card-title font-bold line-clamp-2 text-left"
     >
       {pinned && (
         <span class="mr-1.5 inline-block rounded-md bg-(--theme-color) px-1 py-px align-middle text-xs leading-4 whitespace-nowrap text-white">
@@ -71,29 +89,34 @@ const wordLabel =
       {title}
     </a>
 
-    <div class="hero-card-desc text-sm line-clamp-1 md:line-clamp-2 xl:line-clamp-3 text-left">
-      {description || remarkPluginFrontmatter.excerpt}
-    </div>
+    {excerpt && <div class="hero-card-desc line-clamp-3 text-left">{excerpt}</div>}
 
-    <div class="hero-card-meta flex flex-nowrap items-center gap-4 overflow-hidden justify-start">
-      <span class="hero-card-meta-item inline-flex items-center gap-2 text-xs whitespace-nowrap">
-        <span class="hero-card-meta-icon-box"><Icon name="fa6-regular:calendar" class="hero-card-meta-icon size-3.5" /></span>
-        {formatDateToYYYYMMDD(published)}
+    <div class="hero-card-meta">
+      <span class="hero-card-meta-item" title={formatDateToYYYYMMDD(published)}>
+        <Icon name="lucide:pencil-line" class="hero-card-meta-icon" aria-hidden="true" />
+        <time datetime={formatDateToYYYYMMDD(published)}>{formatCardDate(published)}</time>
       </span>
+      {updatedDate && (
+        <span class="hero-card-meta-item" title={formatDateToYYYYMMDD(updatedDate)}>
+          <Icon name="lucide:rotate-ccw-clock" class="hero-card-meta-icon" aria-hidden="true" />
+          <time datetime={formatDateToYYYYMMDD(updatedDate)}>{formatCardDate(updatedDate)}</time>
+        </span>
+      )}
       {category && (
         <a
           href={getCategoryUrl(category)}
           aria-label={`View all posts in the ${category} category`}
-          class="hero-card-meta-item inline-flex items-center gap-2 text-xs whitespace-nowrap"
+          class="hero-card-meta-item"
+          title={category}
         >
-          <span class="hero-card-meta-icon-box"><Icon name="material-symbols:book-2-outline-rounded" class="hero-card-meta-icon size-3.5" /></span>
-          {category}
+          <Icon name="material-symbols:book-2-outline-rounded" class="hero-card-meta-icon" aria-hidden="true" />
+          <span class="hero-card-meta-text">{category}</span>
         </a>
       )}
       {words != null && (
-        <span class="hero-card-meta-item inline-flex items-center gap-2 text-xs whitespace-nowrap">
-          <span class="hero-card-meta-icon-box"><Icon name="material-symbols:article-outline-rounded" class="hero-card-meta-icon size-3.5" /></span>
-          {words} {wordLabel}
+        <span class="hero-card-meta-item">
+          <Icon name="lucide:pilcrow" class="hero-card-meta-icon" aria-hidden="true" />
+          {words.toLocaleString("zh-CN")} {wordLabel}
         </span>
       )}
     </div>
@@ -101,7 +124,7 @@ const wordLabel =
 
   {
     image && (
-      <div class="hero-card-side hidden sm:block absolute inset-y-0 right-0 z-10 w-[44%]">
+      <div class="hero-card-side absolute inset-y-0 right-0 z-10">
         <CoverImage
           src={image}
           basePath={basePath}
@@ -114,142 +137,163 @@ const wordLabel =
     )
   }
 
-  {
-    !image && (
-      <div class="hidden sm:flex items-center justify-center w-14 shrink-0 my-3 mr-3 rounded-(--radius-large) bg-(--btn-regular-bg) hover:bg-(--btn-regular-bg-hover) text-(--primary)" aria-hidden="true">
-        <Icon name="material-symbols:chevron-right" class="text-3xl" />
-      </div>
-    )
-  }
 
 </div>
 
 
 <style is:global>
-  /* =============================================================
-   * Hero 文章卡片（参考 ThriveX-Blog ArticleLayout/Classics）：
-   * 封面贴齐卡片右侧，左缘渐隐到卡片底色
-   * ============================================================= */
-  .post-card-wrapper.hero-card {
-    height: 160px;
-    outline: none;
-    background: var(--card-bg-transparent);
-    position: relative;
+  #post-list-container.list-mode:has(.hero-card) {
+    gap: .9rem !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
   }
 
-  /* hero 卡片阴影与全站 .card-base 静置投影一致 */
-  .post-card-wrapper.hero-card.card-base {
-    background: var(--card-bg-transparent) !important;
-    border-color: transparent !important;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px -6px rgba(0, 0, 0, 0.08) !important;
+  #post-list-container.list-mode .post-card-wrapper.hero-card {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    background: var(--card-bg) !important;
+    border: none !important;
+    border-radius: var(--radius-large) !important;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 7%) !important;
   }
-  /* 深色模式沿用全站约定：深色背景上阴影不可读，保持无阴影 */
-  :root.dark .post-card-wrapper.hero-card.card-base {
+
+  :root.dark #post-list-container.list-mode .post-card-wrapper.hero-card {
     box-shadow: none !important;
   }
 
-  /* 底色由深色实心改为半透明卡片色后，原先硬编码的白字会看不见，
-     这里统一改用随主题走的字色变量。 */
+  .hero-card-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: .5rem;
+    padding: 1rem;
+  }
+
   .hero-card-title {
+    margin: 0;
     color: var(--juejin-text-primary);
-  }
-  .hero-card-desc,
-  .hero-card-meta-item {
-    color: var(--juejin-text-secondary);
-  }
-  .hero-card-meta-icon {
-    color: var(--juejin-text-secondary);
-    opacity: 0.75;
-  }
-  .hero-card-meta-icon-box {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 0.375rem;
-    background: var(--btn-regular-bg);
-  }
-  a.hero-card-meta-item:hover {
-    color: var(--primary);
-  }
-
-  @media (min-width: 768px) {
-    .post-card-wrapper.hero-card {
-      height: 13rem;
-    }
-  }
-  @media (min-width: 1024px) {
-    .post-card-wrapper.hero-card {
-      height: 11rem;
-    }
-  }
-  @media (min-width: 1280px) {
-    .post-card-wrapper.hero-card {
-      height: 13rem;
-    }
-  }
-
-  @media (min-width: 640px) {
-    .hero-card.has-cover .hero-card-content {
-      width: 64%;
-    }
-
-    .hero-card.has-cover .hero-card-desc {
-      /* Reserve the 8 percentage points where the content overlaps the cover. */
-      margin-inline-end: 12.5%;
-    }
-  }
-
-  .hero-card-side {
-    mask-image: linear-gradient(to right, transparent, black 45%);
-  }
-
-  .hero-card-side-img,
-  .hero-card-side-img img {
-    display: block;
-  }
-
-  .hero-card-side-img img {
-    height: 100%;
-    width: 100%;
-    object-fit: cover;
+    font-size: 1.2rem;
+    line-height: 1.4;
   }
 
   .hero-card-title:hover {
     color: var(--primary) !important;
   }
 
-  /* 覆盖旧 list-mode 规则：不再降级为紧凑白色行 */
-  @media (min-width: 768px) {
-    #post-list-container.list-mode .post-card-wrapper.hero-card {
-      background: var(--card-bg-transparent) !important;
-      border: none !important;
-      border-bottom: none !important;
-      border-radius: var(--radius-large) !important;
-      flex-direction: row !important;
-      height: 13rem !important;
-    }
-    :root.dark #post-list-container.list-mode .post-card-wrapper.hero-card {
-      border-bottom: none !important;
-    }
-    #post-list-container.list-mode .post-card-wrapper.hero-card:last-child {
-      border-bottom: none !important;
+  .hero-card-desc {
+    color: var(--juejin-text-secondary);
+    font-size: .9rem;
+    line-height: 1.4;
+  }
+
+  .hero-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem 1.1rem;
+    color: var(--content-meta);
+    font-size: .8rem;
+    line-height: 1.4;
+  }
+
+  .hero-card-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    min-width: 0;
+    max-width: 100%;
+    white-space: nowrap;
+  }
+
+  .hero-card-meta-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hero-card-meta-icon {
+    width: .85rem;
+    height: .85rem;
+    flex: none;
+    color: currentColor;
+  }
+
+  a.hero-card-meta-item {
+    color: var(--primary);
+  }
+
+  .hero-card-side {
+    width: calc(40% + 2rem);
+    mask-image: linear-gradient(to right, transparent, black 50%);
+  }
+
+  .hero-card-side-img,
+  .hero-card-side-img img {
+    display: block;
+    min-height: 0;
+  }
+
+  .hero-card-side-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (min-width: 640px) {
+    .hero-card.has-cover .hero-card-content {
+      width: 60%;
     }
   }
 
-  /* 覆盖旧"单一大白卡+紧贴行"外壳：hero 卡片之间恢复正常间距 */
-  #post-list-container.list-mode:has(.hero-card) {
-    gap: 1rem !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-  }
-  @media (min-width: 768px) {
+  @media (max-width: 639px) {
     #post-list-container.list-mode:has(.hero-card) {
       gap: 1rem !important;
     }
+
+    .hero-card {
+      flex-direction: column-reverse;
+    }
+
+    .hero-card.has-cover .hero-card-side {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      aspect-ratio: 2.4;
+      max-height: 256px;
+      margin-bottom: -10%;
+      mask-image: linear-gradient(black 50%, transparent);
+    }
+
+    .hero-card-side-img,
+    .hero-card-side-img img {
+      min-height: 0 !important;
+    }
+
+    .hero-card-content {
+      gap: .6rem;
+      padding: 1rem 1.1rem;
+    }
+
+    .hero-card-title {
+      font-size: 1.3rem;
+      line-height: 1.4;
+    }
+
+    .hero-card-desc {
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    .hero-card-meta {
+      gap: .35rem .8rem;
+      font-size: .85rem;
+    }
+  }
+
+  .post-card-wrapper.hero-card:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
   }
 </style>

@@ -1,30 +1,21 @@
 import { siteConfig } from "@/config/siteConfig";
-import { isHomePage, url } from "@/utils/navigation";
+import { isHomePage } from "@/utils/navigation";
 
 let request: AbortController | undefined;
 let timer: number | undefined;
 
 export function usesBannerHitokoto(pathname: string): boolean {
-	return siteConfig.homeBanner.hitokoto && (
-		isHomePage(pathname) ||
-		["/categories/", "/tags/"].some((path) => {
-			const prefix = url(path);
-			return pathname.startsWith(prefix) && pathname.length > prefix.length;
-		})
-	);
+	return siteConfig.homeBanner.hitokoto && isHomePage(pathname);
 }
 
-export async function updateHomeBannerDescription(
-	description: string,
-	pathname: string,
-): Promise<void> {
+export async function updateHomeBannerDescription(pathname: string): Promise<void> {
 	request?.abort();
 	window.clearTimeout(timer);
+	if (!usesBannerHitokoto(pathname)) return;
+
 	const element = document.querySelector<HTMLElement>(".banner-stage__copy p")!;
-	const useHitokoto = usesBannerHitokoto(pathname);
-	element.classList.toggle("is-typing", useHitokoto);
-	element.textContent = useHitokoto ? "" : isHomePage(pathname) ? siteConfig.subtitle : description;
-	if (!useHitokoto) return;
+	element.classList.add("is-typing");
+	element.textContent = "";
 
 	const controller = new AbortController();
 	request = controller;

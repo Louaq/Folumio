@@ -1,14 +1,10 @@
 ---
-import { Icon } from "astro-icon/components";
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
 import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-import {
-	getCategoryList,
-	getSortedPosts,
-	getTagList,
-} from "@/utils/content-utils";
+import { getSortedPosts } from "@/utils/content-utils";
+import { calcRuntime } from "@/utils/site-runtime";
 
 interface Props {
 	class?: string;
@@ -20,8 +16,6 @@ const { class: className, style } = Astro.props;
 const siteStartDate = siteConfig.siteStartDate || "2025-01-01";
 
 const posts = await getSortedPosts();
-const categories = await getCategoryList();
-const tags = await getTagList();
 
 let totalWords = 0;
 for (const post of posts) {
@@ -39,132 +33,67 @@ for (const post of posts) {
 	}
 }
 
-function formatNumber(num: number): string {
-	return num.toLocaleString();
-}
-
-// 获取最新文章日期（用于客户端计算）
-const latestPost = posts.reduce((latest, post) => {
-	if (!latest) return post;
-	return post.data.published > latest.data.published ? post : latest;
-}, posts[0]);
-
-const lastPostDate = latestPost
-	? latestPost.data.published.toISOString()
-	: null;
-
-const todayText = i18n(I18nKey.today);
-
-const stats = [
-	{
-		icon: "material-symbols:article-outline",
-		label: i18n(I18nKey.siteStatsPostCount),
-		value: posts.length,
-	},
-	{
-		icon: "material-symbols:folder-outline",
-		label: i18n(I18nKey.siteStatsCategoryCount),
-		value: categories.length,
-	},
-	{
-		icon: "material-symbols:label-outline",
-		label: i18n(I18nKey.siteStatsTagCount),
-		value: tags.length,
-	},
-	{
-		icon: "material-symbols:text-ad-outline-rounded",
-		label: i18n(I18nKey.siteStatsTotalWords),
-		value: totalWords,
-		formatted: true,
-	},
-	{
-		icon: "material-symbols:calendar-clock-outline",
-		label: i18n(I18nKey.siteStatsRunningDays),
-		value: 0, // 将由客户端更新
-		suffix: i18n(I18nKey.siteStatsDays).replace("{days}", ""),
-		id: "running-days",
-	},
-	{
-		icon: "mingcute:heartbeat-line",
-		label: i18n(I18nKey.siteStatsLastUpdate),
-		value: 0, // 将由客户端更新
-		suffix: i18n(I18nKey.siteStatsDaysAgo).replace("{days}", ""),
-		id: "last-update",
-	},
-];
+const now = new Date();
+const runtime = calcRuntime(new Date(siteStartDate), now);
+const lastPostDate = posts.reduce((latest, post) =>
+	Math.max(latest, post.data.published.getTime(), post.data.updated?.getTime() ?? 0), 0);
+const daysSinceLastUpdate = Math.max(0, Math.floor((now.getTime() - lastPostDate) / 86400000));
+const lastUpdateText = daysSinceLastUpdate === 0
+	? i18n(I18nKey.today)
+	: i18n(I18nKey.siteStatsDaysAgo).replace("{days}", String(daysSinceLastUpdate));
+const totalWordsText = totalWords >= 10000
+	? `${(totalWords / 10000).toFixed(2)} 万`
+	: totalWords.toLocaleString("zh-CN");
 ---
 
-<WidgetLayout name={i18n(I18nKey.siteStats)} id="site-stats" class={className} style={style}>
-  <div class="flex flex-col gap-2">
-    {stats.map((stat) => (
-      <div class="flex items-center justify-between px-3 py-1.5">
-        <div class="flex items-center gap-2.5">
-          <div class="text-(--primary) text-xl">
-            <Icon name={stat.icon} />
-          </div>
-          <span class="text-neutral-700 dark:text-neutral-300 font-medium text-sm">
-            {stat.label}
-          </span>
-        </div>
-        <div class="flex items-center">
-          <span 
-            class="text-base font-bold text-neutral-900 dark:text-neutral-100"
-            data-stat-id={stat.id}
-          >
-            {stat.formatted ? formatNumber(stat.value) : stat.value}
-          </span>
-          {stat.suffix && (
-            <span class="text-sm text-neutral-500 dark:text-neutral-400 ml-1">
-              {stat.suffix}
-            </span>
-          )}
-        </div>
-      </div>
-    ))}
-  </div>
+<WidgetLayout name={i18n(I18nKey.siteStats)} id="site-stats" class={`site-summary ${className ?? ""}`} style={style}>
+  <site-stats-summary class="grid grid-cols-3 gap-1 text-center" data-start-date={siteStartDate} data-last-post-date={lastPostDate}>
+    <div class="flex min-w-0 flex-col items-center gap-1">
+      <span class="text-xs text-(--content-meta)">{i18n(I18nKey.siteStatsRunningDays)}</span>
+      <span class="text-sm tabular-nums text-(--deep-text)" data-stat-id="running-days">{runtime.years}年{runtime.months}个月</span>
+    </div>
+    <div class="flex min-w-0 flex-col items-center gap-1">
+      <span class="text-xs text-(--content-meta)">{i18n(I18nKey.siteStatsLastUpdate)}</span>
+      <span class="text-sm tabular-nums text-(--deep-text)" data-stat-id="last-update">{lastPostDate ? lastUpdateText : "\u2014"}</span>
+    </div>
+    <div class="flex min-w-0 flex-col items-center gap-1">
+      <span class="text-xs text-(--content-meta)">{i18n(I18nKey.siteStatsTotalWords)}</span>
+      <span class="text-sm tabular-nums text-(--deep-text)">{totalWordsText}</span>
+    </div>
+  </site-stats-summary>
 </WidgetLayout>
 
-<script is:inline define:vars={{ siteStartDate, lastPostDate, todayText }}>
-  function updateDynamicStats() {
-    const today = new Date();
-    
-    const startDate = new Date(siteStartDate);
-    const diffTime = Math.abs(today.getTime() - startDate.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
-    const runningDaysElement = document.querySelector('[data-stat-id="running-days"]');
-    if (runningDaysElement) {
-      runningDaysElement.textContent = diffDays.toString();
+<script>
+  import I18nKey from "@/i18n/i18nKey";
+  import { i18n } from "@/i18n/translation";
+  import { calcRuntime } from "@/utils/site-runtime";
+
+  class SiteStatsSummary extends HTMLElement {
+    private timer: number | undefined;
+
+    connectedCallback() {
+      this.update();
+      this.timer = window.setInterval(() => this.update(), 60 * 60 * 1000);
     }
-    
-    if (lastPostDate) {
-      const lastPost = new Date(lastPostDate);
-      const timeSinceLastPost = Math.abs(today.getTime() - lastPost.getTime());
-      const daysSinceLastUpdate = Math.floor(timeSinceLastPost / (1000 * 60 * 60 * 24));
-      
-      const lastUpdateElement = document.querySelector('[data-stat-id="last-update"]');
-      if (lastUpdateElement) {
-        if (daysSinceLastUpdate === 0) {
-          lastUpdateElement.textContent = todayText;
-          if (lastUpdateElement.nextElementSibling) {
-            lastUpdateElement.nextElementSibling.style.display = 'none';
-          }
-        } else {
-          lastUpdateElement.textContent = daysSinceLastUpdate.toString();
-          if (lastUpdateElement.nextElementSibling) {
-            lastUpdateElement.nextElementSibling.style.display = '';
-          }
-        }
+
+    disconnectedCallback() {
+      window.clearInterval(this.timer);
+    }
+
+    private update() {
+      const now = new Date();
+      const runtime = calcRuntime(new Date(this.dataset.startDate!), now);
+      this.querySelector('[data-stat-id="running-days"]')!.textContent = `${runtime.years}年${runtime.months}个月`;
+
+      const lastPostDate = Number(this.dataset.lastPostDate);
+      if (lastPostDate) {
+        const days = Math.max(0, Math.floor((now.getTime() - lastPostDate) / 86400000));
+        this.querySelector('[data-stat-id="last-update"]')!.textContent = days === 0
+          ? i18n(I18nKey.today)
+          : i18n(I18nKey.siteStatsDaysAgo).replace("{days}", String(days));
       }
     }
   }
 
-  updateDynamicStats();
-  
-  // 每小时更新一次（可选，因为天数变化较慢）
-  setInterval(updateDynamicStats, 60 * 60 * 1000);
-
-  // 页面切换时重新更新。原先监听的 swup:contentReplaced 是 swup 3 的事件名，
-  // 本项目是 swup 4（hook 名为 content:replace），该监听从不触发，导航后统计不刷新。
-  document.addEventListener("astro:page-load", updateDynamicStats);
+  customElements.define("site-stats-summary", SiteStatsSummary);
 </script>

@@ -36,6 +36,7 @@ const isDev = process.env.NODE_ENV === "development";
 const swupContainers = [
 	"#swup-container",
 	"#left-sidebar-wrapper",
+	"#home-banner-wrapper",
 ];
 
 function swup(options) {
@@ -133,8 +134,7 @@ export default defineConfig({
 			include: {
 				"fa6-brands": ["creative-commons"],
 				"fa6-regular": ["calendar"],
-				"fa6-solid": ["chevron-right"],
-				"lucide": ["leaf", "map", "rss"],
+				"lucide": ["arrow-up-to-line", "leaf", "map", "message-circle", "monitor", "moon", "panel-left", "pencil-line", "pilcrow", "rotate-ccw-clock", "rss", "sun"],
 				"material-symbols": [
 					"arrow-outward-rounded",
 					"article-outline",
@@ -178,7 +178,8 @@ export default defineConfig({
 					"workspace-premium-rounded",
 				],
 				"mingcute": ["heartbeat-line"],
-				"ri": ["arrow-up-s-line", "arrow-down-s-line", "github-fill", "mail-line", "music-2-line", "music-2-fill", "robot-2-line", "rss-line"],
+				"ph": ["planet-duotone"],
+				"ri": [ "github-fill", "mail-line", "music-2-line", "music-2-fill", "robot-2-line", "rss-line", "subway-line"],
 			},
 		}),
 		expressiveCode({

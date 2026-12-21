@@ -1,11 +1,11 @@
 /**
  * useHeadingClickHandler Hook
  *
- * Scrolls to the clicked TOC heading and reveals it in the accordion.
+ * Scrolls to the clicked TOC heading.
  *
  * @example
  * ```tsx
- * const onHeadingClick = useHeadingClickHandler({ revealTo });
+ * const onHeadingClick = useHeadingClickHandler();
  * ```
  */
 
@@ -13,22 +13,18 @@ import { lockHeadingTo } from './heading-scroll-lock';
 import { getScrollBehavior } from './motion-level';
 import { useCallback } from 'react';
 
-export interface UseHeadingClickHandlerOptions {
-  /** Accordion reveal action from `useExpandedState` */
-  revealTo: (id: string) => void;
-}
-
-export function useHeadingClickHandler({ revealTo }: UseHeadingClickHandlerOptions): (id: string) => void {
+export function useHeadingClickHandler(): (id: string) => void {
   return useCallback(
     (id: string) => {
       const element = document.getElementById(id);
       if (!element) return;
 
       // Pin the active heading until the smooth scroll settles
-      lockHeadingTo(id);
-      element.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
-      revealTo(id);
+      lockHeadingTo(element);
+      const offset = Number.parseFloat(getComputedStyle(element).scrollMarginTop);
+      const top = window.scrollY + element.getBoundingClientRect().top - offset;
+      window.scrollTo({ top, behavior: getScrollBehavior() });
     },
-    [revealTo],
+    [],
   );
 }

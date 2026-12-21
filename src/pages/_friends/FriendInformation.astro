@@ -1,0 +1,154 @@
+---
+import { friendSiteInfo } from "@/config";
+
+const fields = [
+	{ label: "名称", value: friendSiteInfo.name },
+	{ label: "介绍", value: friendSiteInfo.desc },
+	{ label: "网址", value: friendSiteInfo.url },
+	{ label: "头像", value: new URL(friendSiteInfo.avatar, friendSiteInfo.url).href },
+	{ label: "RSS", value: friendSiteInfo.rss },
+];
+---
+
+<section class="friend-information">
+	<input class="tab-radio" type="radio" name="friend-info-tab" id="friend-site-tab" checked />
+	<input class="tab-radio" type="radio" name="friend-info-tab" id="friend-apply-tab" />
+	<div class="tabs">
+		<label for="friend-site-tab">我的博客信息</label>
+		<label for="friend-apply-tab">申请友链</label>
+	</div>
+	<div class="site-information">
+		<a class="site-preview" href={friendSiteInfo.url}>
+			<img src={friendSiteInfo.avatar} width="40" height="40" alt="" />
+			<span>{friendSiteInfo.name}</span>
+		</a>
+		{fields.map(({ label, value }) => (
+			<div class="copy-field">
+				<span class="field-label">{label}</span>
+				<code>{value}</code>
+				<button type="button" data-copy-friend-field={value} aria-label={`复制${label}`}>复制</button>
+			</div>
+		))}
+	</div>
+	<div class="apply-information"><slot /></div>
+</section>
+
+<script>
+	document.addEventListener("click", async (event) => {
+		const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-copy-friend-field]");
+		if (!button) return;
+		await navigator.clipboard.writeText(button.dataset.copyFriendField!);
+		button.textContent = "已复制";
+		window.setTimeout(() => { button.textContent = "复制"; }, 1500);
+	});
+</script>
+
+<style>
+	.friend-information {
+		margin: 2rem 0;
+	}
+	.tab-radio {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+	}
+	.tabs {
+		display: flex;
+		justify-content: center;
+		gap: 0.5rem;
+		width: fit-content;
+		margin: 0 auto 1.25rem;
+		border-bottom: 2px solid var(--line-divider);
+	}
+	.tabs label {
+		cursor: pointer;
+		padding: 0.4rem 0.75rem;
+		margin-bottom: 0.4rem;
+		border-radius: 0.5rem;
+		color: var(--juejin-text-secondary);
+		font-size: 0.875rem;
+		position: relative;
+		transition: background-color 0.2s, color 0.2s;
+	}
+	.tabs label:hover {
+		background: var(--btn-regular-bg);
+	}
+	#friend-site-tab:checked ~ .tabs label[for="friend-site-tab"],
+	#friend-apply-tab:checked ~ .tabs label[for="friend-apply-tab"] {
+		background: var(--card-bg);
+		color: var(--deep-text);
+		box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+	}
+	#friend-site-tab:checked ~ .tabs label[for="friend-site-tab"]::after,
+	#friend-apply-tab:checked ~ .tabs label[for="friend-apply-tab"]::after {
+		content: "";
+		position: absolute;
+		bottom: -0.5rem;
+		left: 0.75rem;
+		right: 0.75rem;
+		height: 2px;
+		background: var(--primary);
+	}
+	#friend-site-tab:focus-visible ~ .tabs label[for="friend-site-tab"],
+	#friend-apply-tab:focus-visible ~ .tabs label[for="friend-apply-tab"] {
+		outline: 2px solid var(--primary);
+	}
+	#friend-site-tab:checked ~ .apply-information,
+	#friend-apply-tab:checked ~ .site-information {
+		display: none;
+	}
+	.site-information {
+		max-width: 36rem;
+		margin: auto;
+	}
+	.site-preview {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		width: fit-content;
+		margin: 0 auto 1rem;
+		padding: 0.5rem 1rem;
+		background: var(--card-bg);
+		border-radius: 0.65rem;
+		color: var(--deep-text);
+	}
+	.site-preview img {
+		border-radius: 50%;
+		object-fit: cover;
+	}
+	.copy-field {
+		display: flex;
+		align-items: center;
+		margin: 0.4rem 0;
+		min-width: 0;
+		border: 1px solid var(--line-divider);
+		border-radius: 0.4rem;
+		background: var(--card-bg);
+		font-size: 0.8rem;
+		overflow: hidden;
+	}
+	.field-label {
+		padding: 0.5rem 0.8rem;
+		background: var(--btn-regular-bg);
+		color: var(--juejin-text-secondary);
+		flex-shrink: 0;
+	}
+	.copy-field code {
+		flex: 1;
+		min-width: 0;
+		padding: 0.35rem 0.65rem;
+		overflow: auto;
+		white-space: nowrap;
+		color: var(--deep-text);
+	}
+	.copy-field button {
+		padding: 0.35rem 0.65rem;
+		color: var(--juejin-text-secondary);
+		cursor: pointer;
+		flex-shrink: 0;
+	}
+	.copy-field button:hover {
+		color: var(--primary);
+	}
+</style>

@@ -1,8 +1,7 @@
 /**
  * Table of contents domain logic — pure, DOM-free.
  *
- * Holds the heading tree shape, its traversal helpers and the accordion
- * reveal algorithm shared by the sidebar TOC and the mobile TOC dropdown.
+ * Holds the heading tree shape, its traversal helpers and reading position logic.
  */
 
 export interface Heading {
@@ -16,7 +15,6 @@ export interface Heading {
 /** Everything a TOC tree needs to render itself, shared through React context */
 export interface TocContextValue {
   activeId: string;
-  expandedIds: Set<string>;
   onHeadingClick: (id: string) => void;
 }
 
@@ -54,64 +52,6 @@ export function findHeadingById(headings: Heading[], id: string): Heading | null
     if (found) return found;
   }
   return null;
-}
-
-/** Ancestor IDs of a heading, nearest parent first */
-export function getParentIds(heading: Heading): string[] {
-  const parentIds: string[] = [];
-  let current = heading.parent;
-  while (current) {
-    parentIds.push(current.id);
-    current = current.parent;
-  }
-  return parentIds;
-}
-
-/** Sibling IDs that own children (the only ones an accordion can collapse) */
-export function getSiblingIds(target: Heading, allHeadings: Heading[]): string[] {
-  const pool = target.parent ? target.parent.children : allHeadings;
-  return pool.filter((heading) => heading.id !== target.id && heading.children.length > 0).map((heading) => heading.id);
-}
-
-function hasSameMembers(a: Set<string>, b: Set<string>): boolean {
-  if (a.size !== b.size) return false;
-  for (const value of a) {
-    if (!b.has(value)) return false;
-  }
-  return true;
-}
-
-/**
- * Expanded-set transition that reveals `targetId`: opens every ancestor on its
- * path (plus the target itself when it has children) and collapses the
- * child-bearing siblings at each of those levels — the accordion effect. A
- * childless top-level target opens nothing but still closes the other
- * chapters, so only the current chapter is ever unfolded.
- *
- * Returns `currentExpanded` unchanged (same reference) when nothing changes,
- * so React can bail out of the update.
- */
-export function revealPath(headings: Heading[], targetId: string, currentExpanded: Set<string>): Set<string> {
-  const target = findHeadingById(headings, targetId);
-  if (!target) return currentExpanded;
-
-  const path = getParentIds(target);
-  if (target.children.length > 0) path.unshift(target.id);
-
-  const next = new Set(currentExpanded);
-  if (path.length === 0) {
-    for (const siblingId of getSiblingIds(target, headings)) next.delete(siblingId);
-  }
-  for (const id of path) {
-    const node = findHeadingById(headings, id);
-    if (!node) continue;
-    for (const siblingId of getSiblingIds(node, headings)) {
-      next.delete(siblingId);
-    }
-    next.add(id);
-  }
-
-  return hasSameMembers(next, currentExpanded) ? currentExpanded : next;
 }
 
 /** Every heading in document order */

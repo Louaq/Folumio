@@ -58,7 +58,7 @@ export function isNavPathActive(currentPath: string, linkPath: string) {
 	const current = normalizeNavPath(currentPath);
 	const target = normalizeNavPath(url(linkPath));
 
-	if (!target) return !current;
+	if (!target) return isHomePage(currentPath);
 	return current === target || current.startsWith(`${target}/`);
 }
 
@@ -117,7 +117,9 @@ export const isHomePage = (pathname: string): boolean => {
 	if (pathname === baseUrlNoSlash) return true;
 	if (pathname === "/") return true;
 
-	return false;
+	const prefix = `${baseUrlNoSlash}/`;
+	const page = pathname.slice(prefix.length).replace(/\/$/, "");
+	return pathname.startsWith(prefix) && /^[1-9]\d*$/.test(page) && Number(page) > 1;
 };
 
 export function navigateToPage(url: string): void {

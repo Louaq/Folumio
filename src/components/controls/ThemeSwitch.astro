@@ -2,33 +2,45 @@
 import { Icon } from "astro-icon/components";
 ---
 
-<button id="scheme-switch" class="theme-switch" type="button" aria-label="深色模式" aria-pressed="false">
-    <Icon name="material-symbols:wb-sunny-outline-rounded" data-mode-icon="light" aria-hidden="true" />
-    <Icon name="material-symbols:dark-mode-outline-rounded" data-mode-icon="dark" aria-hidden="true" />
-</button>
+<div id="scheme-switch" class="theme-switch" role="group" aria-label="显示模式">
+    <button type="button" data-mode="light" aria-label="浅色模式" aria-pressed="false">
+        <Icon name="lucide:sun" aria-hidden="true" />
+    </button>
+    <button type="button" data-mode="system" aria-label="跟随系统" aria-pressed="false">
+        <Icon name="lucide:monitor" aria-hidden="true" />
+    </button>
+    <button type="button" data-mode="dark" aria-label="深色模式" aria-pressed="false">
+        <Icon name="lucide:moon" aria-hidden="true" />
+    </button>
+</div>
 
 <script>
     const html = document.documentElement;
-    const trigger = document.getElementById("scheme-switch")!;
+    const selector = document.getElementById("scheme-switch")!;
+    const buttons = selector.querySelectorAll<HTMLButtonElement>("button[data-mode]");
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 
     function syncMode() {
-        const isDark = html.dataset.themeMode === "dark";
+        const mode = html.dataset.themeMode;
+        const isDark = mode === "dark" || (mode === "system" && systemTheme.matches);
         html.classList.toggle("dark", isDark);
         html.dataset.theme = isDark ? html.dataset.expressiveDarkTheme! : html.dataset.expressiveLightTheme!;
-        trigger.setAttribute("aria-pressed", String(isDark));
+        buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
     }
 
-    trigger.onclick = () => {
+    function selectMode(trigger: HTMLButtonElement) {
         if (html.classList.contains("theme-reveal-active")) return;
 
-        const nextMode = html.classList.contains("dark") ? "light" : "dark";
+        const nextMode = trigger.dataset.mode!;
+        if (nextMode === html.dataset.themeMode) return;
+        const nextIsDark = nextMode === "dark" || (nextMode === "system" && systemTheme.matches);
         const updateTheme = () => {
             html.dataset.themeMode = nextMode;
             localStorage.setItem("theme", nextMode);
             syncMode();
         };
 
-        if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (nextIsDark === html.classList.contains("dark") || !document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             updateTheme();
             return;
         }
@@ -52,7 +64,8 @@ import { Icon } from "astro-icon/components";
         };
         const transition = document.startViewTransition(updateTheme);
         void transition.finished.then(clearReveal, clearReveal);
-    };
+    }
 
+    buttons.forEach((button) => button.addEventListener("click", () => selectMode(button)));
     syncMode();
 </script>

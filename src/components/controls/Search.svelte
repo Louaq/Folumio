@@ -461,6 +461,8 @@ onDestroy(() => {
 	onclick={openModal}
 >
 	{@render searchIcon(20)}
+	<span class="desktop-search-label">{labels.search}</span>
+	<kbd class="desktop-search-key">Ctrl+K</kbd>
 </button>
 
 <button

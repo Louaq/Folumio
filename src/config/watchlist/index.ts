@@ -6,7 +6,7 @@ export type { WatchlistConfig, WatchlistItem } from "./types";
 export const watchlistConfig: WatchlistConfig = {
 	items: animeItems,
 	display: {
-		itemsPerPage: 16,
+		itemsPerPage: 15,
 		sortBy: "date",
 		sortOrder: "desc",
 		showRating: true,

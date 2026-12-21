@@ -13,24 +13,23 @@ export const footerConfig: FooterConfig = {
 		image: "/assets/images/tencent-cloud.svg",
 	},
 	navigation: [
-		{ name: "关于", url: "/about/" },
-		{ name: "框架", url: "https://github.com/Louaq/Folumio", external: true },
-		{ name: "主页", url: "/" },
 		{ name: "RSS 订阅", url: "/rss.xml", icon: "lucide:rss", noSwup: true },
 		{ name: "站点地图", url: "/sitemap.xml", icon: "lucide:map", noSwup: true },
 	],
 	friendLinks: [
 		{
-			name: "穿梭虫洞",
+			name: "虫洞",
 			url: "https://www.foreverblog.cn/go.html",
+			icon: "ph:planet-duotone",
 			image: "/assets/images/wormhole_4_tp.gif",
 			alt: "WORMHOLE",
 			width: 80,
 			height: 22,
 		},
 		{
-			name: "开往友链接力",
+			name: "开往",
 			url: "https://www.travellings.cn/go.html",
+			icon: "ri:subway-line",
 			image: "/assets/images/kaiwang.gif",
 			alt: "Travelling",
 			width: 80,

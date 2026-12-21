@@ -1,29 +1,123 @@
-@layer utilities {
+#scheme-switch.theme-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  width: 9.5rem;
+  height: 1.9rem;
+  flex: none;
+  padding: 2px 3px;
+  gap: 2px;
+  border: 1px solid var(--line-divider);
+  border-radius: 999px;
+  background: var(--btn-regular-bg);
+  color: var(--content-meta);
+}
+
+#scheme-switch button {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+#scheme-switch button svg {
+  width: .95rem;
+  height: .95rem;
+}
+
+#scheme-switch button:hover,
+#scheme-switch button:focus-visible {
+  color: var(--deep-text);
+  background: var(--btn-regular-bg-hover);
+}
+
+#scheme-switch button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+:root[data-theme-mode="light"] #scheme-switch [data-mode="light"],
+:root[data-theme-mode="system"] #scheme-switch [data-mode="system"],
+:root[data-theme-mode="dark"] #scheme-switch [data-mode="dark"] {
+  color: var(--deep-text);
+  background: var(--card-bg);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 10%);
+}
+
+/* Tooltips for the theme switch and sidebar shortcuts. */
+#scheme-switch button,
+.navbar-quick-links a {
+  position: relative;
+}
+
+:is(#scheme-switch button, .navbar-quick-links a)::after {
+  content: attr(aria-label);
+  position: absolute;
+  z-index: 10;
+  bottom: calc(100% + .5rem);
+  left: 50%;
+  transform: translate(-50%, 3px);
+  padding: .3rem .5rem;
+  border-radius: 7px;
+  background: var(--card-bg);
+  color: var(--content-meta);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 9%);
+  font-size: .8rem;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease, visibility 150ms ease;
+}
+
+:is(#scheme-switch button, .navbar-quick-links a):is(:hover, :focus-visible)::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.navbar-quick-links a::before {
+  content: "";
+  position: absolute;
+  z-index: 11;
+  bottom: calc(100% - 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--card-bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.navbar-quick-links a:is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-quick-links a::before,
+  :is(#scheme-switch button, .navbar-quick-links a)::after {
+    transition: none;
+  }
+}
+
+@media (max-width: 1023px) {
   #scheme-switch.theme-switch {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
+    width: 6.1rem;
+    height: 2rem;
   }
 
-  #scheme-switch [data-mode-icon] {
-    font-size: 20px;
-  }
-
-  :root:not(.dark) #scheme-switch [data-mode-icon='dark'],
-  :root.dark #scheme-switch [data-mode-icon='light'] {
-    display: none;
-  }
-
-  #scheme-switch:hover {
-    background: color-mix(in oklch, currentColor 8%, transparent);
+  #scheme-switch button::after {
+    top: calc(100% + .5rem);
+    bottom: auto;
   }
 }
 

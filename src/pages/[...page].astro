@@ -1,12 +1,11 @@
 ---
 import type { GetStaticPaths } from "astro";
+import { Icon } from "astro-icon/components";
+import CoverImage from "@/components/common/CoverImage.astro";
+import { getFileDirFromPath, getPostUrlForEntry, url } from "@/utils/navigation";
 import Pagination from "@/components/common/Pagination.astro";
-import HomeTopNotice from "@/components/layout/HomeTopNotice.astro";
 import PostPage from "@/components/layout/PostPage.astro";
-import {
-	getNormalizedHomeTopNoticeItems,
-	siteConfig,
-} from "@/config";
+import { siteConfig } from "@/config";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@/utils/content-utils";
 export const getStaticPaths = (async ({ paginate }) => {
@@ -17,14 +16,40 @@ export const getStaticPaths = (async ({ paginate }) => {
 // https://github.com/withastro/astro/issues/6507#issuecomment-1489916992
 
 const { page } = Astro.props;
+const featuredPosts = page.currentPage === 1 ? page.data.filter((entry) => entry.data.pinned && entry.data.image) : [];
 
-const homeTopNoticeItems = getNormalizedHomeTopNoticeItems();
-
-const showHomeTopNotice = homeTopNoticeItems.length > 0;
 ---
 
 <MainGridLayout>
-  {showHomeTopNotice && <HomeTopNotice items={homeTopNoticeItems} />}
+  {featuredPosts.length > 0 && (
+    <section class="featured-posts" aria-labelledby="featured-heading">
+      <div class="featured-heading">
+        <h2 id="featured-heading">精选文章</h2>
+        <span class="featured-wheel-hint">按住 Shift 横向滚动</span>
+      </div>
+      <featured-carousel class="featured-carousel">
+        <div class="featured-track">
+          {featuredPosts.map((entry) => (
+            <a href={getPostUrlForEntry(entry)} class="featured-item">
+              <CoverImage src={entry.data.image} basePath={getFileDirFromPath(entry.filePath || "")} alt="" preview={true} class="featured-cover" loading="lazy" />
+              <span>{entry.data.title}</span>
+            </a>
+          ))}
+        </div>
+        <button type="button" class="featured-arrow featured-prev" aria-label="上一张精选文章">
+          <Icon name="material-symbols:chevron-left" aria-hidden="true" />
+        </button>
+        <button type="button" class="featured-arrow featured-next" aria-label="下一张精选文章">
+          <Icon name="material-symbols:chevron-right" aria-hidden="true" />
+        </button>
+      </featured-carousel>
+    </section>
+  )}
+  <div class="article-list-heading">
+    <h2>文章</h2>
+    <a href={url("/categories/")}><Icon name="material-symbols:folder-open-outline" /> 全部分类</a>
+    <a href={url("/archive/")}><Icon name="material-symbols:folder-outline" /> 归档</a>
+  </div>
   <PostPage page={page} />
   {
     page.total > page.size && (
@@ -35,3 +60,104 @@ const showHomeTopNotice = homeTopNoticeItems.length > 0;
     )
   }
 </MainGridLayout>
+
+<script>
+  import { getScrollBehavior } from "@/utils/post/motion-level";
+
+  class FeaturedCarousel extends HTMLElement {
+    private observer?: ResizeObserver;
+    private settleTimer = 0;
+
+    connectedCallback() {
+      const track = this.querySelector<HTMLElement>(".featured-track")!;
+      const posts = Array.from(track.querySelectorAll<HTMLAnchorElement>(".featured-item:not([data-featured-clone])"));
+      const prev = this.querySelector<HTMLButtonElement>(".featured-prev")!;
+      const next = this.querySelector<HTMLButtonElement>(".featured-next")!;
+      if (posts.length < 2) return;
+
+      let distance = 0;
+      let cycleWidth = 0;
+      let origin = 0;
+      let repeats = 0;
+
+      const normalize = () => {
+        if (!cycleWidth) return;
+        const offset = track.scrollLeft - origin;
+        if (offset < -1 || offset >= cycleWidth - 1) {
+          const wrapped = offset - Math.floor((offset + 1) / cycleWidth) * cycleWidth;
+          track.scrollTo({ left: origin + wrapped, behavior: "instant" });
+        }
+      };
+
+      const step = (direction: number) => {
+        normalize();
+        track.scrollTo({
+          left: track.scrollLeft + direction * distance,
+          behavior: getScrollBehavior(),
+        });
+      };
+
+      prev.onclick = () => step(-1);
+      next.onclick = () => step(1);
+      this.onwheel = (event) => {
+        if (!event.shiftKey || !this.hasAttribute("data-overflow")) return;
+        const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+        if (!delta) return;
+
+        event.preventDefault();
+        step(Math.sign(delta));
+      };
+      track.onscroll = () => {
+        window.clearTimeout(this.settleTimer);
+        this.settleTimer = window.setTimeout(normalize, 100);
+      };
+
+      const update = () => {
+        const nextDistance = posts[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
+        if (!track.clientWidth || !nextDistance) return;
+        const nextCycleWidth = nextDistance * posts.length;
+        const nextRepeats = Math.ceil(track.clientWidth / nextCycleWidth) + 1;
+        if (nextDistance === distance && nextRepeats === repeats) return;
+
+        const index = distance ? Math.round((track.scrollLeft - origin) / distance) : 0;
+        const current = ((index % posts.length) + posts.length) % posts.length;
+        distance = nextDistance;
+        cycleWidth = nextCycleWidth;
+        repeats = nextRepeats;
+        origin = repeats * cycleWidth;
+
+        track.querySelectorAll("[data-featured-clone]").forEach((clone) => clone.remove());
+        const createCopies = () => {
+          const fragment = document.createDocumentFragment();
+          for (let repeat = 0; repeat < repeats; repeat++) {
+            for (const post of posts) {
+              const clone = post.cloneNode(true) as HTMLAnchorElement;
+              clone.dataset.featuredClone = "";
+              clone.setAttribute("aria-hidden", "true");
+              clone.tabIndex = -1;
+              fragment.append(clone);
+            }
+          }
+          return fragment;
+        };
+        track.prepend(createCopies());
+        track.append(createCopies());
+        track.scrollTo({ left: origin + current * distance, behavior: "instant" });
+        this.setAttribute("data-overflow", "");
+      };
+
+      this.observer = new ResizeObserver(update);
+      this.observer.observe(track);
+      update();
+    }
+
+    disconnectedCallback() {
+      this.observer?.disconnect();
+      window.clearTimeout(this.settleTimer);
+    }
+  }
+
+  if (!customElements.get("featured-carousel")) {
+    customElements.define("featured-carousel", FeaturedCarousel);
+  }
+</script>

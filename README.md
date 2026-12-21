@@ -22,7 +22,7 @@
 - [快速开始](#快速开始)
 - [常用脚本](#常用脚本)
 - [写文章](#写文章)
-  - [首页 Banner](#首页-banner)
+  - [首页一言](#首页一言)
   - [自定义指令](#自定义指令)
 - [悬浮音乐](#悬浮音乐)
 - [配置](#配置)
@@ -66,7 +66,7 @@
 - ⏱️ 字数统计、文章过期提醒
 
 **页面与组件**
-- 🏠 首页 Banner、顶部通知条、文章置顶
+- 🏠 首页一言、文章置顶
 - 🧭 侧边栏组件：个人资料、公告、运行时间、分类、标签、站点统计，可配置顺序与开关
 - 🎵 悬浮音乐播放器（唱片封面、播放列表、进度和音量控制，可展开收起，Swup 换页不中断）
 - 🏷️ 分类、标签、归档、RSS、站点地图
@@ -136,21 +136,15 @@ lang: ""
 ---
 ```
 
-### 首页 Banner
+### 首页一言
 
-首页 Banner 显示站点标题与副标题，图片由 `src/config/siteConfig.ts` 中的 `homeBanner.desktop` 和 `homeBanner.mobile` 配置。
-
-桌面端和移动端各配置一个静态壁纸路径。
+在 `src/config/siteConfig.ts` 中使用 `homeBanner.hitokoto` 控制首页一言。关闭后显示站点副标题 `subtitle`。
 
 ```ts
 homeBanner: {
-  desktop: "/assets/coverImage/9.webp",
-  mobile: "/assets/images/banner-mobile.webp",
+  hitokoto: true,
 },
 ```
-
-图片路径支持 `src/assets` 下相对于 `src` 的路径、以 `/` 开头的 public 路径或 HTTPS URL。
-
 
 ### 自定义指令
 
@@ -187,12 +181,11 @@ PDF 预览和视频播放默认关闭，使用对应指令时请在文章 frontm
 
 | 文件 | 内容 |
 | --- | --- |
-| `siteConfig.ts` | 站点信息、首页 Banner、主题色、悬浮按钮开关、文章 URL 模式、文章许可证信息、过期提醒阈值、页面开关、分页 |
+| `siteConfig.ts` | 站点信息、首页一言、主题色、悬浮按钮开关、文章 URL 模式、文章许可证信息、过期提醒阈值、页面开关、分页 |
 | `navBarConfig.ts` | 导航栏链接 |
 | `profileConfig.ts` | 头像、简介、社交链接 |
 | `sidebarConfig.ts` | 侧边栏组件顺序与开关 |
 | `announcementConfig.ts` | 侧边栏公告 |
-| `homeTopNoticeConfig.ts` | 首页顶部通知 |
 | `essaysConfig.ts` | 随笔页标题、简介及随笔列表 |
 | `commentConfig.ts` | 评论系统（Twikoo） |
 | `expressiveCodeConfig.ts` | 代码块主题 |

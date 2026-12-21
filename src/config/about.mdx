@@ -6,24 +6,7 @@ import { Icon } from "astro-icon/components";
 import { commentConfig, footerConfig, profileConfig, siteConfig } from "@/config";
 import { url as siteUrl } from "@/utils/navigation";
 
-<article class="about-page card-base" aria-labelledby="about-title">
-  <header class="mb-6 border-b border-(--juejin-border) pb-4">
-    <h1
-      id="about-title"
-      class="flex items-center gap-2.5 text-2xl font-bold text-(--juejin-text-primary)"
-    >
-      <Icon
-        name="material-symbols:person-outline-rounded"
-        class="size-7 shrink-0 text-(--primary)"
-        aria-hidden="true"
-      />
-      {props.title}
-    </h1>
-    <p class="mt-2 text-sm leading-relaxed text-(--juejin-text-secondary)">
-      {props.description}
-    </p>
-  </header>
-
+<article class="about-page card-base card-plain" aria-label={props.title}>
   <section class="about-section" aria-labelledby="profile-title">
     <h3 id="profile-title" class="section-heading">关于我</h3>
     <div class="profile-intro">

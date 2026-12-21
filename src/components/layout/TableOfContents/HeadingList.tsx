@@ -1,8 +1,7 @@
 /**
  * HeadingList Component
  *
- * Renders a heading level and recurses into every branch; collapsed branches stay mounted so
- * HeadingTreeItem can animate them open.
+ * Renders a heading level and recurses into every branch.
  */
 
 import type { Heading } from '@/utils/post/toc';

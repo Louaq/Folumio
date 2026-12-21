@@ -1,23 +1,73 @@
 ---
 // Adapted from cosZone/astro-koharu Social.astro. AGPL-3.0; see ../../../LICENSES/AGPL-3.0.txt.
 import { Icon } from "astro-icon/components";
+import type { ProfileLinkItem } from "@/types/config";
 import { url } from "@/utils/navigation";
 
 interface Props {
-	links: {
-		name: string;
-		icon: string;
-		color?: string;
-		href: string;
-		target?: "_blank";
-		rel: string;
-		skipSwup?: boolean;
-		isGitHub?: boolean;
-		encodedEmail?: string;
-	}[];
+	links: ProfileLinkItem[];
+	layout?: "grid" | "list";
 }
 
-const { links } = Astro.props;
+const { links: items, layout = "grid" } = Astro.props;
+/** 站内路径走 BASE_URL，外链/raw mailto 原样 */
+function resolveProfileHref(href?: string): string | undefined {
+	const h = href?.trim();
+	if (!h) return undefined;
+	if (/^https?:\/\//i.test(h) || h.startsWith("mailto:")) return h;
+	return url(h.startsWith("/") ? h : `/${h}`);
+}
+
+/** Swup 会按 HTML 取同站链接；rss.xml 等需整页打开，用默认的 data-no-swup 忽略规则 */
+function isNonHtmlInternalPath(profileUrl?: string): boolean {
+	const h = profileUrl?.trim();
+	if (!h || /^https?:\/\//i.test(h) || h.startsWith("mailto:")) return false;
+	const pathOnly = (h.split("?")[0] ?? "").split("#")[0] ?? "";
+	const normalized = pathOnly.startsWith("/") ? pathOnly : `/${pathOnly}`;
+	return normalized.toLowerCase().endsWith(".xml");
+}
+
+function isGithubLink(item: { url: string; icon?: string }): boolean {
+	return (
+		/github\.com/i.test(item.url) ||
+		(item.icon ?? "").toLowerCase().includes("github")
+	);
+}
+
+type SocialLink = ProfileLinkItem & {
+	href: string;
+	rel: string;
+	target?: "_blank";
+	isGitHub?: boolean;
+	skipSwup?: boolean;
+	encodedEmail?: string;
+};
+
+const links = items.map<SocialLink>((item) => {
+	if (item.url.startsWith("mailto:")) {
+		return {
+			...item,
+			href: "#",
+			rel: "me",
+			encodedEmail: Buffer.from(item.url.slice("mailto:".length)).toString("base64"),
+		};
+	}
+
+	const isGitHub = isGithubLink(item);
+	const isExternal = /^https?:/i.test(item.url);
+	const skipSwup = !isGitHub && !isExternal && isNonHtmlInternalPath(item.url);
+	const openInNewTab = isGitHub || isExternal || skipSwup;
+
+	return {
+		...item,
+		href: isGitHub ? item.url : (resolveProfileHref(item.url) ?? item.url),
+		target: openInNewTab ? ("_blank" as const) : undefined,
+		rel: openInNewTab ? "me noopener noreferrer" : "me",
+		isGitHub,
+		skipSwup,
+	};
+});
+
 const rows = Math.max(1, Math.ceil(links.length / 6));
 const columns = Math.ceil(links.length / rows);
 const openEmail = `
@@ -30,12 +80,12 @@ const openEmail = `
 ---
 
 {links.length > 0 && (
-  <div class="home-social" style={`--social-columns: ${columns}`}>
+  <div class:list={["home-social", { "social-list": layout === "list" }]} style={`--social-columns: ${columns}`}>
     {links.map((link) => (
       <div class="social-item">
         <a
           class="social-link"
-          style={link.color ? `--link-color: ${link.color}` : undefined}
+          style={layout === "grid" && link.color ? `--link-color: ${link.color}` : undefined}
           href={link.href}
           target={link.target}
           rel={link.rel}
@@ -54,8 +104,9 @@ const openEmail = `
           ) : (
             <Icon name={link.icon} class="social-icon" aria-hidden="true" />
           )}
+          {layout === "list" && <span>{link.name}</span>}
         </a>
-        <span class="social-tooltip" aria-hidden="true">{link.name}</span>
+        {layout === "grid" && <span class="social-tooltip" aria-hidden="true">{link.name}</span>}
       </div>
     ))}
   </div>
@@ -68,6 +119,37 @@ const openEmail = `
     justify-content: center;
     gap: 0.125rem;
     margin-top: 0.375rem;
+  }
+
+  .home-social.social-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .25rem;
+    margin: 0;
+  }
+
+  .social-list .social-link {
+    display: inline-flex;
+    aspect-ratio: auto;
+    gap: .35rem;
+    border-radius: 0;
+    color: inherit;
+    line-height: 1.6;
+  }
+
+  .social-list .social-link::before {
+    display: none;
+  }
+
+  .social-list .social-link:is(:hover, :focus-visible) {
+    color: var(--primary);
+  }
+
+  .social-list .social-icon {
+    width: .9rem;
+    height: .9rem;
+    flex: none;
   }
 
   .social-item { position: relative; }

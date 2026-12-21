@@ -42,7 +42,8 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content, headings } = await render(entry);
+const { Content, headings, remarkPluginFrontmatter } = await render(entry);
+const words = remarkPluginFrontmatter.words as number | undefined;
 
 
 const shareUrl = new URL(Astro.url.pathname, Astro.site).href;
@@ -98,6 +99,7 @@ const jsonLd = {
       tags={entry.data.tags}
       category={entry.data.category || undefined}
       id={entry.id}
+      words={words}
       hideUpdateDate={!siteConfig.showLastModified}
     />
   </div>
@@ -210,19 +212,13 @@ const jsonLd = {
         </button>
       </div>
     </div>
-    {entry.data.comment && <Comment plain={false} />}
+    {entry.data.comment && <Comment />}
   </div>
 </MainGridLayout>
 
 <style>
   .post-body {
-    --heading-scroll-margin: 8.5rem;
-  }
-
-  @media (min-width: 64rem) {
-    .post-body {
-      --heading-scroll-margin: 5rem;
-    }
+    --heading-scroll-margin: 1.5rem;
   }
 
   .post-body :global(.markdown-content :is(h1, h2, h3, h4, h5, h6)) {

@@ -1,7 +1,7 @@
 /**
  * TocContext
  *
- * Carries active/expanded state and the click handler to the heading tree, so
+ * Carries the active heading and the click handler to the heading tree, so
  * `HeadingList` and `HeadingTreeItem` read them directly instead of having them
  * threaded through every nesting level.
  */

@@ -7,7 +7,6 @@ export {
 	friendsPageConfig,
 	getEnabledFriendGroups,
 } from "./friendsConfig"; 
-export { getNormalizedHomeTopNoticeItems } from "./homeTopNoticeConfig"; 
 
 export { navBarConfig } from "./navBarConfig"; 
 export { profileConfig } from "./profileConfig"; 

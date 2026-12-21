@@ -1,15 +1,11 @@
 ---
 import { siteConfig } from "@/config/siteConfig";
-import BackToTop from "./BackToTop.astro";
-import BackToBottom from "./BackToBottom.astro";
 import FloatingMusic from "./FloatingMusic.astro";
 ---
 
 <div class="floating-controls-container">
   <slot />
   {siteConfig.floatingControls.music && <FloatingMusic />}
-  {siteConfig.floatingControls.backToTop && <BackToTop />}
-  {siteConfig.floatingControls.backToBottom && <BackToBottom />}
 </div>
 
 <style is:global>
@@ -70,7 +66,7 @@ import FloatingMusic from "./FloatingMusic.astro";
     align-items: flex-end; /* 右对齐 */
     pointer-events: none; /* 容器不阻挡点击 */
     
-    /* 默认桌面端位置 - 对应 BackToTop 的位置 */
+    /* 默认桌面端位置 */
     --floating-controls-right: 2rem;
     right: var(--floating-controls-right);
     bottom: 4rem;
@@ -89,9 +85,7 @@ import FloatingMusic from "./FloatingMusic.astro";
       --floating-controls-right: 0.75rem;
       bottom: 4rem;
     }
-    .floating-controls-container .floating-music,
-    .floating-controls-container #back-to-top-wrapper,
-    .floating-controls-container #back-to-bottom-wrapper {
+    .floating-controls-container .floating-music {
       display: none;
     }
   }

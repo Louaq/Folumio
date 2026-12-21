@@ -19,10 +19,6 @@ const className = Astro.props.class;
     {name && (
         <div class="widget-title mx-4 mt-4 mb-2 flex items-center justify-between text-lg font-bold text-neutral-900 dark:text-neutral-100">
             <span class="widget-name flex min-w-0 items-center gap-2">
-                <span class="flex shrink-0 gap-[3px]" aria-hidden="true">
-                    <span class="size-3 rounded-full bg-[#ffb638]"></span>
-                    <span class="size-3 rounded-full bg-[#ff6266]"></span>
-                </span>
                 <span class="truncate">{name}</span>
             </span>
             <slot name="title-icon" />

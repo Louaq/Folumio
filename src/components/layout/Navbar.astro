@@ -1,10 +1,10 @@
-﻿---
+---
 import { Icon } from "astro-icon/components";
 import ThemeSwitch from "@/components/controls/ThemeSwitch.astro";
 import SearchLazy from "@/components/controls/SearchLazy.astro";
-import { navBarConfig, siteConfig } from "@/config";
+import { footerConfig, navBarConfig, profileConfig, siteConfig } from "@/config";
 import { LinkPresets } from "@/constants/link-presets";
-import type { LinkPreset, NavBarLink, ResolvedNavBarLink } from "@/types/config";
+import { LinkPreset, type NavBarLink, type ResolvedNavBarLink } from "@/types/config";
 import { getActiveNavGroup, isHomePage, url } from "@/utils/navigation";
 import DropdownMenu from "./DropdownMenu.astro";
 import NavMenuPanel from "./NavMenuPanel.astro";
@@ -13,6 +13,7 @@ import RouteProgress from "./RouteProgress.astro";
 const className = Astro.props.class;
 
 const isHomePageCheck = isHomePage(Astro.url.pathname);
+const githubLink = profileConfig.links.find((link) => /^https:\/\/github\.com\//.test(link.url));
 
 function resolveLink(item: NavBarLink | LinkPreset): NavBarLink {
 	return typeof item === "number" ? LinkPresets[item] : item;
@@ -33,7 +34,7 @@ const activeGroup = getActiveNavGroup(Astro.url.pathname, links.map((link) => {
 }));
 ---
 <RouteProgress />
-<div id="navbar" class="z-50 top-app-bar--transparent" data-is-home={isHomePageCheck}>
+<div id="navbar" class="z-50" data-is-home={isHomePageCheck}>
     <div class:list={[
         className,
         "overflow-visible! relative h-16 w-full",
@@ -44,11 +45,11 @@ const activeGroup = getActiveNavGroup(Astro.url.pathname, links.map((link) => {
                 "navbar-row flex h-full w-full min-w-0 items-center gap-2 lg:gap-3 xl:gap-4",
             ]}
         >
-        <!-- 桌面端品牌，移动端使用折叠菜单 -->
+        <!-- 站点标识 -->
         <a
             href={url('/')}
             aria-label="Go to Home Page"
-            class="navbar-brand-link navbar-group max-lg:hidden"
+            class="navbar-brand-link navbar-group"
         >
             {siteConfig.navbar.logo?.enable && (
             <div class="flex min-w-0 flex-row items-center justify-center text-[16px] dark:text-white">
@@ -63,7 +64,8 @@ const activeGroup = getActiveNavGroup(Astro.url.pathname, links.map((link) => {
                                 )}
             </div>
             )}
-            <span>{siteConfig.title}</span>
+            {!siteConfig.navbar.logo?.enable && profileConfig.avatar && <img src={(/^https?:\/\//.test(profileConfig.avatar) ? profileConfig.avatar : url(profileConfig.avatar))} alt="" class="navbar-avatar" width="48" height="48" />}
+            <span class="navbar-brand-copy"><strong>{siteConfig.title}</strong><small>{siteConfig.subtitle || profileConfig.bio}</small></span>
         </a>
         <div
             class:list={[
@@ -77,9 +79,9 @@ const activeGroup = getActiveNavGroup(Astro.url.pathname, links.map((link) => {
             </div>
         </div>
 
-        <div class="navbar-group px-3 lg:hidden!">
-        <button aria-label="Menu" aria-controls="nav-menu-panel" aria-expanded="false" name="Nav Menu" class="navbar-util-no-hover btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 shrink-0" id="nav-menu-switch">
-            <Icon name="material-symbols:menu" class="text-[1.75rem]"></Icon>
+        <div class="navbar-group mobile-nav-controls lg:hidden!">
+        <button type="button" aria-label="导航菜单" aria-controls="nav-menu-panel" aria-expanded="false" class="navbar-util-no-hover" id="nav-menu-switch">
+            <Icon name="lucide:panel-left" aria-hidden="true" />
         </button>
         </div>
         <div class="navbar-tools navbar-group">
@@ -87,6 +89,21 @@ const activeGroup = getActiveNavGroup(Astro.url.pathname, links.map((link) => {
         {(siteConfig.themeColor.showModeSwitch ?? true) && (
             <ThemeSwitch />
         )}
+        </div>
+        <div class="navbar-quick-links hidden lg:flex">
+            <a href={url("/")} aria-label={LinkPresets[LinkPreset.Home].name}>
+                <Icon name="material-symbols:home-outline" />
+            </a>
+            {githubLink && (
+                <a href={githubLink.url} target="_blank" rel="noopener noreferrer" aria-label={githubLink.name}>
+                    <Icon name="ri:github-fill" />
+                </a>
+            )}
+            {footerConfig.navigation.filter((link) => link.icon).map((link) => (
+                <a href={link.external ? link.url : url(link.url)} aria-label={link.name} data-no-swup={link.noSwup ? true : undefined}>
+                    {link.icon && <Icon name={link.icon} />}
+                </a>
+            ))}
         </div>
         </div>
         </div>
@@ -150,15 +167,21 @@ function setupNavbarActiveSync() {
 
 function loadButtonScript() {
     const menuBtn = document.getElementById("nav-menu-switch");
+    const menuPanel = document.getElementById("nav-menu-panel");
 
-    // 面板在点击时再查询：避免按钮已存在但面板尚未挂载（或被 swup 替换）时绑定失效。
     if (menuBtn) {
-        menuBtn.onclick = function () {
-            document
-                .getElementById("nav-menu-panel")
-                ?.classList.toggle("float-panel-closed");
+        menuBtn.onclick = () => {
+            menuPanel?.classList.toggle("mobile-menu-closed");
         };
     }
+    document.addEventListener("swup:visit:start", () => {
+        menuPanel?.classList.add("mobile-menu-closed");
+    });
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", (event) => {
+        if (event.matches) {
+            menuPanel?.classList.add("mobile-menu-closed");
+        }
+    });
 }
 
 setupNavbarActiveSync();
