@@ -7,7 +7,7 @@ import { $isDrawerOpen } from "./TableOfContents/adapters";
 
 export function KoharuPostTOC({ title }: { title: string }) {
 	// Match the visibility breakpoint in PostPageTOC.astro.
-	const isVisible = useMediaQuery("(min-width: 90rem)");
+	const isVisible = useMediaQuery("(min-width: 64rem)");
 	const open = useStore($isDrawerOpen);
 	const toggle = useRef<HTMLButtonElement>(null);
 

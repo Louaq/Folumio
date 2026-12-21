@@ -244,11 +244,13 @@ export type WidgetComponentType =
 	| "categories"
 	| "tags"
 	| "stats"
-	| "runtime";
+	| "runtime"
+	| "toc";
 
 export type WidgetComponentConfig = {
 	type: WidgetComponentType; // 组件类型
 	enable: boolean; // 是否启用该组件
+	showPost: boolean; // 是否在文章详情页显示该组件
 	position: "top" | "sticky"; // 组件位置：top=固定在顶部，sticky=粘性定位（可滚动）
 	order?: number; // 组件显示顺序（数字越小越靠前）
 	class?: string; // CSS 类名，用于应用样式和动画

@@ -5,6 +5,7 @@ import Profile from "@/components/widget/Profile.astro";
 import SiteRuntime from "@/components/widget/SiteRuntime.astro";
 import SiteStats from "@/components/widget/SiteStats.astro";
 import Tags from "@/components/widget/Tags.astro";
+import PostPageTOC from "./PostPageTOC.astro";
 import type { WidgetComponentConfig } from "@/types/config";
 import {
 	getComponentStyle,
@@ -13,12 +14,16 @@ import {
 
 interface Props {
 	class?: string;
+	isPost?: boolean;
 }
 
-const { class: className } = Astro.props;
+const { class: className, isPost = false } = Astro.props;
 
-const topComponents = getComponentsByPosition("top");
-const stickyComponents = getComponentsByPosition("sticky");
+const isVisible = (component: WidgetComponentConfig) =>
+	isPost ? component.showPost : component.type !== "toc";
+
+const topComponents = getComponentsByPosition("top").filter(isVisible);
+const stickyComponents = getComponentsByPosition("sticky").filter(isVisible);
 
 const componentMap = {
 	profile: Profile,
@@ -27,6 +32,7 @@ const componentMap = {
 	tags: Tags,
 	stats: SiteStats,
 	runtime: SiteRuntime,
+	toc: PostPageTOC,
 };
 
 function renderComponent(
@@ -57,12 +63,12 @@ function renderComponent(
     )
   }
 
-  <!-- 组件组吸顶时避开固定导航栏，并保留 1rem 间距 -->
+  <!-- 组件组吸顶时避开固定导航栏，间距与侧边栏组件一致 -->
   {
     stickyComponents.length > 0 && (
       <div
         id="left-sidebar-sticky"
-        class="sticky top-[calc(var(--navbar-height)+1rem)] flex flex-col w-full gap-5 shrink-0"
+        class="sticky top-[calc(var(--navbar-height)+1.25rem)] flex flex-col w-full gap-5 shrink-0"
       >
         {stickyComponents.map((component, index) => {
           const { Component, props } = renderComponent(component, index);

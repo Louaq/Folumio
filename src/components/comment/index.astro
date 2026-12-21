@@ -4,12 +4,17 @@ import Key from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import Twikoo from "./Twikoo.astro";
 
+interface Props {
+  plain?: boolean;
+}
+
+const { plain = true } = Astro.props;
 let commentService: string = commentConfig?.type || "none";
 ---
 
 {
   commentService !== "none" && (
-    <div id="post-comments" class="card-base card-plain p-8 mb-6 relative overflow-hidden">
+    <div id="post-comments" class:list={["card-base p-8 mb-6 relative overflow-hidden", { "card-plain": plain }]}>
       <div class="relative z-10 mb-6">
         <div class="flex items-center gap-3 mb-2">
           <div class="w-1 h-6 bg-linear-to-b from-(--primary) to-transparent rounded-full"></div>

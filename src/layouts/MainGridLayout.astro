@@ -15,7 +15,6 @@ interface Props {
 	lang?: string;
 	setOGTypeArticle?: boolean;
 	postSlug?: string;
-	wideContent?: boolean;
 }
 
 const {
@@ -24,15 +23,12 @@ const {
 	lang,
 	setOGTypeArticle,
 	postSlug,
-	wideContent = false,
 } = Astro.props;
 
 const isPostPageCheck = postSlug !== undefined;
 const bannerMetadata = await Astro.slots.render("banner-metadata");
 
-const gridCols = isPostPageCheck
-	? "grid-cols-1"
-	: "grid-cols-1 lg:grid-cols-[17rem_minmax(0,1fr)]";
+const gridCols = "grid-cols-1 lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)]";
 
 const images = import.meta.glob<ImageMetadata>(
 	"/src/assets/**/*.{png,jpg,jpeg,webp,gif,avif,svg}",
@@ -164,34 +160,25 @@ const bannerSources = { desktop: desktop.src, mobile: mobile.src };
     </div>
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
     <div class="relative w-full max-w-(--page-width) mx-auto pointer-events-auto">
-        <div id="main-grid" class={`w-full left-0 right-0 grid ${gridCols} grid-rows-[auto_1fr_auto] lg:grid-rows-[auto] mx-auto gap-4 px-2 md:px-4 ${!showSidebarOnMobile ? 'mobile-no-sidebar' : ''}`}
+        <div id="main-grid" class={`w-full left-0 right-0 grid ${gridCols} grid-rows-[auto_1fr_auto] lg:grid-rows-[auto] mx-auto gap-4 px-2 md:px-4 ${!showSidebarOnMobile ? 'mobile-no-sidebar' : ''} ${isPostPageCheck ? 'onload-animation' : ''}`}
         >
             <div id="left-sidebar-wrapper" class="contents">
-                {!isPostPageCheck && (
-                    <LeftSideBar
-                        class="hidden lg:flex lg:flex-col lg:row-start-[var(--content-row)] lg:row-span-1 lg:col-start-1 lg:col-end-2 lg:self-stretch transition-swup-fade transition-main"
-                    />
-                )}
+                <LeftSideBar
+                    class="hidden lg:flex lg:flex-col lg:row-start-[var(--content-row)] lg:row-span-1 lg:col-start-1 lg:col-end-2 lg:self-stretch transition-swup-fade transition-main"
+                    isPost={isPostPageCheck}
+                />
             </div>
 
             {/* 主内容区 - 始终渲染，确保 Swup 容器存在 */}
             <main id="swup-container" class:list={[
                 "overflow-hidden w-full min-w-0 transition-swup-fade transition-main",
-                isPostPageCheck
-                    ? wideContent
-                        ? "max-w-none mx-auto"
-                        : "max-w-[calc(var(--page-width)-18rem)] mx-auto"
-                    : "lg:row-start-[var(--content-row)] lg:col-start-2 lg:col-end-3",
+                "lg:row-start-[var(--content-row)] lg:col-start-2 lg:col-end-3",
             ]}>
                 {/* 携带网格布局类名，用于JS更新父容器 */}
                 <div id="grid-class-carrier" data-grid-class={gridCols} data-banner-title={title || siteConfig.title} data-banner-description={description || siteConfig.subtitle} class="hidden"></div>
                 <template id="banner-metadata-template" set:html={bannerMetadata} />
                 <div id="content-wrapper" class:list={{ "onload-animation": !isPostPageCheck }}>
-                    {isPostPageCheck ? (
-                        <div class="post-content-layout">
-                            <div class="min-w-0"><slot /></div>
-                        </div>
-                    ) : <slot />}
+                    <slot />
                 </div>
             </main>
 
@@ -288,6 +275,7 @@ const bannerSources = { desktop: desktop.src, mobile: mobile.src };
   }
   #main-grid {
     --content-row: 1;
+    --sidebar-width: 17rem;
   }
 
   :root:not(.dark):has(body[data-page-type="post"]) {
@@ -298,16 +286,7 @@ const bannerSources = { desktop: desktop.src, mobile: mobile.src };
   }
 
   body[data-page-type="post"] #swup-container {
-    grid-column: 1 / -1;
-    max-width: calc(var(--page-width) - 18rem);
-    margin-inline: auto;
     overflow: clip;
-  }
-
-  @media (min-width: 90rem) {
-    body[data-page-type="post"] #swup-container {
-      overflow: visible;
-    }
   }
 
 </style>

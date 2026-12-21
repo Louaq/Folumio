@@ -23,9 +23,22 @@ const setup = () => {
 	navigationBound = true;
 	// Swup restores positions after replacing content, including history visits.
 	history.scrollRestoration = "manual";
-	window.swup.findPlugin(
-		"SwupScrollPlugin",
-	).options.animateScroll.betweenPages = false;
+	const scrollPlugin = window.swup.findPlugin("SwupScrollPlugin");
+	scrollPlugin.options.animateScroll.betweenPages = false;
+	// Keep Swup's history scroll cache across document reloads.
+	const scrollCacheKey = "folumio:history-scroll";
+	const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
+	if (navigation.type === "reload") {
+		scrollPlugin.cachedScrollPositions = JSON.parse(
+			sessionStorage.getItem(scrollCacheKey) || "{}",
+		);
+	}
+	window.addEventListener("pagehide", () => {
+		sessionStorage.setItem(
+			scrollCacheKey,
+			JSON.stringify(scrollPlugin.cachedScrollPositions),
+		);
+	});
 	let scrollStarted = false;
 	let visitActive = false;
 	let finishTimer: number | undefined;
@@ -119,7 +132,7 @@ const setup = () => {
 		// Swup animates both columns; first-load animations must not run again.
 		document
 			.querySelectorAll(
-				"#left-sidebar .onload-animation, #swup-container .onload-animation",
+				"#main-grid.onload-animation, #left-sidebar .onload-animation, #swup-container .onload-animation",
 			)
 			.forEach((element) => element.classList.remove("onload-animation"));
 		document.documentElement.classList.remove("is-reload");

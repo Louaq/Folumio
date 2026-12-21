@@ -8,6 +8,8 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			type: "profile",
 			// 是否启用该组件
 			enable: true,
+			// 是否在文章详情页显示
+			showPost: true,
 			// 组件显示顺序（数字越小越靠前）
 			order: 1,
 			// 组件位置
@@ -22,6 +24,7 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			type: "announcement",
 			// 是否启用该组件
 			enable: true,
+			showPost: false,
 			// 组件显示顺序
 			order: 2,
 			// 组件位置
@@ -36,6 +39,7 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			type: "runtime",
 			// 是否启用该组件
 			enable: true,
+			showPost: false,
 			// 组件显示顺序
 			order: 3,
 			// 组件位置
@@ -50,6 +54,7 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			type: "categories",
 			// 是否启用该组件
 			enable: true,
+			showPost: false,
 			// 组件显示顺序
 			order: 4,
 			// 组件位置
@@ -64,11 +69,22 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 				collapseThreshold: 20,
 			},
 		},
+		{
+			// 组件类型：文章目录组件（仅在文章详情页显示）
+			type: "toc",
+			enable: true,
+			showPost: true,
+			order: 5,
+			position: "sticky",
+			class: "onload-animation",
+			animationDelay: 0,
+		},
 		// {
 		// 	//组件类型：标签组件
 		// 	type: "tags",
 		// 	//是否启用该组件
 		// 	enable: true,
+		// 	showPost: false,
 		// 	//组件显示顺序
 		// 	order: 4,
 		// 	//组件位置

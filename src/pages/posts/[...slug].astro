@@ -11,7 +11,6 @@ import { getFileDirFromPath, getResolvedPostPath } from "@utils/navigation";
 import { Icon } from "astro-icon/components";
 import qrcode from "qrcode-generator";
 import PostMetadata from "@/components/layout/PostMeta.astro";
-import PostPageTOC from "@/components/layout/PostPageTOC.astro";
 import PostSharePoster from "@/components/layout/PostSharePoster.astro";
 import PostStaleNoticeBanner from "@/components/layout/PostStaleNoticeBanner.astro";
 import { profileConfig } from "@/config/profileConfig";
@@ -101,15 +100,13 @@ const jsonLd = {
       hideUpdateDate={!siteConfig.showLastModified}
     />
   </div>
-  <div
-    class="flex flex-col w-full relative"
-  >
+  <div class="flex flex-col gap-4 w-full min-w-0 relative">
     <div
       id="post-container"
       data-pdf={entry.data.pdf ? "true" : undefined}
       data-video={entry.data.video ? "true" : undefined}
       class:list={[
-        "z-10 px-6 md:px-9 pt-6 pb-4 relative w-full ",
+        "card-base z-10 px-6 md:px-9 pt-6 pb-4 relative w-full ",
         {},
       ]}
     >
@@ -124,14 +121,11 @@ const jsonLd = {
       )}
 
 
-      <div class="post-reading-layout">
-        <PostPageTOC />
-        <article class="post-body">
-          <Markdown class="mb-6 markdown-content onload-animation">
-            <Content />
-          </Markdown>
-        </article>
-      </div>
+      <article class="post-body">
+        <Markdown class="mb-6 markdown-content onload-animation">
+          <Content />
+        </Markdown>
+      </article>
       
 
       {
@@ -215,20 +209,16 @@ const jsonLd = {
         </button>
       </div>
     </div>
-    {entry.data.comment && <Comment />}
+    {entry.data.comment && <Comment plain={false} />}
   </div>
 </MainGridLayout>
 
 <style>
-  .post-reading-layout {
-    position: relative;
-  }
-
   .post-body {
     --heading-scroll-margin: 8.5rem;
   }
 
-  @media (min-width: 90rem) {
+  @media (min-width: 64rem) {
     .post-body {
       --heading-scroll-margin: 5rem;
     }
@@ -236,28 +226,6 @@ const jsonLd = {
 
   .post-body :global(.markdown-content :is(h1, h2, h3, h4, h5, h6)) {
     scroll-margin-top: var(--heading-scroll-margin);
-  }
-
-  #post-container :global(.onload-animation) {
-    animation: none;
-    opacity: 1;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    #post-container {
-      animation: post-content-enter 600ms cubic-bezier(0.22, 1, 0.36, 1) 100ms backwards;
-    }
-  }
-
-  @keyframes post-content-enter {
-    from {
-      opacity: 0;
-      transform: translateY(32px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 
   #post-container :global(.post-share-surface::backdrop) {

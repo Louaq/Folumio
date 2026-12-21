@@ -5,7 +5,7 @@
   --content-delay: 30ms;
 
   --radius-lg: 0.5rem;
-  --navbar-height: 4.5rem;  /* 导航栏高度，与 Navbar.astro 中 h-[4.5rem] 保持一致 */
+  --navbar-height: 4rem;  /* 导航栏高度，与 Navbar.astro 中 h-16 保持一致 */
 
   --juejin-primary: var(--theme-color);
   --juejin-primary-active: color-mix(in oklch, var(--theme-color) 85%, black);
