@@ -24,9 +24,10 @@ import { useMemo, useSyncExternalStore } from "react";
  * Hook for media query matching
  *
  * @param query - Media query string (e.g., "(max-width: 768px)")
+ * @param serverMatches - Initial match value before client hydration
  * @returns Whether the media query matches
  */
-export function useMediaQuery(query: string): boolean {
+export function useMediaQuery(query: string, serverMatches = false): boolean {
 	// Reuse the live query and subscription across unrelated renders and snapshot reads.
 	const store = useMemo(() => {
 		const mediaQuery =
@@ -45,6 +46,6 @@ export function useMediaQuery(query: string): boolean {
 	return useSyncExternalStore(
 		store.subscribe,
 		store.getSnapshot,
-		() => false, // SSR snapshot - always false to avoid hydration mismatch
+		() => serverMatches,
 	);
 }

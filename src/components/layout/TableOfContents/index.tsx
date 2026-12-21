@@ -6,6 +6,7 @@
  */
 
 import { useTocController } from '@/utils/post/useTocController';
+import type { MarkdownHeading } from 'astro';
 import { useTranslation } from './adapters';
 import { HeadingList } from './HeadingList';
 import { TocProvider } from './TocContext';
@@ -17,9 +18,9 @@ import { TocGlide } from './TocGlide';
  * Main container for the table of contents. Manages heading state and
  * delegates rendering to HeadingList sub-component.
  */
-export function TableOfContents() {
+export function TableOfContents({ initialHeadings }: { initialHeadings: MarkdownHeading[] }) {
   const { t } = useTranslation();
-  const { headings, toc, subscribeFrame } = useTocController();
+  const { headings, toc, subscribeFrame } = useTocController(initialHeadings);
 
   // Empty state
   if (headings.length === 0) {

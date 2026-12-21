@@ -95,6 +95,7 @@ function createTocGlide(nav: HTMLElement, parts: TocGlideParts): TocGlideControl
     svg?.setAttribute('width', String(nav.clientWidth));
     // An absolute SVG must not keep its previous height in the scroller's overflow.
     svg?.setAttribute('height', String(ribbon.pointAt(ribbon.length).y));
+    nav.setAttribute('data-toc-measured', '');
   };
 
   const visibleRow = () => {

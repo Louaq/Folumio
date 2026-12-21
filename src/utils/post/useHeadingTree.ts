@@ -6,11 +6,12 @@
  *
  * @example
  * ```tsx
- * const headings = useHeadingTree();
+ * const headings = useHeadingTree(initialHeadings);
  * ```
  */
 
-import { buildHeadingTree, type Heading } from './toc';
+import { buildHeadingTree, flattenHeadings, type Heading } from './toc';
+import type { MarkdownHeading } from 'astro';
 import { useEffect, useState } from 'react';
 
 /** Every heading level inside the article, excluding link preview cards */
@@ -31,8 +32,15 @@ function fallbackId(text: string, index: number): string {
  * Hook to build the heading tree from article content.
  * Rebuilds on page navigation.
  */
-export function useHeadingTree(): Heading[] {
-  const [headings, setHeadings] = useState<Heading[]>([]);
+export function useHeadingTree(initialHeadings: MarkdownHeading[]): Heading[] {
+  const [headings, setHeadings] = useState<Heading[]>(() =>
+    buildHeadingTree(initialHeadings.map(({ slug, text, depth }) => ({
+      id: slug,
+      // Astro collects heading text after the permalink '#' has been appended.
+      text: text.replace(/#$/, ''),
+      level: depth,
+    }))),
+  );
 
   useEffect(() => {
     const buildTree = () => {
@@ -48,18 +56,24 @@ export function useHeadingTree(): Heading[] {
         return;
       }
 
-      setHeadings(
-        buildHeadingTree(
-          elements.map((element, index) => {
-            const text = Array.from(element.childNodes)
-              .filter((node) => !(node instanceof HTMLAnchorElement && node.classList.contains('anchor')))
-              .map((node) => node.textContent)
-              .join('');
-            if (!element.id) element.id = fallbackId(text, index);
-            return { id: element.id, text, level: parseInt(element.tagName.substring(1), 10) };
-          }),
-        ),
-      );
+      const flat = elements.map((element, index) => {
+        const text = Array.from(element.childNodes)
+          .filter((node) => !(node instanceof HTMLAnchorElement && node.classList.contains('anchor')))
+          .map((node) => node.textContent)
+          .join('');
+        if (!element.id) element.id = fallbackId(text, index);
+        return { id: element.id, text, level: parseInt(element.tagName.substring(1), 10) };
+      });
+      setHeadings((previous) => {
+        const previousFlat = flattenHeadings(previous);
+        if (
+          previousFlat.length === flat.length &&
+          previousFlat.every((heading, index) =>
+            heading.id === flat[index].id && heading.text === flat[index].text && heading.level === flat[index].level,
+          )
+        ) return previous;
+        return buildHeadingTree(flat);
+      });
     };
 
     buildTree();

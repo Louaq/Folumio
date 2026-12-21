@@ -6,6 +6,7 @@ import SiteRuntime from "@/components/widget/SiteRuntime.astro";
 import SiteStats from "@/components/widget/SiteStats.astro";
 import Tags from "@/components/widget/Tags.astro";
 import PostPageTOC from "./PostPageTOC.astro";
+import type { MarkdownHeading } from "astro";
 import type { WidgetComponentConfig } from "@/types/config";
 import {
 	getComponentStyle,
@@ -15,9 +16,10 @@ import {
 interface Props {
 	class?: string;
 	isPost?: boolean;
+	postHeadings?: MarkdownHeading[];
 }
 
-const { class: className, isPost = false } = Astro.props;
+const { class: className, isPost = false, postHeadings = [] } = Astro.props;
 
 const isVisible = (component: WidgetComponentConfig) =>
 	isPost ? component.showPost : component.type !== "toc";
@@ -45,6 +47,7 @@ function renderComponent(
 			class: component.class ?? "",
 			style: getComponentStyle(component, index),
 			...component.customProps,
+			...(component.type === "toc" ? { headings: postHeadings } : {}),
 		},
 	};
 }

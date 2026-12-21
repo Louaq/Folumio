@@ -25,23 +25,37 @@ const setup = () => {
 	history.scrollRestoration = "manual";
 	const scrollPlugin = window.swup.findPlugin("SwupScrollPlugin");
 	scrollPlugin.options.animateScroll.betweenPages = false;
-	// Keep Swup's history scroll cache across document reloads.
-	const scrollCacheKey = "folumio:history-scroll";
-	const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
-	if (navigation.type === "reload") {
-		scrollPlugin.cachedScrollPositions = JSON.parse(
-			sessionStorage.getItem(scrollCacheKey) || "{}",
-		);
-	}
-	window.addEventListener("pagehide", () => {
-		sessionStorage.setItem(
-			scrollCacheKey,
-			JSON.stringify(scrollPlugin.cachedScrollPositions),
-		);
-	});
+	sessionStorage.removeItem("folumio:history-scroll");
 	let scrollStarted = false;
 	let visitActive = false;
 	let finishTimer: number | undefined;
+	// Store scroll positions on the corresponding browser history entry.
+	function saveHistoryScroll() {
+		const url = window.swup.currentPageUrl;
+		scrollPlugin.cacheScrollPositions(url);
+		history.replaceState(
+			{
+				...history.state,
+				folumioScroll: scrollPlugin.getCachedScrollPositions(url),
+			},
+			"",
+		);
+	}
+	window.addEventListener("scrollend", () => {
+		if (!visitActive) saveHistoryScroll();
+	});
+	window.addEventListener("pagehide", () => {
+		if (!visitActive) saveHistoryScroll();
+	});
+	window.swup.hooks.before(
+		"content:scroll",
+		(visit: { history: { popstate: boolean }; to: { url: string } }) => {
+			if (visit.history.popstate && history.state?.folumioScroll) {
+				const cacheKey = window.swup.resolveUrl(visit.to.url);
+				scrollPlugin.cachedScrollPositions[cacheKey] = history.state.folumioScroll;
+			}
+		},
+	);
 	function finishVisit() {
 		if (!visitActive) return;
 		visitActive = false;
@@ -74,6 +88,7 @@ const setup = () => {
 			to: { hash: string };
 			scroll: { reset: boolean; target?: string | false };
 		}) => {
+			if (!visit.history.popstate) saveHistoryScroll();
 			window.clearTimeout(finishTimer);
 			visitActive = true;
 			scrollStarted = false;

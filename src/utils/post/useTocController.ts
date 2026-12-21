@@ -7,12 +7,13 @@
  *
  * @example
  * ```tsx
- * const { headings, toc } = useTocController();
+ * const { headings, toc } = useTocController(initialHeadings);
  * return <TocProvider value={toc}><HeadingList headings={headings} /></TocProvider>;
  * ```
  */
 
 import type { Heading, TocContextValue } from './toc';
+import type { MarkdownHeading } from 'astro';
 import { useMemo } from 'react';
 import { useExpandedState } from './useExpandedState';
 import { useHeadingClickHandler } from './useHeadingClickHandler';
@@ -27,8 +28,8 @@ export interface UseTocControllerReturn {
   subscribeFrame: ReadingProgress['subscribeFrame'];
 }
 
-export function useTocController(): UseTocControllerReturn {
-  const headings = useHeadingTree();
+export function useTocController(initialHeadings: MarkdownHeading[]): UseTocControllerReturn {
+  const headings = useHeadingTree(initialHeadings);
   const { flat, activeIndex, subscribeFrame } = useReadingProgress(headings);
   const activeId = flat[activeIndex]?.id ?? '';
   const { expandedIds, revealTo } = useExpandedState({ headings, activeId });

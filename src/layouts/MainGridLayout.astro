@@ -4,7 +4,7 @@ import Footer from "@components/layout/Footer.astro";
 import LeftSideBar from "@components/layout/LeftSideBar.astro";
 import Navbar from "@components/layout/Navbar.astro";
 import HomeBanner from "@components/layout/HomeBanner.astro";
-import type { ImageMetadata } from "astro";
+import type { ImageMetadata, MarkdownHeading } from "astro";
 import { siteConfig } from "@/config";
 import { showSidebarOnMobile } from "@/utils/widget-manager";
 import Layout from "./Layout.astro";
@@ -15,6 +15,7 @@ interface Props {
 	lang?: string;
 	setOGTypeArticle?: boolean;
 	postSlug?: string;
+	postHeadings?: MarkdownHeading[];
 }
 
 const {
@@ -23,6 +24,7 @@ const {
 	lang,
 	setOGTypeArticle,
 	postSlug,
+	postHeadings,
 } = Astro.props;
 
 const isPostPageCheck = postSlug !== undefined;
@@ -166,6 +168,7 @@ const bannerSources = { desktop: desktop.src, mobile: mobile.src };
                 <LeftSideBar
                     class="hidden lg:flex lg:flex-col lg:row-start-[var(--content-row)] lg:row-span-1 lg:col-start-1 lg:col-end-2 lg:self-stretch transition-swup-fade transition-main"
                     isPost={isPostPageCheck}
+                    postHeadings={postHeadings}
                 />
             </div>
 

@@ -1,13 +1,14 @@
 import { useStore } from "@nanostores/react";
 import { useEffect, useRef } from "react";
+import type { MarkdownHeading } from "astro";
 import { warmBlocksBeforeElement } from "@/utils/post/rendering";
 import { useMediaQuery } from "@/utils/useMediaQuery";
 import { TableOfContents } from "./TableOfContents";
 import { $isDrawerOpen } from "./TableOfContents/adapters";
 
-export function KoharuPostTOC({ title }: { title: string }) {
+export function KoharuPostTOC({ title, headings }: { title: string; headings: MarkdownHeading[] }) {
 	// Match the visibility breakpoint in PostPageTOC.astro.
-	const isVisible = useMediaQuery("(min-width: 64rem)");
+	const isVisible = useMediaQuery("(min-width: 64rem)", true);
 	const open = useStore($isDrawerOpen);
 	const toggle = useRef<HTMLButtonElement>(null);
 
@@ -41,7 +42,7 @@ export function KoharuPostTOC({ title }: { title: string }) {
 					}
 				}}
 			>
-				{isVisible && <TableOfContents />}
+				{isVisible && <TableOfContents initialHeadings={headings} />}
 			</div>
 		</>
 	);

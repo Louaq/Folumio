@@ -4,26 +4,29 @@ import WidgetLayout from "@/components/common/WidgetLayout.astro";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { KoharuPostTOC } from "./KoharuPostTOC";
+import type { MarkdownHeading } from "astro";
 
 const title = i18n(I18nKey.tableOfContents);
 
 interface Props {
 	class?: string;
 	style?: string;
+	headings?: MarkdownHeading[];
 }
 
-const { class: className, style } = Astro.props;
+const { class: className, style, headings = [] } = Astro.props;
 ---
 
 <aside class:list={["koharu-toc-wrap koharu-toc", className]} style={style} aria-label={title} data-no-swup>
   <WidgetLayout name={title} id="post-toc" class="block">
-    <KoharuPostTOC client:load title={title} />
+    <KoharuPostTOC client:load title={title} headings={headings} />
   </WidgetLayout>
 </aside>
 
 <style>
 .koharu-toc {
   --sider-surface: var(--card-bg);
+  --toc-thread-color: color-mix(in oklab, var(--primary) 25%, transparent);
   --gradient-shoka-button-start: color-mix(in oklab, var(--primary) 45%, var(--sider-surface));
   --gradient-shoka-button-end: var(--primary);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -73,10 +76,6 @@ const { class: className, style } = Astro.props;
 
 .koharu-toc :global(.silk-heading-link:focus-visible::after) {
   box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--primary) 50%, transparent);
-}
-
-.koharu-toc :global(.toc-ribbon-thread) {
-  stroke: color-mix(in oklab, var(--primary) 25%, transparent);
 }
 
 .koharu-toc :global(.toc-wash) {

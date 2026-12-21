@@ -176,6 +176,18 @@
   pointer-events: none;
 }
 
+.toc-silk-container:not([data-toc-measured]) > .heading-tree-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: -0.25rem;
+  left: var(--toc-x);
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: var(--toc-thread-color);
+  pointer-events: none;
+}
+
 /* The read stretch is the same thread dyed, so both strokes share one width. */
 .toc-ribbon-thread,
 .toc-ribbon-tail {
@@ -186,7 +198,7 @@
 }
 
 .toc-ribbon-thread {
-  stroke: hsl(var(--primary) / 0.2);
+  stroke: var(--toc-thread-color);
 }
 
 .toc-ribbon-tail {
