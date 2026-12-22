@@ -12,7 +12,7 @@ export const essaysConfig: {
 } = {
 	title: "随笔",
 	description: "记录日常的片刻与想法。",
-	cover: "/assets/coverImage/3.webp",
+	cover: "https://ss1.tupinayun.cn/autoupload/pzwl0/20261212/sEPp/0X0/968c7a.jpg.webp",
 	items: [
 		{
 			date: "2026-12-13",
