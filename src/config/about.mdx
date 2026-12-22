@@ -53,7 +53,7 @@ import { url as siteUrl } from "@/utils/navigation";
     </h3>
     <p><strong>让知识慢慢积累。</strong> {props.startDate && `始于 ${props.startDate}，`}每一篇都是探索的足迹。</p>
     <ul class="article-list">
-      {footerConfig.poweredBy.map(({ name, url }) => (
+      {footerConfig.information.poweredBy.map(({ name, url }) => (
         <li>
           <a href={url}>{name}</a>
         </li>

@@ -109,7 +109,7 @@
   }
 }
 
-@media (max-width: 1023px) {
+@media (width < 1024px) {
   #scheme-switch.theme-switch {
     width: 6.1rem;
     height: 2rem;

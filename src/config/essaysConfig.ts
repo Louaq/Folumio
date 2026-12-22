@@ -12,7 +12,7 @@ export const essaysConfig: {
 } = {
 	title: "随笔",
 	description: "记录日常的片刻与想法。",
-	cover: "/assets/coverImage/11.webp",
+	cover: "/assets/coverImage/3.webp",
 	items: [
 		{
 			date: "2026-12-13",

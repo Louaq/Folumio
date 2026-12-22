@@ -67,6 +67,7 @@ const featuredPosts = page.currentPage === 1 ? page.data.filter((entry) => entry
   class FeaturedCarousel extends HTMLElement {
     private observer?: ResizeObserver;
     private settleTimer = 0;
+    private autoplayTimer = 0;
 
     connectedCallback() {
       const track = this.querySelector<HTMLElement>(".featured-track")!;
@@ -109,7 +110,10 @@ const featuredPosts = page.currentPage === 1 ? page.data.filter((entry) => entry
       };
       track.onscroll = () => {
         window.clearTimeout(this.settleTimer);
-        this.settleTimer = window.setTimeout(normalize, 100);
+        this.settleTimer = window.setTimeout(() => {
+          this.settleTimer = 0;
+          normalize();
+        }, 100);
       };
 
       const update = () => {
@@ -149,11 +153,28 @@ const featuredPosts = page.currentPage === 1 ? page.data.filter((entry) => entry
       this.observer = new ResizeObserver(update);
       this.observer.observe(track);
       update();
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const canHover = window.matchMedia("(hover: hover)");
+      this.autoplayTimer = window.setInterval(() => {
+        if (
+          !distance ||
+          document.hidden ||
+          reducedMotion.matches ||
+          this.settleTimer ||
+          (canHover.matches && this.matches(":hover")) ||
+          this.matches(":active") ||
+          this.querySelector(":focus-visible")
+        ) return;
+        step(1);
+      }, 4000);
     }
 
     disconnectedCallback() {
       this.observer?.disconnect();
       window.clearTimeout(this.settleTimer);
+      window.clearInterval(this.autoplayTimer);
+      this.settleTimer = 0;
     }
   }
 

@@ -88,7 +88,6 @@ const fullDate = new Intl.DateTimeFormat(locale, {
 
 	.essays-list {
 		display: grid;
-		gap: 1rem;
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -96,10 +95,11 @@ const fullDate = new Intl.DateTimeFormat(locale, {
 
 	.essay-item {
 		min-width: 0;
-		border: 1px solid var(--line-divider);
-		border-radius: var(--radius-large);
-		background: var(--card-bg);
-		padding: 1rem;
+		padding: 1.25rem 0;
+	}
+
+	.essay-item + .essay-item {
+		border-top: 1px solid var(--line-divider);
 	}
 
 	.essay-item :global(.essay-avatar) {
@@ -180,7 +180,7 @@ const fullDate = new Intl.DateTimeFormat(locale, {
 
 	@media (max-width: 640px) {
 		.essay-item {
-			padding: .75rem;
+			padding: 1rem 0;
 		}
 
 		.essay-item :global(.essay-avatar) {

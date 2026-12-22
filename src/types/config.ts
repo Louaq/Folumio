@@ -189,25 +189,31 @@ export type FontConfig = {
 };
 
 export type FooterConfig = {
-	copyright: { name: string; url: string };
-	poweredBy: { name: string; url: string }[];
-	navigation: {
-		name: string;
-		url: string;
-		external?: boolean;
-		icon?: string;
-		noSwup?: boolean;
-	}[];
-	friendLinks: {
-		name: string;
-		url: string;
-		icon?: string;
-	}[];
-	visitorCount?: {
-		enable: boolean; // 是否在页脚显示访客计数
-		apiUrl?: string; // 统计接口地址（Vercount，接口与不蒜子兼容）
-		showSitePv?: boolean; // 显示全站访问量（PV）
-		showSiteUv?: boolean; // 显示全站访客数（UV）
+	explore: {
+		title: string;
+		links: {
+			name: string;
+			url: string;
+			external?: boolean;
+			icon?: string;
+			noSwup?: boolean;
+			showInNavbar?: boolean; // 同时显示在导航栏快捷链接中
+		}[];
+	};
+	social: {
+		title: string;
+		links: ProfileLinkItem[];
+	};
+	information: {
+		title: string;
+		poweredBy: { name: string; url: string }[];
+		visitorCount?: {
+			enable: boolean; // 是否在页脚显示访客计数
+			apiUrl?: string; // 统计接口地址（Vercount）
+			showSitePv?: boolean; // 显示全站访问量（PV）
+			showSiteUv?: boolean; // 显示全站访客数（UV）
+		};
+		copyright: { name: string; url: string };
 	};
 };
 

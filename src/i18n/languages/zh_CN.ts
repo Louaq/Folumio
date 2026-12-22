@@ -117,7 +117,7 @@ export const zh_CN: Translation = {
 	[Key.musicClosePanel]: "关闭面板",
 
 	// 页脚访客计数
-	[Key.visitorSitePv]: "总访问量",
-	[Key.visitorSiteUv]: "总访客数",
+	[Key.visitorSitePv]: "访问量",
+	[Key.visitorSiteUv]: "访客数",
 
 };

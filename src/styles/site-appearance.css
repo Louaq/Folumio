@@ -356,7 +356,7 @@ body[data-page-type="home"] #home-banner-wrapper .banner-stage__copy p {
   }
 }
 
-@media (max-width: 1023px) {
+@media (width < 1024px) {
   #top-row {
     position: relative;
     inset: auto;
@@ -460,10 +460,14 @@ body[data-page-type="home"] #home-banner-wrapper .banner-stage__copy p {
 
   #navbar {
     --mobile-nav-width: min(85vw, 320px);
-    --mobile-nav-motion: .3s cubic-bezier(0.4, 0, 0.2, 1);
+    --mobile-nav-motion: 0s;
     --mobile-nav-translation: calc(-1 * var(--mobile-nav-width));
     --mobile-nav-visibility: hidden;
     --mobile-nav-events: none;
+  }
+
+  #navbar.mobile-nav-animated {
+    --mobile-nav-motion: .3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   #navbar:has(#nav-menu-panel:not(.mobile-menu-closed)) {
@@ -874,7 +878,7 @@ body[data-page-type="home"] #home-banner-wrapper .banner-stage__copy p {
   color: var(--primary);
 }
 
-@media (max-width: 1023px) {
+@media (width < 1024px) {
   .site-banner-layout > .footer {
     padding-inline: 1rem;
     padding-bottom: 3rem;

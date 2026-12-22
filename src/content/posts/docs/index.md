@@ -339,7 +339,7 @@ themeColor: {
 
 - `navBarConfig.ts` 管理顶部导航。站内页面可使用 `LinkPreset`。预设定义在 `src/constants/link-presets.ts`，中文标签在 `src/i18n/languages/zh_CN.ts`。
 - 添加站外链接时在导航项中填写 `name`、`url` 和 `external: true`。站内路径保持项目的末尾斜杠风格。
-- `profileConfig.ts` 管理个人卡片，包含头像、简介与社交入口；`footerConfig.ts` 管理页脚版权、导航、友链和访客统计。
+- `profileConfig.ts` 管理个人卡片，包含头像、简介与社交入口；`footerConfig.ts` 按 `explore`、`social`、`information` 分别配置探索、社交和信息三栏，版权信息在 `information.copyright`。探索链接中的 `showInNavbar` 控制导航栏快捷入口。
 - `sidebarConfig.ts` 的 `components` 列表可设置小组件的 `enable`、`order` 和 `position`。文章详情页不显示侧边栏。
 - `floatingControls.music` 控制悬浮音乐按钮。
 
@@ -548,7 +548,7 @@ audioQuality: "standard",
 
 ### 访客统计
 
-访客统计在 `footerConfig.ts` 中配置 `visitorCount`，使用 Vercount 接口。更换域名后检查统计归属，再决定是否显示站点 PV 和 UV。
+访客统计在 `footerConfig.ts` 中配置 `information.visitorCount`，使用 Vercount 接口。更换域名后检查统计归属，再决定是否显示站点 PV 和 UV。
 
 ## 6. 部署与故障排查
 

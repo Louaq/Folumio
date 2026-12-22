@@ -98,7 +98,7 @@ const activeGroup = getActiveNavGroup(Astro.url.pathname, links.map((link) => {
                     <Icon name="ri:github-fill" />
                 </a>
             )}
-            {footerConfig.navigation.filter((link) => link.icon).map((link) => (
+            {footerConfig.explore.links.filter((link) => link.showInNavbar && link.icon).map((link) => (
                 <a href={link.external ? link.url : url(link.url)} aria-label={link.name} data-no-swup={link.noSwup ? true : undefined}>
                     {link.icon && <Icon name={link.icon} />}
                 </a>
@@ -165,21 +165,22 @@ function setupNavbarActiveSync() {
 }
 
 function loadButtonScript() {
+    const navbar = document.getElementById("navbar")!;
     const menuBtn = document.getElementById("nav-menu-switch");
     const menuPanel = document.getElementById("nav-menu-panel");
 
     if (menuBtn) {
         menuBtn.onclick = () => {
+            navbar.classList.add("mobile-nav-animated");
             menuPanel?.classList.toggle("mobile-menu-closed");
         };
     }
     document.addEventListener("swup:visit:start", () => {
         menuPanel?.classList.add("mobile-menu-closed");
     });
-    window.matchMedia("(min-width: 1024px)").addEventListener("change", (event) => {
-        if (event.matches) {
-            menuPanel?.classList.add("mobile-menu-closed");
-        }
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", () => {
+        navbar.classList.remove("mobile-nav-animated");
+        menuPanel?.classList.add("mobile-menu-closed");
     });
 }
 

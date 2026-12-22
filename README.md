@@ -190,7 +190,7 @@ PDF 预览和视频播放默认关闭，使用对应指令时请在文章 frontm
 | `commentConfig.ts` | 评论系统（Twikoo） |
 | `expressiveCodeConfig.ts` | 代码块主题 |
 | `fontConfig.ts` | 字体 |
-| `footerConfig.ts` | 页脚版权、导航、友链及访问统计 |
+| `footerConfig.ts` | 探索、社交、信息三栏及页脚版权 |
 | `friendsConfig.ts` | 友链 |
 | `watchlist/` | 追番 / 观影清单数据（动画、电影、剧集） |
 

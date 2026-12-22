@@ -44,6 +44,24 @@ html.to-pagination :is(#home-banner-wrapper, #left-sidebar, .footer) {
     }
 }
 
+@keyframes navbar-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* A single entry animation keeps the responsive navbar groups in sync. */
+#navbar {
+    animation: 200ms navbar-fade-in cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+
+html.is-reload #navbar {
+    animation: none;
+}
+
+html.is-reload:not(.is-restoring-scroll) #navbar {
+    animation: var(--reload-animation-duration) navbar-fade-in cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+
 /* Main components */
 .onload-animation {
     opacity: 0;
@@ -70,9 +88,6 @@ html.is-reload .onload-animation {
     animation: none;
     opacity: 1;
 }
-#navbar {
-    animation-delay: 0ms
-}
 #sidebar {
     animation-delay: 100ms
 }
@@ -91,6 +106,8 @@ html.is-reload .onload-animation {
 
 /* Respect the visitor's motion preference. */
 @media (prefers-reduced-motion: reduce) {
+    #navbar,
+    html.is-reload:not(.is-restoring-scroll) #navbar { animation: none; }
     html.is-reload:not(.is-restoring-scroll) :is(#main-grid, .footer, .floating-controls-container) { animation: none; }
     html.is-changing .transition-swup-fade { transition-duration: 1ms; }
     html.is-animating .transition-swup-fade { transform: none; }

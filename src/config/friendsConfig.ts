@@ -71,11 +71,19 @@ const friendGroups: FriendGroup[] = [
 				enabled: true, // 是否启用
 			},
 			{
+				title: "纸鹿摸鱼处",
+				imgurl: "https://www.zhilu.site/api/avatar.png",
+				siteurl: "https://blog.zhilu.site/",
+				desc: "纸鹿至麓不知路，支炉制露不止漉。",
+				weight: 99, // 权重，数字越大排序越靠前
+				enabled: true, // 是否启用
+			},
+			{
 				title: "最美博客",
 				imgurl: "https://s41.ax1x.com/2026/02/28/peSMkwt.png",
 				siteurl: "https://poetize.cn/",
 				desc: "这是一个 Vue2 Vue3 与 SpringBoot 结合的产物",
-				weight: 99,
+				weight: 98,
 				enabled: true,
 			},
 			{
@@ -83,7 +91,7 @@ const friendGroups: FriendGroup[] = [
 				imgurl: "https://q1.qlogo.cn/g?b=qq&nk=3311118881&s=640",
 				siteurl: "https://liuyuyang.net",
 				desc: "记录所学知识，缩短和大神的差距！",
-				weight: 98,
+				weight: 97,
 				enabled: true,
 			},
 			{
@@ -91,7 +99,7 @@ const friendGroups: FriendGroup[] = [
 				imgurl: "https://www.chichu.chat/blog-icon.svg",
 				siteurl: "https://www.chichu.chat/",
 				desc: "一名造价筑基期的折腾散修",
-				weight: 97,
+				weight: 96,
 				enabled: true,
 			},
 			{
@@ -99,7 +107,7 @@ const friendGroups: FriendGroup[] = [
 				imgurl: "https://blog.cosine.ren/favicon.ico",
 				siteurl: "https://blog.cosine.ren/",
 				desc: "愿热情永存，愿热爱不灭，愿生活无憾",
-				weight: 96,
+				weight: 95,
 				enabled: true,
 			},
 			{
@@ -107,7 +115,7 @@ const friendGroups: FriendGroup[] = [
 				imgurl: "https://mandarava23.top/_astro/avatar.D8Zsjm0d_Z2sV6F3.webp",
 				siteurl: "https://mandarava23.top/",
 				desc: "There is no end in learning",
-				weight: 95,
+				weight: 94,
 				enabled: true,
 			},
 		],
