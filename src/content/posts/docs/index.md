@@ -98,10 +98,10 @@ pinned: false
 下面用主题自带的封面图演示正文插图。方括号内填写能说明画面的替代文本，圆括号内填写图片路径。
 
 ```markdown
-![](/assets/coverImage/3.webp)
+![](https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/h9iD/0X0/11.webp/webp)
 ```
 
-![](/assets/coverImage/3.webp)
+![](https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/h9iD/0X0/11.webp/webp)
 
 点击图片可以打开大图预览，预览窗口会显示替代文本。若希望正文中也显示图注，可在图片下方另写一行说明。
 
