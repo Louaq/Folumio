@@ -14,7 +14,6 @@ const [posts, tags, categories] = await Promise.all([
 ]);
 const title = i18n(I18nKey.about);
 const startDate = siteConfig.siteStartDate;
-const words = frontmatter.words;
 const statistics = [
 	`${posts.length} 篇文章`,
 	`${tags.length} 个标签`,
@@ -36,8 +35,6 @@ const contactLinks = profileConfig.links
 	<About
 		title={title}
 		startDate={startDate}
-		words={words}
-		readingMinutes={Math.ceil(words / 300)}
 		statistics={statistics}
 		contactLinks={contactLinks}
 	/>
@@ -45,14 +42,12 @@ const contactLinks = profileConfig.links
 
 <style is:global>
 	.about-page.card-base {
-		--about-inset: clamp(1.25rem, 3.5vw, 2rem);
-		padding: 1.75rem var(--about-inset);
+		padding: 1.75rem 0;
 		border: 0;
 		border-radius: 0.875rem;
 		color: var(--deep-text);
 		line-height: 1.8;
 
-		.article-header h2,
 		.section-heading {
 			color: var(--primary);
 			font-size: 1.5rem;
@@ -60,32 +55,10 @@ const contactLinks = profileConfig.links
 			line-height: 1.35;
 		}
 
-		.article-meta,
-		.article-footer {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: 0.35rem 1rem;
-			color: var(--content-meta);
-			font-size: 0.875rem;
-		}
-
-		.article-meta {
-			margin-top: 0.65rem;
-		}
-
-		.article-meta li,
 		.profile-intro {
 			display: flex;
 			align-items: center;
 			gap: 0.65rem;
-		}
-
-		.article-meta svg,
-		.article-footer svg {
-			flex: none;
-			color: var(--primary);
-			font-size: 1rem;
 		}
 
 		.about-section {
@@ -97,14 +70,8 @@ const contactLinks = profileConfig.links
 		}
 
 		.section-heading {
-			margin: 0 0 1.15rem calc(-1 * var(--about-inset));
-			padding: 0.35rem 0 0.35rem calc(var(--about-inset) - 0.375rem);
-		}
-
-		.section-heading svg {
-			display: inline-block;
-			margin-inline-end: 0.25rem;
-			vertical-align: -0.12em;
+			margin: 0 0 1.15rem;
+			padding: 0.35rem 0;
 		}
 
 		.profile-intro img {
@@ -158,12 +125,6 @@ const contactLinks = profileConfig.links
 
 		a:hover {
 			text-decoration-color: currentColor;
-		}
-
-		.article-footer {
-			margin-top: 1.75rem;
-			padding-top: 1rem;
-			border-top: 1px solid var(--line-divider);
 		}
 
 		@media (max-width: 480px) {

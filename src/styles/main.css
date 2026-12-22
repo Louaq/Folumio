@@ -69,13 +69,6 @@
   }
 }
 
-@utility float-panel-closed {
-  @apply -translate-y-1 opacity-0 pointer-events-none;
-  & * {
-    @apply pointer-events-none;
-  }
-}
-
 @utility btn-plain {
   @apply relative flex items-center justify-center bg-none
         text-black/75 hover:text-(--primary) dark:text-white/75 dark:hover:text-(--primary);
@@ -97,11 +90,6 @@
 
 @utility current-theme-btn {
   @apply bg-(--btn-plain-bg-hover) text-(--primary);
-}
-
-@utility btn-regular {
-  @apply flex items-center justify-center bg-(--btn-regular-bg) hover:bg-(--btn-regular-bg-hover) active:bg-(--btn-regular-bg-active)
-        text-(--btn-content) dark:text-white/75;
 }
 
 @utility text-90 {
@@ -242,10 +230,6 @@ body {
   border-color: transparent !important;
   box-shadow: none !important;
 }
-.btn-regular {
-  border-radius: 8px !important;
-  font-weight: 500;
-}
 a {
   text-decoration: none;
 }
@@ -345,10 +329,6 @@ a {
   letter-spacing: 0;
 }
 
-.widget .announcement {
-  font-size: 0.875rem;
-}
-
 footer {
   color: var(--juejin-text-tertiary);
   font-size: 0.875rem;
@@ -374,14 +354,4 @@ input[type="search"] {
 
 #post-cover {
   border-radius: var(--radius-large) !important;
-}
-
-#main-grid {
-  gap: 12px !important;
-}
-
-@media (min-width: 1280px) {
-  #main-grid {
-    gap: 16px !important;
-  }
 }

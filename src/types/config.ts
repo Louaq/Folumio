@@ -191,7 +191,6 @@ export type FontConfig = {
 export type FooterConfig = {
 	copyright: { name: string; url: string };
 	poweredBy: { name: string; url: string }[];
-	support: { name: string; url: string; image: string };
 	navigation: {
 		name: string;
 		url: string;
@@ -203,10 +202,6 @@ export type FooterConfig = {
 		name: string;
 		url: string;
 		icon?: string;
-		image: string;
-		alt: string;
-		width: number;
-		height: number;
 	}[];
 	visitorCount?: {
 		enable: boolean; // 是否在页脚显示访客计数
@@ -224,6 +219,7 @@ export type WidgetComponentType =
 	| "tags"
 	| "stats"
 	| "runtime"
+	| "tencentCloud"
 	| "toc";
 
 export type WidgetComponentConfig = {

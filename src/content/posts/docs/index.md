@@ -339,7 +339,7 @@ themeColor: {
 
 - `navBarConfig.ts` 管理顶部导航。站内页面可使用 `LinkPreset`。预设定义在 `src/constants/link-presets.ts`，中文标签在 `src/i18n/languages/zh_CN.ts`。
 - 添加站外链接时在导航项中填写 `name`、`url` 和 `external: true`。站内路径保持项目的末尾斜杠风格。
-- `profileConfig.ts` 管理个人卡片，包含头像、简介与社交入口；`footerConfig.ts` 管理页脚版权、导航、支持方、友链和访客统计。
+- `profileConfig.ts` 管理个人卡片，包含头像、简介与社交入口；`footerConfig.ts` 管理页脚版权、导航、友链和访客统计。
 - `sidebarConfig.ts` 的 `components` 列表可设置小组件的 `enable`、`order` 和 `position`。文章详情页不显示侧边栏。
 - `floatingControls.music` 控制悬浮音乐按钮。
 
@@ -425,12 +425,11 @@ export const profileConfig: ProfileConfig = {
   cover: "/assets/images/watch-example.webp",
   status: "watching",
   rating: 8,
-  episodes: { current: 3, total: 12 },
   enabled: true,
 },
 ```
 
-状态支持 `watching`、`completed` 和 `plan_to_watch`。评分范围为 1–10；进度、日期和置顶都可选。只有配置有效封面的示例才适合长期保留。
+状态支持 `watching`、`completed` 和 `plan_to_watch`。评分范围为 1–10；日期和置顶都可选。只有配置有效封面的示例才适合长期保留。
 
 ### 公告展示位置
 

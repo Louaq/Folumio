@@ -7,7 +7,6 @@
 
 /* 可点击放大的图片指针 */
 .custom-md img,
-#post-cover img,
-.moment-images img {
+#post-cover img {
 	cursor: zoom-in;
 }

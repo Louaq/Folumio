@@ -2,7 +2,6 @@
 description: "了解本站作者的研究方向和建站记录。"
 ---
 
-import { Icon } from "astro-icon/components";
 import { commentConfig, footerConfig, profileConfig, siteConfig } from "@/config";
 import { url as siteUrl } from "@/utils/navigation";
 
@@ -59,7 +58,6 @@ import { url as siteUrl } from "@/utils/navigation";
           <a href={url}>{name}</a>
         </li>
       ))}
-      <li>站点支持 <a href={footerConfig.support.url}>{footerConfig.support.name}</a></li>
       {commentConfig.type === "twikoo" && <li>评论系统 <span>Twikoo</span></li>}
       {siteConfig.license.enable && (
         <li>内容许可 <a href={siteConfig.license.url}>{siteConfig.license.name}</a></li>

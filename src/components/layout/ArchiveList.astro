@@ -42,11 +42,11 @@ function formatTags(tagList: string[]) {
 const labelSingular = i18n(I18nKey.postCount);
 const labelPlural = i18n(I18nKey.postsCount);
 ---
-	<div class="card-base card-plain px-8 py-6" id="archive-list"
+	<div class="py-6" id="archive-list"
 		data-label-singular={labelSingular} data-label-plural={labelPlural}>
 		{groups.map((group, index) => (
 			<details class="archive-year-group" data-year={group.year} open={index === 0}>
-				<summary class="archive-year-summary flex flex-row w-full items-center h-15 -mx-2 px-2 rounded-lg cursor-pointer select-none transition-[background-color] duration-150">
+				<summary class="archive-year-summary flex flex-row w-full items-center h-15 rounded-lg cursor-pointer select-none transition-[background-color] duration-150">
 					<div class="w-[15%] md:w-[10%] text-2xl font-bold text-right text-75">
 						{group.year}
 					</div>

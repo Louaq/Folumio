@@ -11,7 +11,6 @@ export const watchlistConfig: WatchlistConfig = {
 		sortBy: "date",
 		sortOrder: "desc",
 		showRating: true,
-		showProgress: true,
 	},
 };
 

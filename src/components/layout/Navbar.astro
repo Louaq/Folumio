@@ -5,14 +5,13 @@ import SearchLazy from "@/components/controls/SearchLazy.astro";
 import { footerConfig, navBarConfig, profileConfig, siteConfig } from "@/config";
 import { LinkPresets } from "@/constants/link-presets";
 import { LinkPreset, type NavBarLink, type ResolvedNavBarLink } from "@/types/config";
-import { getActiveNavGroup, isHomePage, url } from "@/utils/navigation";
+import { getActiveNavGroup, url } from "@/utils/navigation";
 import DropdownMenu from "./DropdownMenu.astro";
 import NavMenuPanel from "./NavMenuPanel.astro";
 import RouteProgress from "./RouteProgress.astro";
 
 const className = Astro.props.class;
 
-const isHomePageCheck = isHomePage(Astro.url.pathname);
 const githubLink = profileConfig.links.find((link) => /^https:\/\/github\.com\//.test(link.url));
 
 function resolveLink(item: NavBarLink | LinkPreset): NavBarLink {
@@ -34,7 +33,7 @@ const activeGroup = getActiveNavGroup(Astro.url.pathname, links.map((link) => {
 }));
 ---
 <RouteProgress />
-<div id="navbar" class="z-50" data-is-home={isHomePageCheck}>
+<div id="navbar" class="z-50">
     <div class:list={[
         className,
         "overflow-visible! relative h-16 w-full",

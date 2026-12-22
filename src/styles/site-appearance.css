@@ -818,7 +818,7 @@ body[data-page-type="home"] #home-banner-wrapper .banner-stage__copy p {
   background: transparent !important;
   border: none;
   box-shadow: none !important;
-  padding: 0 .45rem 1.5rem;
+  padding: 0 0 1.5rem;
 }
 
 #post-container .custom-md {

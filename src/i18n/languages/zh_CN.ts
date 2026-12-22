@@ -7,8 +7,6 @@ export const zh_CN: Translation = {
 	[Key.archive]: "归档",
 	[Key.articles]: "文章",
 	[Key.search]: "搜索",
-	[Key.searchKbdSelect]: "选择",
-	[Key.searchKbdSwitch]: "切换",
 	[Key.searchNoResults]: "找不到相关结果。",
 	[Key.searchLoading]: "正在搜索...",
 
@@ -74,7 +72,6 @@ export const zh_CN: Translation = {
 	[Key.notFoundDescription]: "抱歉，您访问的页面不存在或已被移动。",
 	[Key.backToHome]: "返回首页",
 
-	[Key.rss]: "RSS 订阅",
 	[Key.rssCopyLink]: "复制链接",
 
 	//最后编辑时间卡片
@@ -88,20 +85,12 @@ export const zh_CN: Translation = {
 	// 置顶
 	[Key.pinned]: "置顶",
 
-	// 壁纸模式
-
-	// 横幅设置
-
 	// 站点统计
 	[Key.siteStats]: "博客统计",
-	[Key.siteStatsPostCount]: "文章",
-	[Key.siteStatsCategoryCount]: "分类",
-	[Key.siteStatsTagCount]: "标签",
 	[Key.siteStatsTotalWords]: "总字数",
 	[Key.siteStatsRunningDays]: "运营时长",
 	[Key.siteStatsLastUpdate]: "上次更新",
 	[Key.siteStatsDaysAgo]: "{days}天前",
-	[Key.siteStatsDays]: "{days} 天",
 	[Key.today]: "今天",
 
 	// 站点运行时间
@@ -110,7 +99,6 @@ export const zh_CN: Translation = {
 	[Key.siteRuntimeUnitYear]: "年",
 	[Key.siteRuntimeUnitMonth]: "月",
 
-	[Key.music]: "音乐",
 	// Player messages adapted from astro-koharu (AGPL-3.0).
 	[Key.musicPlay]: "播放",
 	[Key.musicPause]: "暂停",
@@ -132,7 +120,4 @@ export const zh_CN: Translation = {
 	[Key.visitorSitePv]: "总访问量",
 	[Key.visitorSiteUv]: "总访客数",
 
-	// 代码块折叠配置
-	[Key.codeCollapsibleExpanded]: "代码块已展开",
-	[Key.codeCollapsibleCollapsed]: "代码块已折叠",
 };

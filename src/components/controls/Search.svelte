@@ -13,8 +13,6 @@ export interface SearchLabels {
 	search: string;
 	searchLoading: string;
 	searchNoResults: string;
-	searchKbdSelect: string;
-	searchKbdSwitch: string;
 	announcementClose: string;
 }
 
@@ -60,7 +58,6 @@ let prevScrollLock: {
 const hitsPerPage = 20;
 let page = $state(0);
 let nbHits = $state(0);
-let nbPages = $state(0);
 let hasMore = $state(false);
 let isLoadingMore = $state(false);
 let requestSeq = 0;
@@ -134,7 +131,6 @@ const openModal = async () => {
 	activeIndex = -1;
 	page = 0;
 	nbHits = 0;
-	nbPages = 0;
 	hasMore = false;
 	isLoadingMore = false;
 };
@@ -150,7 +146,6 @@ const finishCloseModal = () => {
 	activeIndex = -1;
 	page = 0;
 	nbHits = 0;
-	nbPages = 0;
 	hasMore = false;
 	isLoadingMore = false;
 	unlockScroll();
@@ -255,7 +250,6 @@ const doSearch = async (keyword: string, opts?: { reset?: boolean }) => {
 		isSearching = false;
 		page = 0;
 		nbHits = 0;
-		nbPages = 0;
 		hasMore = false;
 		isLoadingMore = false;
 		return;
@@ -266,7 +260,6 @@ const doSearch = async (keyword: string, opts?: { reset?: boolean }) => {
 		results = [];
 		activeIndex = -1;
 		nbHits = 0;
-		nbPages = 0;
 		hasMore = false;
 		isLoadingMore = false;
 	}
@@ -280,7 +273,6 @@ const doSearch = async (keyword: string, opts?: { reset?: boolean }) => {
 		if (currentReq !== requestSeq) return;
 
 		nbHits = total;
-		nbPages = Math.ceil(nbHits / hitsPerPage) || 0;
 		hasMore = (page + 1) * hitsPerPage < nbHits;
 
 		results = hits;
@@ -292,7 +284,6 @@ const doSearch = async (keyword: string, opts?: { reset?: boolean }) => {
 		activeIndex = -1;
 		page = 0;
 		nbHits = 0;
-		nbPages = 0;
 		hasMore = false;
 	} finally {
 		if (currentReq === requestSeq) isSearching = false;
@@ -314,7 +305,6 @@ const loadMore = async () => {
 
 		page = nextPage;
 		nbHits = total || nbHits;
-		nbPages = Math.ceil(nbHits / hitsPerPage) || 0;
 		hasMore = (nextPage + 1) * hitsPerPage < nbHits;
 
 		// 追加并去重（按 url）

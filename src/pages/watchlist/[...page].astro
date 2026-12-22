@@ -81,7 +81,7 @@ const statusColor = {
 >
 	<div class="watchlist-page">
 		<PageCover cover={watchlistConfig.cover} title={i18n(I18nKey.watchlistTitle)} description={i18n(I18nKey.watchlistSubtitle)} />
-		<div class="watchlist-shell card-base card-plain">
+		<div class="watchlist-shell">
 			{watchlistConfig.display.showRating && (
 				<p class="mb-4 text-sm text-(--juejin-text-secondary)">{i18n(I18nKey.watchlistRatingNote)}</p>
 			)}
@@ -157,7 +157,6 @@ const statusColor = {
 <style>
 	.watchlist-page {
 		width: 100%;
-		padding: 0 .45rem;
 	}
 
 	.watchlist-shell {

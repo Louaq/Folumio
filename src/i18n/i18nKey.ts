@@ -4,8 +4,6 @@ enum I18nKey {
 	archive = "archive",
 	articles = "articles",
 	search = "search",
-	searchKbdSelect = "searchKbdSelect",
-	searchKbdSwitch = "searchKbdSwitch",
 	searchNoResults = "searchNoResults",
 	searchLoading = "searchLoading",
 
@@ -77,13 +75,11 @@ enum I18nKey {
 	notFoundDescription = "notFoundDescription",
 	backToHome = "backToHome",
 
-	rss = "rss",
 	rssCopyLink = "rssCopyLink",
 
 	//最后编辑时间卡片
 	lastModifiedDaysAgo = "lastModifiedDaysAgo",
 	lastModifiedOutdated = "lastModifiedOutdated",
-	/** 与首页通告条一致：加粗前缀 + 正文一行 */
 	lastModifiedNoticeTitle = "lastModifiedNoticeTitle",
 
 	// 访问量统计
@@ -94,14 +90,10 @@ enum I18nKey {
 
 	// 站点统计
 	siteStats = "siteStats",
-	siteStatsPostCount = "siteStatsPostCount",
-	siteStatsCategoryCount = "siteStatsCategoryCount",
-	siteStatsTagCount = "siteStatsTagCount",
 	siteStatsTotalWords = "siteStatsTotalWords",
 	siteStatsRunningDays = "siteStatsRunningDays",
 	siteStatsLastUpdate = "siteStatsLastUpdate",
 	siteStatsDaysAgo = "siteStatsDaysAgo",
-	siteStatsDays = "siteStatsDays",
 	today = "today",
 
 	// 站点运行时间
@@ -111,7 +103,6 @@ enum I18nKey {
 	siteRuntimeUnitMonth = "siteRuntimeUnitMonth",
 
 	// 音乐播放器
-	music = "music",
 	musicPlay = "musicPlay",
 	musicPause = "musicPause",
 	musicMute = "musicMute",
@@ -131,10 +122,6 @@ enum I18nKey {
 	// 页脚访客计数
 	visitorSitePv = "visitorSitePv",
 	visitorSiteUv = "visitorSiteUv",
-
-	// 代码块折叠
-	codeCollapsibleExpanded = "codeCollapsibleExpanded",
-	codeCollapsibleCollapsed = "codeCollapsibleCollapsed",
 
 }
 

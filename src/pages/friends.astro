@@ -31,7 +31,7 @@ const description =
 ---
 
 <MainGridLayout title={title} description={description}>
-	<div class="card-base card-plain px-3 py-5 sm:px-4">
+	<div class="py-5">
 		{friendGroupList.map((group) => <GroupSection group={group} />)}
 
 		{friendsPageConfig.showCustomContent !== false && (

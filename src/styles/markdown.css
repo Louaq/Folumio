@@ -5,7 +5,7 @@
   border-radius: 4px !important;
 }
 
-.custom-md a:not(.btn-regular):not(.btn-card):not(.btn-plain) {
+.custom-md a:not(.btn-plain) {
   color: var(--juejin-primary);
   text-decoration: none;
 }

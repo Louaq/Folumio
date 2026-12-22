@@ -8,7 +8,5 @@ import { getArchivePostsList } from "@/utils/content-utils";
 const posts = await getArchivePostsList();
 ---
 <MainGridLayout title={i18n(I18nKey.archive)}>
-	<div class="card-base card-plain">
-		<ArchiveList posts={posts} />
-	</div>
+	<ArchiveList posts={posts} />
 </MainGridLayout>

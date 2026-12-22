@@ -182,10 +182,6 @@ const setup = () => {
 				? "post"
 				: "page";
 
-		document.body.classList.toggle("lg:is-home", isHomePageCheck);
-		document
-			.getElementById("navbar")
-			?.setAttribute("data-is-home", String(isHomePageCheck));
 		updateHomeBannerDescription(toPathname);
 
 		const carrier = document.getElementById("grid-class-carrier")!;

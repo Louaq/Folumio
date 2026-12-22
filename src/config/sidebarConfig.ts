@@ -77,6 +77,13 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			},
 		},
 		{
+			type: "tencentCloud",
+			enable: true,
+			showPost: false,
+			order: 5,
+			position: "top",
+		},
+		{
 			// 组件类型：文章目录组件（仅在文章详情页显示）
 			type: "toc",
 			enable: true,

@@ -8,7 +8,6 @@
   --navbar-height: 4rem;  /* 导航栏高度，与 Navbar.astro 中 h-16 保持一致 */
 
   --juejin-primary: var(--theme-color);
-  --juejin-primary-active: color-mix(in oklch, var(--theme-color) 85%, black);
   --juejin-text-primary: #202124;
   --juejin-text-secondary: #66696e;
   --juejin-text-tertiary: #85888c;
@@ -20,12 +19,10 @@
   --primary: var(--juejin-primary);
   --page-bg: var(--juejin-bg-page);
   --card-bg: var(--juejin-bg-card);
-  --card-bg-transparent: var(--card-bg);
 
   --btn-content: var(--juejin-primary);
   --btn-regular-bg: var(--juejin-tag-bg);
   --btn-regular-bg-hover: #e9eaec;
-  --btn-regular-bg-active: #dcdee0;
 
   --btn-plain-bg-hover: color-mix(in oklch, var(--primary) 10%, transparent);
   --btn-plain-bg-active: color-mix(in oklch, var(--primary) 16%, transparent);
@@ -56,10 +53,8 @@
   --juejin-border-hover: rgba(255, 255, 255, 0.22);
   --juejin-tag-bg: #2c2e33;
 
-  --card-bg-transparent: var(--card-bg);
 
   --btn-regular-bg-hover: #383841;
-  --btn-regular-bg-active: #43434d;
 
   --btn-plain-bg-hover: color-mix(in oklch, var(--primary) 14%, transparent);
   --btn-plain-bg-active: color-mix(in oklch, var(--primary) 20%, transparent);
