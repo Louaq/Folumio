@@ -215,7 +215,7 @@
   width: auto;
   position: relative;
   justify-content: center;
-  font-size: 14px !important;
+  font-size: 16px !important;
   font-weight: 700 !important;
   white-space: nowrap;
   border-radius: 4px !important;
@@ -278,7 +278,7 @@
   height: 2.15rem;
   padding-inline: 2.4rem .65rem !important;
   border-radius: 7px !important;
-  font-size: .85rem !important;
+  font-size: 16px !important;
   font-weight: 400 !important;
   color: var(--content-meta) !important;
 }

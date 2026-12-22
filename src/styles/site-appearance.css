@@ -140,9 +140,13 @@ body[data-page-type="home"] #home-banner-wrapper .banner-stage__copy p {
   line-height: 1.5;
 }
 
+.navbar-brand-copy strong {
+  font-size: 24px;
+}
+
 .navbar-brand-copy small {
   color: var(--content-meta);
-  font-size: .8rem;
+  font-size: .85rem;
   font-weight: 400;
   overflow: hidden;
   text-overflow: ellipsis;
