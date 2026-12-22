@@ -340,7 +340,7 @@ themeColor: {
 
 - `navBarConfig.ts` 管理顶部导航。站内页面可使用 `LinkPreset`。预设定义在 `src/constants/link-presets.ts`，中文标签在 `src/i18n/languages/zh_CN.ts`。
 - 添加站外链接时在导航项中填写 `name`、`url` 和 `external: true`。站内路径保持项目的末尾斜杠风格。
-- `profileConfig.ts` 管理个人卡片，包含头像、简介与社交入口；`footerConfig.ts` 按 `explore`、`social`、`information` 分别配置探索、社交和信息三栏，版权信息在 `information.copyright`。探索链接中的 `showInNavbar` 控制导航栏快捷入口。
+- `profileConfig.ts` 管理个人卡片，包含头像、简介与社交入口，其中 `quickLinks` 控制导航栏底部的快捷图标；`footerConfig.ts` 配置页脚的探索、随机友链、信息及版权。`friends.count` 控制随机展示的友链数量，默认从 `friendsConfig.ts` 中随机选取两个已启用的站点。
 - `sidebarConfig.ts` 的 `components` 列表可设置小组件的 `enable`、`order` 和 `position`。文章详情页不显示侧边栏。
 - `floatingControls.music` 控制悬浮音乐按钮。
 
@@ -351,9 +351,10 @@ export const profileConfig: ProfileConfig = {
   name: "山间笔记",
   avatar: "/assets/images/my-avatar.webp",
   bio: "记录写作与实验",
-  links: [
-    { name: "GitHub", icon: "/assets/images/github.svg", url: "https://github.com/your-name" },
-    { name: "RSS", icon: "/assets/images/rss.svg", url: "/rss.xml" },
+  quickLinks: [
+    { name: "GitHub", icon: "ri:github-fill", url: "https://github.com/your-name", external: true },
+    { name: "RSS 订阅", icon: "lucide:rss", url: "/rss.xml", noSwup: true },
+    { name: "站点地图", icon: "lucide:map", url: "/sitemap.xml", noSwup: true },
   ],
 };
 ```

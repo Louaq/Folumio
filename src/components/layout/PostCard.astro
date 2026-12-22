@@ -2,11 +2,11 @@
 import type { CollectionEntry } from "astro:content";
 import { Icon } from "astro-icon/components";
 import CoverImage from "@/components/common/CoverImage.astro";
-import { siteConfig } from "@/config";
+import { categoryConfig, siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { getCategoryUrl, getPostRenderMetadata } from "@/utils/content-utils";
-import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import { formatDateMonthDay, formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { getFileDirFromPath } from "@/utils/navigation";
 
 interface Props {
@@ -39,6 +39,7 @@ const {
 } = Astro.props;
 const className = Astro.props.class;
 const coverLoading = index === 0 ? "eager" : "lazy";
+const categoryAppearance = category ? categoryConfig[category.trim()] : undefined;
 
 const remarkPluginFrontmatter = await getPostRenderMetadata(entry);
 const basePath = getFileDirFromPath(entry.filePath || "");
@@ -46,16 +47,6 @@ const words = remarkPluginFrontmatter.words as number | undefined;
 const excerpt = description || remarkPluginFrontmatter.excerpt;
 const wordLabel =
 	words === 1 ? i18n(I18nKey.wordCount) : i18n(I18nKey.wordsCount);
-
-const currentYear = new Date().getUTCFullYear();
-function formatCardDate(date: Date): string {
-	return new Intl.DateTimeFormat("zh-CN", {
-		year: date.getUTCFullYear() === currentYear ? undefined : "2-digit",
-		month: "long",
-		day: "numeric",
-		timeZone: "UTC",
-	}).format(date);
-}
 
 const updatedDate = siteConfig.showLastModified && updated
 	&& formatDateToYYYYMMDD(updated) !== formatDateToYYYYMMDD(published)
@@ -92,14 +83,14 @@ const updatedDate = siteConfig.showLastModified && updated
     {excerpt && <div class="hero-card-desc line-clamp-3 text-left">{excerpt}</div>}
 
     <div class="hero-card-meta">
-      <span class="hero-card-meta-item" title={formatDateToYYYYMMDD(published)}>
+      <span class="hero-card-meta-item">
         <Icon name="lucide:pencil-line" class="hero-card-meta-icon" aria-hidden="true" />
-        <time datetime={formatDateToYYYYMMDD(published)}>{formatCardDate(published)}</time>
+        <time datetime={published.toISOString()}>{formatDateMonthDay(published)}</time>
       </span>
       {updatedDate && (
-        <span class="hero-card-meta-item" title={formatDateToYYYYMMDD(updatedDate)}>
+        <span class="hero-card-meta-item">
           <Icon name="lucide:rotate-ccw-clock" class="hero-card-meta-icon" aria-hidden="true" />
-          <time datetime={formatDateToYYYYMMDD(updatedDate)}>{formatCardDate(updatedDate)}</time>
+          <time datetime={updatedDate.toISOString()}>{formatDateMonthDay(updatedDate)}</time>
         </span>
       )}
       {category && (
@@ -107,9 +98,10 @@ const updatedDate = siteConfig.showLastModified && updated
           href={getCategoryUrl(category)}
           aria-label={`View all posts in the ${category} category`}
           class="hero-card-meta-item"
+          style={categoryAppearance && { "--category-color": categoryAppearance.color }}
           title={category}
         >
-          <Icon name="material-symbols:book-2-outline-rounded" class="hero-card-meta-icon" aria-hidden="true" />
+          <Icon name={categoryAppearance?.icon ?? "material-symbols:book-2-outline-rounded"} class="hero-card-meta-icon" aria-hidden="true" />
           <span class="hero-card-meta-text">{category}</span>
         </a>
       )}
@@ -221,7 +213,11 @@ const updatedDate = siteConfig.showLastModified && updated
   }
 
   a.hero-card-meta-item {
-    color: var(--primary);
+    color: var(--category-color, var(--primary));
+  }
+
+  :root.dark a.hero-card-meta-item {
+    color: color-mix(in oklch, var(--category-color, var(--primary)) 80%, white);
   }
 
   .hero-card-side {

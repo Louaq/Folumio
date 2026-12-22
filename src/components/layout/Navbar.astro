@@ -2,17 +2,15 @@
 import { Icon } from "astro-icon/components";
 import ThemeSwitch from "@/components/controls/ThemeSwitch.astro";
 import SearchLazy from "@/components/controls/SearchLazy.astro";
-import { footerConfig, navBarConfig, profileConfig, siteConfig } from "@/config";
+import { navBarConfig, profileConfig, siteConfig } from "@/config";
 import { LinkPresets } from "@/constants/link-presets";
-import { LinkPreset, type NavBarLink, type ResolvedNavBarLink } from "@/types/config";
+import type { LinkPreset, NavBarLink, ResolvedNavBarLink } from "@/types/config";
 import { getActiveNavGroup, url } from "@/utils/navigation";
 import DropdownMenu from "./DropdownMenu.astro";
 import NavMenuPanel from "./NavMenuPanel.astro";
 import RouteProgress from "./RouteProgress.astro";
 
 const className = Astro.props.class;
-
-const githubLink = profileConfig.links.find((link) => /^https:\/\/github\.com\//.test(link.url));
 
 function resolveLink(item: NavBarLink | LinkPreset): NavBarLink {
 	return typeof item === "number" ? LinkPresets[item] : item;
@@ -90,17 +88,9 @@ const activeGroup = getActiveNavGroup(Astro.url.pathname, links.map((link) => {
         )}
         </div>
         <div class="navbar-quick-links hidden lg:flex">
-            <a href={url("/")} aria-label={LinkPresets[LinkPreset.Home].name}>
-                <Icon name="material-symbols:home-outline" />
-            </a>
-            {githubLink && (
-                <a href={githubLink.url} target="_blank" rel="noopener noreferrer" aria-label={githubLink.name}>
-                    <Icon name="ri:github-fill" />
-                </a>
-            )}
-            {footerConfig.explore.links.filter((link) => link.showInNavbar && link.icon).map((link) => (
-                <a href={link.external ? link.url : url(link.url)} aria-label={link.name} data-no-swup={link.noSwup ? true : undefined}>
-                    {link.icon && <Icon name={link.icon} />}
+            {profileConfig.quickLinks.map((link) => (
+                <a href={link.external || link.url.startsWith("mailto:") ? link.url : url(link.url)} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined} aria-label={link.name} data-no-swup={link.noSwup ? true : undefined}>
+                    <Icon name={link.icon} />
                 </a>
             ))}
         </div>

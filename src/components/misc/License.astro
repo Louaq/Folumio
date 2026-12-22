@@ -4,7 +4,7 @@ import { profileConfig } from "@/config/profileConfig";
 import { siteConfig } from "@/config/siteConfig";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import { formatDateMonthDay } from "@/utils/date-utils";
 
 interface Props {
 	title: string;
@@ -48,7 +48,7 @@ const postUrl = sourceLink || decodeURIComponent(Astro.url.toString());
         {i18n(I18nKey.publishedAt)}
       </div>
       <div class="text-black/75 dark:text-white/75 line-clamp-2">
-        {formatDateToYYYYMMDD(pubDate)}
+        {formatDateMonthDay(pubDate)}
       </div>
     </div>
     <div>

@@ -1,13 +1,12 @@
 ---
 import { Icon } from "astro-icon/components";
 import { footerConfig } from "@/config";
-import Social from "@/components/widget/Social.astro";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { url } from "@/utils/navigation";
 
 const currentYear = new Date().getFullYear();
-const { explore, social, information } = footerConfig;
+const { explore, friends, information } = footerConfig;
 
 const visitorCount = information.visitorCount;
 const showSitePv = Boolean(visitorCount?.enable && visitorCount.showSitePv);
@@ -39,26 +38,21 @@ const visitorApiUrl =
       </section>
 
       <section class="footer-column">
-        <h2>{social.title}</h2>
-        <Social
-          layout="list"
-          links={social.links}
-        />
+        <h2>{friends.title}</h2>
+        <nav class="footer-list footer-friends" aria-label={friends.title} data-count={friends.count}>
+          {friends.links.map((friend, index) => (
+            <a href={friend.siteurl} target="_blank" rel="noopener noreferrer" hidden={index >= friends.count}>
+              <img src={friend.imgurl} alt="" width="16" height="16" loading="lazy" decoding="async" />
+              <span>{friend.title}</span>
+            </a>
+          ))}
+        </nav>
       </section>
 
-      <section class="footer-column footer-information">
-        <h2>{information.title}</h2>
-        <div class="footer-list">
-          <div class="footer-row">
-            <Icon name="material-symbols:book-2-outline-rounded" aria-hidden="true" />
-            <span>
-              Powered by{" "}
-              {information.poweredBy.map((link, index) => (
-                <>{index > 0 && " & "}<a href={link.url} class="font-semibold" target="_blank" rel="noopener noreferrer">{link.name}</a></>
-              ))}
-            </span>
-          </div>
-          {showVisitorCount && (
+      {showVisitorCount && (
+        <section class="footer-column footer-information">
+          <h2>{information.title}</h2>
+          <div class="footer-list">
             <div class="footer-visitors hidden flex-col gap-1" data-visitor-count data-api-url={visitorApiUrl}>
               {showSitePv && (
                 <span class="footer-row">
@@ -75,13 +69,18 @@ const visitorApiUrl =
                 </span>
               )}
             </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
     </div>
 
     <div class="footer-copyright">
-      &copy; <span id="copyright-year">{currentYear}</span> <a href={url(information.copyright.url)} class="font-semibold">{information.copyright.name}</a>
+      <span>
+        &copy; <span id="copyright-year">{currentYear}</span> <a href={url(information.copyright.url)} class="font-semibold">{information.copyright.name}</a>{" · "}Powered by{" "}
+        {information.poweredBy.map((link, index) => (
+          <>{index > 0 && " & "}<a href={link.url} class="font-semibold" target="_blank" rel="noopener noreferrer">{link.name}</a></>
+        ))}
+      </span>
     </div>
   </div>
 </footer>
@@ -139,10 +138,26 @@ const visitorApiUrl =
     flex: none;
   }
 
+  .footer-friends a[hidden] {
+    display: none;
+  }
+
+  .footer-friends img {
+    width: .9rem;
+    height: .9rem;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
   .footer-list a,
   .footer-copyright a {
     color: inherit;
     transition: color 150ms ease;
+  }
+
+  .footer-copyright a {
+    color: var(--primary);
   }
 
   .site-footer a:hover {
@@ -171,6 +186,23 @@ const visitorApiUrl =
 </style>
 
 <script>
+  function showRandomFriends() {
+    for (const list of document.querySelectorAll<HTMLElement>(".footer-friends")) {
+      const links = Array.from(list.querySelectorAll<HTMLAnchorElement>("a"));
+      const count = Number(list.dataset.count);
+      links.forEach((link) => (link.hidden = true));
+
+      for (let i = 0; i < count && links.length > 0; i++) {
+        const index = Math.floor(Math.random() * links.length);
+        const [link] = links.splice(index, 1);
+        link.hidden = false;
+      }
+    }
+  }
+
+  showRandomFriends();
+  document.addEventListener("astro:page-load", showRandomFriends);
+
   const API_FALLBACK = "https://events.vercount.one/api/v2/log";
   const STORAGE_KEY = "visitorCountData";
   const UV_COOKIE_PREFIX = "vercount_uv_";

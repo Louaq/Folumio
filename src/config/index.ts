@@ -1,3 +1,4 @@
+export { categoryConfig } from "./categoryConfig";
 export { commentConfig } from "./commentConfig"; 
 export { expressiveCodeConfig } from "./expressiveCodeConfig"; 
 export { fontConfig } from "./fontConfig"; 

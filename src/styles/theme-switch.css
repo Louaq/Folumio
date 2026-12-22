@@ -56,6 +56,11 @@
   position: relative;
 }
 
+.navbar-quick-links svg {
+  width: .96rem;
+  height: .96rem;
+}
+
 :is(#scheme-switch button, .navbar-quick-links a)::after {
   content: attr(aria-label);
   position: absolute;

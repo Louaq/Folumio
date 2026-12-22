@@ -1,5 +1,6 @@
 <script lang="ts">
 import { navigateToPage } from "@utils/navigation";
+import { formatDateMonthDay } from "@/utils/date-utils";
 import { onDestroy, onMount, tick } from "svelte";
 import { cubicInOut } from "svelte/easing";
 import { fade } from "svelte/transition";
@@ -538,7 +539,7 @@ onDestroy(() => {
 								<div class="search-meta">
 									<span>{item.author || ""}</span>
 									{#if item.published}
-										<time datetime={item.published}>{new Date(item.published).toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric" })}</time>
+									<time datetime={item.published}>{formatDateMonthDay(new Date(item.published))}</time>
 									{/if}
 								</div>
 							</div>

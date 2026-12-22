@@ -17,7 +17,7 @@ import rehypeSlug from "rehype-slug";
 import remarkDirective from "remark-directive"; /* Handle directives */
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
-import { expressiveCodeConfig, fontConfig, siteConfig } from "./src/config";
+import { categoryConfig, expressiveCodeConfig, fontConfig, siteConfig } from "./src/config";
 import I18nKey from "./src/i18n/i18nKey";
 import { i18n } from "./src/i18n/translation";
 import { pluginHeaderToolbar } from "./src/plugins/expressive-code-header-toolbar.mjs"; /* mac 风格标题栏：把复制/折叠按钮挪进 header */
@@ -131,18 +131,18 @@ export default defineConfig({
 		icon({
 			include: {
 				"fa6-brands": ["creative-commons"],
-				"lucide": ["leaf", "map", "message-circle", "monitor", "moon", "panel-left", "pencil-line", "pilcrow", "rotate-ccw-clock", "rss", "sun"],
+				"lucide": [
+					"eye", "map", "message-circle", "monitor", "moon", "panel-left", "pencil-line", "pilcrow", "rotate-ccw-clock", "rss", "sun", "tag",
+					...Object.values(categoryConfig).map(({ icon }) => icon.slice("lucide:".length)),
+				],
 				"material-symbols": [
 					"arrow-outward-rounded",
 					"article-outline",
 					"edit-note-outline",
-					"article-outline-rounded",
 					"book-2-outline-rounded",
-					"calendar-today-outline-rounded",
 					"chevron-left",
 					"chevron-right",
 					"close-rounded",
-					"edit-calendar-outline-rounded",
 					"folder-open-outline",
 					"folder-outline",
 					"handshake-outline",
@@ -161,7 +161,6 @@ export default defineConfig({
 					"satellite-alt-outline",
 					"sell-outline",
 					"star-rounded",
-					"tag-rounded",
 					"visibility-outline-rounded",
 					"video-library",
 					"workspace-premium-rounded",

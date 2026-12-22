@@ -19,8 +19,8 @@ const statistics = [
 	`${tags.length} 个标签`,
 	`${categories.length} 个分类`,
 ].join(" · ");
-const contactLinks = profileConfig.links
-	.filter((link) => !link.url.startsWith("mailto:"))
+const contactLinks = profileConfig.quickLinks
+	.filter((link) => link.external || link.url === "/rss.xml")
 	.map((link) => {
 		const isInternal = link.url.startsWith("/");
 		return {

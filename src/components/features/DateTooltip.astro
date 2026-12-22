@@ -1,0 +1,119 @@
+<div id="date-tooltip" role="tooltip"></div>
+
+<script>
+  const tooltip = document.getElementById("date-tooltip")!;
+  let active: HTMLElement | null = null;
+
+  function hideTooltip() {
+    active?.removeAttribute("aria-describedby");
+    active = null;
+    tooltip.classList.remove("visible");
+  }
+
+  function showTooltip(target: HTMLElement) {
+    if (active === target) return;
+    hideTooltip();
+    tooltip.classList.add("resetting");
+    active = target;
+    tooltip.textContent = target.dataset.dateTooltip!;
+    target.setAttribute("aria-describedby", tooltip.id);
+
+    const anchor = target.getBoundingClientRect();
+    const { width, height } = tooltip.getBoundingClientRect();
+    const left = Math.max(8, Math.min(anchor.left + (anchor.width - width) / 2, innerWidth - width - 8));
+    const below = anchor.bottom + 10;
+    const fitsBelow = below + height <= innerHeight - 8;
+    const top = fitsBelow ? below : Math.max(8, anchor.top - height - 10);
+    const arrowLeft = Math.max(12, Math.min(anchor.left + anchor.width / 2 - left, width - 12));
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+    tooltip.style.setProperty("--arrow-left", `${arrowLeft}px`);
+    tooltip.classList.toggle("above", !fitsBelow);
+    tooltip.classList.remove("resetting");
+    tooltip.classList.add("visible");
+  }
+
+  function dateTarget(event: Event) {
+    return event.target instanceof Element
+      ? event.target.closest<HTMLElement>("[data-date-tooltip]")
+      : null;
+  }
+
+  document.addEventListener("pointerover", (event) => {
+    if (event.pointerType !== "mouse") return;
+    const target = dateTarget(event);
+    if (target) showTooltip(target);
+  });
+
+  document.addEventListener("pointerout", (event) => {
+    if (dateTarget(event) !== active || !active) return;
+    if (!(event.relatedTarget instanceof Node && active.contains(event.relatedTarget))) hideTooltip();
+  });
+
+  document.addEventListener("focusin", (event) => {
+    const target = dateTarget(event);
+    if (target) showTooltip(target);
+  });
+  document.addEventListener("focusout", (event) => {
+    if (dateTarget(event) === active) hideTooltip();
+  });
+  document.addEventListener("scroll", hideTooltip, { passive: true, capture: true });
+  window.addEventListener("resize", hideTooltip);
+  document.addEventListener("swup:visit:start", hideTooltip);
+</script>
+
+<style>
+  #date-tooltip {
+    position: fixed;
+    z-index: 1100;
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    padding: .3rem .5rem;
+    border-radius: .5rem;
+    background: var(--card-bg);
+    color: var(--content-meta);
+    box-shadow: 0 3px 12px rgb(0 0 0 / 10%);
+    font-size: .8rem;
+    line-height: 1.4;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.2s ease-out, transform 0.2s ease-out, visibility 0s 0.2s;
+  }
+
+  #date-tooltip.visible {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0s;
+  }
+
+  #date-tooltip::before {
+    content: "";
+    position: absolute;
+    left: var(--arrow-left);
+    bottom: 100%;
+    width: 16px;
+    height: 6px;
+    background: var(--card-bg);
+    clip-path: path("M0 6 C2 6 5 0 8 0 S14 6 16 6 Z");
+    transform: translateX(-50%);
+  }
+
+  #date-tooltip.above::before {
+    top: 100%;
+    bottom: auto;
+    transform: translateX(-50%) rotate(180deg);
+  }
+
+  #date-tooltip.resetting {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #date-tooltip {
+      transition: none;
+    }
+  }
+</style>

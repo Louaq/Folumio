@@ -3,6 +3,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { Icon } from "astro-icon/components";
 import type { ArchivePost } from "@/utils/content-utils";
+import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { getPostUrlBySlug } from "@/utils/navigation";
 
 interface Props {
@@ -18,7 +19,7 @@ interface Group {
 
 const grouped: Record<number, ArchivePost[]> = {};
 for (const post of posts) {
-	const year = post.published.getUTCFullYear();
+	const year = Number(formatDateToYYYYMMDD(post.published).slice(0, 4));
 	if (!grouped[year]) {
 		grouped[year] = [];
 	}
@@ -30,9 +31,7 @@ const groups: Group[] = Object.keys(grouped)
 	.map((year) => ({ year, posts: grouped[year] }));
 
 function formatDate(date: Date) {
-	const month = (date.getUTCMonth() + 1).toString().padStart(2, "0");
-	const day = date.getUTCDate().toString().padStart(2, "0");
-	return `${month}-${day}`;
+	return formatDateToYYYYMMDD(date).slice(5);
 }
 
 function formatTags(tagList: string[]) {

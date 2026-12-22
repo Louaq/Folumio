@@ -1,6 +1,14 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { normalizePostDate } from "@/utils/date-utils";
+
+const postDate = z.union([
+	z.date(),
+	z.string().regex(/^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?$/)
+		.transform((value) => new Date(value.length === 10 ? value : `${value.replace(" ", "T")}Z`))
+		.pipe(z.date()),
+]).transform(normalizePostDate);
 
 const postsCollection = defineCollection({
 	loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),
@@ -8,8 +16,8 @@ const postsCollection = defineCollection({
 		title: z.string(),
 		/** 自定义 /posts/ 路径段。不设则自动生成稳定的短 hash。 */
 		slug: z.string().optional(),
-		published: z.date(),
-		updated: z.date().optional(),
+		published: postDate,
+		updated: postDate.optional(),
 		draft: z.boolean().optional().default(false),
 		description: z.string().optional().default(""),
 		image: z.string().optional().default(""),

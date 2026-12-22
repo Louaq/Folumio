@@ -1,6 +1,7 @@
 ---
 import FontSetup from "@components/features/FontSetup.astro";
 import ImageLightboxManager from "@components/features/ImageLightboxManager.astro";
+import DateTooltip from "@components/features/DateTooltip.astro";
 import FloatingControls from "@/components/controls/FloatingControls.astro";
 
 import {
@@ -181,6 +182,7 @@ const collapsiblePreviewLines =
     <div id="page-height-extend" class="hidden h-[300vh]"></div>
 
     <ImageLightboxManager />
+    <DateTooltip />
     <FloatingControls><slot name="floating-controls" /></FloatingControls>
 
   </body>

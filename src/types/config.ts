@@ -118,7 +118,13 @@ export type ProfileConfig = {
 	avatar?: string;
 	name: string;
 	bio?: string;
-	links: ProfileLinkItem[];
+	quickLinks: {
+		name: string;
+		url: string;
+		icon: string;
+		external?: boolean;
+		noSwup?: boolean;
+	}[];
 };
 
 // 评论配置
@@ -195,12 +201,12 @@ export type FooterConfig = {
 			external?: boolean;
 			icon?: string;
 			noSwup?: boolean;
-			showInNavbar?: boolean; // 同时显示在导航栏快捷链接中
 		}[];
 	};
-	social: {
+	friends: {
 		title: string;
-		links: ProfileLinkItem[];
+		count: number;
+		links: Pick<FriendLink, "title" | "imgurl" | "siteurl">[];
 	};
 	information: {
 		title: string;

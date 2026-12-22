@@ -8,6 +8,7 @@ import PostPage from "@/components/layout/PostPage.astro";
 import { siteConfig } from "@/config";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@/utils/content-utils";
+import { formatDateMonthDay } from "@/utils/date-utils";
 export const getStaticPaths = (async ({ paginate }) => {
 	const allBlogPosts = await getSortedPosts();
 	const pageSize = siteConfig.pagination.postsPerPage;
@@ -42,7 +43,7 @@ const featuredPosts = page.currentPage === 1 ? page.data.filter((entry) => entry
               <div class="featured-hover-info">
                 <span class="featured-hover-title">{entry.data.title}</span>
                 <time datetime={entry.data.published.toISOString()}>
-                  {entry.data.published.toLocaleDateString("zh-CN", { year: "2-digit", month: "long", day: "numeric", timeZone: "UTC" })}
+                  {formatDateMonthDay(entry.data.published)}
                 </time>
               </div>
             </a>

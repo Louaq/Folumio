@@ -1,24 +1,11 @@
 import type { FooterConfig } from "../types/config";
+import { getEnabledFriendGroups } from "./friendsConfig";
 
 export const footerConfig: FooterConfig = {
 	// 探索
 	explore: {
 		title: "探索",
 		links: [
-			{
-				name: "RSS 订阅",
-				url: "/rss.xml",
-				icon: "lucide:rss",
-				noSwup: true,
-				showInNavbar: true,
-			},
-			{
-				name: "站点地图",
-				url: "/sitemap.xml",
-				icon: "lucide:map",
-				noSwup: true,
-				showInNavbar: true,
-			},
 			{
 				name: "虫洞",
 				url: "https://www.foreverblog.cn/go.html",
@@ -33,17 +20,16 @@ export const footerConfig: FooterConfig = {
 			},
 		],
 	},
-	// 社交
-	social: {
-		title: "社交",
-		links: [
-			{ name: "Email", url: "mailto:louaqo@gmail.com", icon: "ri:mail-line" },
-			{ name: "GitHub", url: "https://github.com/Louaq", icon: "ri:github-fill" },
-		],
+	// 随机友链
+	friends: {
+		title: "友链",
+		count: 2,
+		links: getEnabledFriendGroups().flatMap((group) => group.friends),
 	},
 	// 信息
 	information: {
 		title: "信息",
+		copyright: { name: "Louaq", url: "/about/" },
 		poweredBy: [
 			{ name: "Astro", url: "https://astro.build" },
 			{ name: "Folumio", url: "https://github.com/Louaq/Folumio" },
@@ -55,6 +41,5 @@ export const footerConfig: FooterConfig = {
 			showSitePv: true, // 全站访问量
 			showSiteUv: true, // 全站访客数
 		},
-		copyright: { name: "Louaq", url: "/about/" },
 	},
 };

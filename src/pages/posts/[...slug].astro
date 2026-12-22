@@ -42,8 +42,7 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content, headings, remarkPluginFrontmatter } = await render(entry);
-const words = remarkPluginFrontmatter.words as number | undefined;
+const { Content, headings } = await render(entry);
 
 
 const shareUrl = new URL(Astro.url.pathname, Astro.site).href;
@@ -91,7 +90,6 @@ const jsonLd = {
     {entry.data.video && <style is:inline data-swup-optional set:html={videoEmbedStyles} />}
   </Fragment>
   <div slot="banner-metadata" class="banner-post-information">
-    <span>{entry.data.author || profileConfig.name}</span>
     <PostMetadata
       className="banner-post-meta"
       published={entry.data.published}
@@ -99,7 +97,6 @@ const jsonLd = {
       tags={entry.data.tags}
       category={entry.data.category || undefined}
       id={entry.id}
-      words={words}
       hideUpdateDate={!siteConfig.showLastModified}
     />
   </div>
