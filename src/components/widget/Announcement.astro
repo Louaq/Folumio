@@ -16,5 +16,5 @@ const style = Astro.props.style;
 
 <!-- 组件显示现在由sidebarLayoutConfig统一控制，无需检查config.enable -->
 <WidgetLayout name={config.title || i18n(I18nKey.announcement)} id="announcement" class={className} style={style}>
-  <div class="text-neutral-600 dark:text-neutral-300 leading-relaxed" set:html={config.content} />
+  <div class="text-[15px] text-neutral-600 dark:text-neutral-300 leading-relaxed" set:html={config.content} />
 </WidgetLayout>

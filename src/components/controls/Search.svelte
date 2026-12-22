@@ -53,7 +53,6 @@ let isSearching = $state(false);
 let debounceTimer: NodeJS.Timeout;
 let activeIndex = $state(-1);
 let prevScrollLock: {
-	bodyOverflow: string;
 	bodyPaddingRight: string;
 	htmlOverflow: string;
 	htmlPaddingRight: string;
@@ -77,7 +76,6 @@ function lockScroll() {
 	const body = document.body;
 
 	prevScrollLock = {
-		bodyOverflow: body.style.overflow,
 		bodyPaddingRight: body.style.paddingRight,
 		htmlOverflow: html.style.overflow,
 		htmlPaddingRight: html.style.paddingRight,
@@ -86,9 +84,8 @@ function lockScroll() {
 	// 先计算滚动条宽度（必须在 overflow hidden 之前）
 	const scrollbarWidth = window.innerWidth - html.clientWidth;
 
-	// 锁滚动（同时锁 html/body，覆盖不同浏览器的滚动容器差异）
+	// 仅锁定根滚动容器，让 sticky 侧栏继续相对于视口定位。
 	html.style.overflow = "hidden";
-	body.style.overflow = "hidden";
 
 	// 用 padding-right 抵消滚动条消失导致的视口变宽（Windows 下最常见抖动来源）
 	// 如果浏览器已支持 scrollbar-gutter: stable，则无需（且不应）再做 padding 补偿，否则会过度补偿导致导航栏抖动
@@ -109,7 +106,6 @@ function unlockScroll() {
 	const html = document.documentElement;
 	const body = document.body;
 
-	body.style.overflow = prevScrollLock.bodyOverflow;
 	body.style.paddingRight = prevScrollLock.bodyPaddingRight;
 	html.style.overflow = prevScrollLock.htmlOverflow;
 	html.style.paddingRight = prevScrollLock.htmlPaddingRight;

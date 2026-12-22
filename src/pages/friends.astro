@@ -1,5 +1,4 @@
 ---
-import { Icon } from "astro-icon/components";
 import Comment from "@components/comment/index.astro";
 import GroupSection from "./_friends/GroupSection.astro";
 import ApplicationInfo from "./_friends/ApplicationInfo.astro";
@@ -33,13 +32,6 @@ const description =
 
 <MainGridLayout title={title} description={description}>
 	<div class="card-base card-plain px-3 py-5 sm:px-4">
-		<header class="mb-5">
-			<h1 class="flex items-center gap-2 text-2xl font-bold text-(--juejin-text-primary)">
-				<Icon name="material-symbols:handshake-outline" class="size-6 shrink-0 text-(--primary)" aria-hidden="true" />
-				{title}
-			</h1>
-			<p class="mt-2 text-sm text-(--juejin-text-secondary)">{description}</p>
-		</header>
 		{friendGroupList.map((group) => <GroupSection group={group} />)}
 
 		{friendsPageConfig.showCustomContent !== false && (

@@ -757,7 +757,7 @@ body[data-page-type="home"] #home-banner-wrapper .banner-stage__copy p {
 }
 
 #left-sidebar .widget-title {
-  font-size: .85rem;
+  font-size: 1rem;
   font-weight: 600;
   margin: 0 .45rem .6rem;
   color: var(--content-meta);

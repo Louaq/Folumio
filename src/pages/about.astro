@@ -5,8 +5,7 @@ import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { getCategoryList, getSortedPosts, getTagList } from "@/utils/content-utils";
-import { formatDateToYYYYMMDD } from "@/utils/date-utils";
-import { getPostUrlForEntry, url } from "@/utils/navigation";
+import { url } from "@/utils/navigation";
 
 const [posts, tags, categories] = await Promise.all([
 	getSortedPosts(),
@@ -21,15 +20,6 @@ const statistics = [
 	`${tags.length} 个标签`,
 	`${categories.length} 个分类`,
 ].join(" · ");
-const timeline = posts
-	.filter(({ data }) => !data.draft && (!startDate || formatDateToYYYYMMDD(data.published) >= startDate))
-	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
-	.slice(0, 6)
-	.map((post) => ({
-		date: formatDateToYYYYMMDD(post.data.published),
-		href: getPostUrlForEntry(post),
-		title: post.data.title,
-	}));
 const contactLinks = profileConfig.links
 	.filter((link) => !link.url.startsWith("mailto:"))
 	.map((link) => {
@@ -49,7 +39,6 @@ const contactLinks = profileConfig.links
 		words={words}
 		readingMinutes={Math.ceil(words / 300)}
 		statistics={statistics}
-		timeline={timeline}
 		contactLinks={contactLinks}
 	/>
 </MainGridLayout>
@@ -57,7 +46,6 @@ const contactLinks = profileConfig.links
 <style is:global>
 	.about-page.card-base {
 		--about-inset: clamp(1.25rem, 3.5vw, 2rem);
-		--timeline-rail: color-mix(in oklch, var(--primary) 28%, var(--card-bg));
 		padding: 1.75rem var(--about-inset);
 		border: 0;
 		border-radius: 0.875rem;
@@ -146,12 +134,8 @@ const contactLinks = profileConfig.links
 			font-weight: 700;
 		}
 
-		.muted,
-		.timeline time {
-			color: var(--content-meta);
-		}
-
 		.muted {
+			color: var(--content-meta);
 			font-size: 0.875rem;
 		}
 
@@ -176,51 +160,6 @@ const contactLinks = profileConfig.links
 			text-decoration-color: currentColor;
 		}
 
-		.timeline {
-			--timeline-date-width: 8.5rem;
-			margin: 1.25rem 0 0;
-		}
-
-		.timeline li {
-			display: grid;
-			grid-template-columns: var(--timeline-date-width) minmax(0, 1fr);
-			align-items: start;
-			min-height: 4.15rem;
-		}
-
-		.timeline time {
-			padding: 0.35rem 1rem 0.35rem 0;
-			text-align: end;
-			font-variant-numeric: tabular-nums;
-		}
-
-		.timeline strong {
-			position: relative;
-			align-self: stretch;
-			padding: 0.35rem 0 1.25rem 1.5rem;
-			border-inline-start: 1px solid var(--timeline-rail);
-		}
-
-		.timeline strong::before {
-			position: absolute;
-			inset-block-start: 0.95rem;
-			inset-inline-start: -0.3rem;
-			width: 0.55rem;
-			height: 0.55rem;
-			border-radius: 50%;
-			background: var(--primary);
-			content: "";
-		}
-
-		.timeline a {
-			text-decoration: none;
-		}
-
-		.timeline a:hover,
-		.timeline a:focus-visible {
-			text-decoration: underline;
-		}
-
 		.article-footer {
 			margin-top: 1.75rem;
 			padding-top: 1rem;
@@ -230,19 +169,6 @@ const contactLinks = profileConfig.links
 		@media (max-width: 480px) {
 			.section-heading {
 				font-size: 1.25rem;
-			}
-
-			.timeline {
-				--timeline-date-width: 6.4rem;
-				font-size: 0.875rem;
-			}
-
-			.timeline time {
-				padding-inline-end: 0.65rem;
-			}
-
-			.timeline strong {
-				padding-inline-start: 1rem;
 			}
 		}
 	}

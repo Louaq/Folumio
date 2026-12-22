@@ -39,7 +39,9 @@ export function TableOfContents({ initialHeadings }: { initialHeadings: Markdown
     >
       <TocProvider value={toc}>
         <TocGlide headings={headings} subscribeFrame={subscribeFrame} />
-        <HeadingList headings={headings} />
+        <div className="toc-tree-content">
+          <HeadingList headings={headings} />
+        </div>
       </TocProvider>
     </nav>
   );

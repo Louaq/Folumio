@@ -16,6 +16,7 @@ export type WatchlistItem = {
 };
 
 export type WatchlistConfig = {
+	cover: string;
 	items: WatchlistItem[];
 	// 显示设置
 	display: {

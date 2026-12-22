@@ -134,7 +134,7 @@ export default defineConfig({
 			include: {
 				"fa6-brands": ["creative-commons"],
 				"fa6-regular": ["calendar"],
-				"lucide": ["arrow-up-to-line", "leaf", "map", "message-circle", "monitor", "moon", "panel-left", "pencil-line", "pilcrow", "rotate-ccw-clock", "rss", "sun"],
+				"lucide": ["leaf", "map", "message-circle", "monitor", "moon", "panel-left", "pencil-line", "pilcrow", "rotate-ccw-clock", "rss", "sun"],
 				"material-symbols": [
 					"arrow-outward-rounded",
 					"article-outline",
@@ -179,7 +179,7 @@ export default defineConfig({
 				],
 				"mingcute": ["heartbeat-line"],
 				"ph": ["planet-duotone"],
-				"ri": [ "github-fill", "mail-line", "music-2-line", "music-2-fill", "robot-2-line", "rss-line", "subway-line"],
+				"ri": ["arrow-up-s-line", "arrow-down-s-line", "github-fill", "mail-line", "music-2-line", "music-2-fill", "robot-2-line", "rss-line", "subway-line"],
 			},
 		}),
 		expressiveCode({

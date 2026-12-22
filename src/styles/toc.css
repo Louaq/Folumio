@@ -1,11 +1,26 @@
 /* Compact, fully expanded article directory. */
 .toc-tree {
   --toc-track-width: 3px;
+  --toc-track-offset: .3rem;
   --toc-track-color: var(--line-divider);
-  background: linear-gradient(to right, var(--toc-track-color) 0 var(--toc-track-width), transparent var(--toc-track-width));
   max-width: 100%;
   overflow-x: hidden;
   overflow-y: auto;
+}
+
+.toc-tree-content {
+  position: relative;
+}
+
+.toc-tree-content::before {
+  content: "";
+  position: absolute;
+  inset-block: .2rem;
+  inset-inline-start: var(--toc-track-offset);
+  width: var(--toc-track-width);
+  border-radius: 1rem;
+  background: var(--toc-track-color);
+  pointer-events: none;
 }
 
 .heading-tree-item {
@@ -13,7 +28,7 @@
 }
 
 .silk-heading-link {
-  --toc-indent: calc(.45rem + var(--toc-depth, 0) * .8rem);
+  --toc-indent: calc(.8rem + var(--toc-depth, 0) * .8rem);
   position: relative;
   display: block;
   margin-inline-start: var(--toc-indent);
@@ -59,8 +74,8 @@
 .silk-heading-link[aria-current]::before {
   content: "";
   position: absolute;
-  inset-block: .18rem;
-  inset-inline-start: calc(-1 * var(--toc-indent));
+  inset-block: .2rem;
+  inset-inline-start: calc(var(--toc-track-offset) - var(--toc-indent));
   width: var(--toc-track-width);
   border-radius: 1rem;
   background: var(--primary);

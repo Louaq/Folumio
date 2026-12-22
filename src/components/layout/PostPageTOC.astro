@@ -21,9 +21,6 @@ const { class: className, style, headings = [] } = Astro.props;
 <aside class:list={["koharu-toc-wrap koharu-toc", className]} style={style} aria-label={title} data-no-swup>
   <WidgetLayout name={title} id="post-toc" class="block">
     <div slot="title-icon" class="toc-actions">
-      <a href="#home-banner-wrapper" title="回到文章开头" aria-label="回到文章开头">
-        <Icon name="lucide:arrow-up-to-line" aria-hidden="true" />
-      </a>
       <a href="#post-comments" class="toc-comment-link" title={i18n(I18nKey.commentSection)} aria-label={i18n(I18nKey.commentSection)}>
         <Icon name="lucide:message-circle" aria-hidden="true" />
       </a>
@@ -45,9 +42,7 @@ const { class: className, style, headings = [] } = Astro.props;
 
     event.preventDefault();
     lockHeadingTo(target);
-    const top = target.id === "home-banner-wrapper"
-      ? 0
-      : window.scrollY + target.getBoundingClientRect().top;
+    const top = window.scrollY + target.getBoundingClientRect().top;
     window.scrollTo({ top, behavior: getScrollBehavior() });
   });
 </script>

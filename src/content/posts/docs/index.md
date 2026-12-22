@@ -386,7 +386,7 @@ export const profileConfig: ProfileConfig = {
 
 关于页在 `/about/`，正文和章节结构在 `src/config/about.mdx` 中维护，联系方式和头像来自 `profileConfig.ts`。随笔页在 `/essays/`，从 `essaysConfig.ts` 的 `items` 读取数据，按日期倒序展示。
 
-在 `about.mdx` 的正文中直接修改问候语、简介、身份标签和研究方向。文章统计和时间线由 `/about/` 路由读取本站文章后传入。
+在 `about.mdx` 的正文中直接修改问候语、简介、身份标签和研究方向。文章统计由 `/about/` 路由读取本站文章后传入。
 
 ```ts
 {

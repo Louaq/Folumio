@@ -22,7 +22,6 @@ import { url as siteUrl } from "@/utils/navigation";
       <p>
         <strong>很高兴，在这里与你相遇。</strong>
         <span title="持续学习中">
-          <span aria-hidden="true">🌱</span>
           <span class="sr-only">持续学习中</span>
         </span>
         <br />
@@ -69,29 +68,8 @@ import { url as siteUrl } from "@/utils/navigation";
     </ul>
   </section>
 
-  <section class="about-section" aria-labelledby="timeline-title">
-    <h3 id="timeline-title" class="section-heading">
-      {" 本站时间线"}
-    </h3>
-    <ol class="timeline" role="list">
-      {props.timeline.map(({ date, href, title }) => (
-        <li>
-          <time datetime={date}>{date}</time>
-          <strong><a href={href}>{title}</a></strong>
-        </li>
-      ))}
-      {props.startDate && (
-        <li>
-          <time datetime={props.startDate}>{props.startDate}</time>
-          <strong>博客开站</strong>
-        </li>
-      )}
-    </ol>
-  </section>
-
   <section class="about-section" aria-labelledby="contact-title">
     <h3 id="contact-title" class="section-heading">
-      <Icon name="ri:mail-line" aria-hidden="true" />
       {" 联系方式"}
     </h3>
     <ul class="article-list">

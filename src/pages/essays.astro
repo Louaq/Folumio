@@ -1,5 +1,6 @@
 ---
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
+import PageCover from "@/components/common/PageCover.astro";
 import { profileConfig, siteConfig } from "@/config";
 import { essaysConfig } from "@/config/essaysConfig";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
@@ -13,48 +14,41 @@ const essays = [...essaysConfig.items].sort((a, b) =>
 	b.date.localeCompare(a.date),
 );
 const locale = siteConfig.lang.replace("_", "-");
-const monthDay = new Intl.DateTimeFormat(locale, {
-	month: "long",
-	day: "numeric",
-	timeZone: "UTC",
-});
 const fullDate = new Intl.DateTimeFormat(locale, {
 	year: "numeric",
 	month: "long",
 	day: "numeric",
 	timeZone: "UTC",
 });
-const currentYear = new Date().getUTCFullYear();
 ---
 
 <MainGridLayout title={essaysConfig.title} description={essaysConfig.description}>
-	<section class="essays-page" aria-labelledby="essays-title">
-		<h1 id="essays-title" class="sr-only">{essaysConfig.title}</h1>
+	<section class="essays-page" aria-labelledby="page-cover-title">
+		<PageCover cover={essaysConfig.cover} title={essaysConfig.title} description={essaysConfig.description} />
 		{essays.length > 0 ? (
 			<ol class="essays-list">
 				{essays.map((essay) => {
 					const date = new Date(essay.date);
-					const dateText = date.getUTCFullYear() === currentYear
-						? monthDay.format(date)
-						: fullDate.format(date);
+					const dateText = fullDate.format(date);
 
 					return (
 						<li class="essay-item">
-							{profileConfig.avatar && (
-								<ImageWrapper
-									src={profileConfig.avatar}
-									alt=""
-									width={48}
-									height={48}
-									class="essay-avatar"
-									loading="lazy"
-								/>
-							)}
 							<article class="essay-entry">
 								<header class="essay-header">
-									<span class="essay-author">{profileConfig.name}</span>
-									<span class="essay-separator" aria-hidden="true">·</span>
-									<time class="essay-date" datetime={essay.date} title={essay.date}>{dateText}</time>
+									{profileConfig.avatar && (
+											<ImageWrapper
+												src={profileConfig.avatar}
+												alt=""
+												width={48}
+												height={48}
+												class="essay-avatar"
+												loading="lazy"
+											/>
+									)}
+									<div class="essay-author-info">
+										<span class="essay-author">{profileConfig.name}</span>
+										<time class="essay-date" datetime={essay.date} title={essay.date}>{dateText}</time>
+									</div>
 								</header>
 								<p class="essay-content">{essay.content}</p>
 								{essay.images && essay.images.length > 0 && (
@@ -82,7 +76,7 @@ const currentYear = new Date().getUTCFullYear();
 
 <style>
 	.essays-page {
-		padding: 1.25rem .45rem 2rem;
+		padding: 0 .45rem 2rem;
 		color: var(--juejin-text-primary);
 	}
 
@@ -94,17 +88,18 @@ const currentYear = new Date().getUTCFullYear();
 
 	.essays-list {
 		display: grid;
-		gap: clamp(2.5rem, 5vw, 3.75rem);
+		gap: 1rem;
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
 
 	.essay-item {
-		display: flex;
-		align-items: flex-start;
-		gap: 1rem;
 		min-width: 0;
+		border: 1px solid var(--line-divider);
+		border-radius: var(--radius-large);
+		background: var(--card-bg);
+		padding: 1rem;
 	}
 
 	.essay-item :global(.essay-avatar) {
@@ -115,27 +110,29 @@ const currentYear = new Date().getUTCFullYear();
 	}
 
 	.essay-entry {
-		flex: 1;
 		min-width: 0;
-		padding: .05rem 0 .5rem;
 	}
 
 	.essay-header {
 		display: flex;
 		align-items: center;
-		flex-wrap: wrap;
-		gap: .45rem;
-		margin-bottom: .85rem;
+		gap: .65rem;
+		margin-bottom: .65rem;
 		line-height: 1.5;
+	}
+
+	.essay-author-info {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
 	}
 
 	.essay-author {
 		font-size: .95rem;
-		font-weight: 500;
+		font-weight: 600;
 		color: var(--deep-text);
 	}
 
-	.essay-separator,
 	.essay-date {
 		font-size: .85rem;
 		color: var(--content-meta);
@@ -151,10 +148,9 @@ const currentYear = new Date().getUTCFullYear();
 
 	.essay-images {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: .75rem;
-		max-width: 20rem;
-		margin-top: 1rem;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: .5rem;
+		margin-top: .65rem;
 	}
 
 	.essay-images:has(img:only-child) {
@@ -172,19 +168,19 @@ const currentYear = new Date().getUTCFullYear();
 	.essay-images img:only-child {
 		width: auto;
 		height: auto;
-		max-height: 15rem;
+		max-height: 26rem;
 		object-fit: contain;
 	}
 
 	.essay-images img:not(:only-child) {
 		width: 100%;
-		aspect-ratio: 9 / 16;
+		aspect-ratio: 1;
 		object-fit: cover;
 	}
 
 	@media (max-width: 640px) {
 		.essay-item {
-			gap: .75rem;
+			padding: .75rem;
 		}
 
 		.essay-item :global(.essay-avatar) {

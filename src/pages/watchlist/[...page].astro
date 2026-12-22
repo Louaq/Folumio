@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths, Page } from "astro";
 import Pagination from "@/components/common/Pagination.astro";
+import PageCover from "@/components/common/PageCover.astro";
 import { Icon } from "astro-icon/components";
 import { siteConfig } from "@/config";
 import {
@@ -78,18 +79,12 @@ const statusColor = {
 	title={i18n(I18nKey.watchlistTitle)}
 	description={i18n(I18nKey.watchlistSubtitle)}
 >
-	<div class="watchlist-page card-base card-plain p-5 sm:p-8">
-		<div class="watchlist-shell">
-			<header class="mb-6 border-b border-(--juejin-border) pb-4">
-				<h1 class="flex items-center gap-2.5 text-2xl font-bold text-(--juejin-text-primary)">
-					<Icon name="material-symbols:movie-outline" class="size-7 shrink-0 text-(--primary)" aria-hidden="true" />
-					{i18n(I18nKey.watchlistTitle)}
-				</h1>
-				<p class="mt-2 text-sm leading-relaxed text-(--juejin-text-secondary)">
-					{i18n(I18nKey.watchlistSubtitle)}
-					{watchlistConfig.display.showRating && i18n(I18nKey.watchlistRatingNote)}
-				</p>
-			</header>
+	<div class="watchlist-page">
+		<PageCover cover={watchlistConfig.cover} title={i18n(I18nKey.watchlistTitle)} description={i18n(I18nKey.watchlistSubtitle)} />
+		<div class="watchlist-shell card-base card-plain">
+			{watchlistConfig.display.showRating && (
+				<p class="mb-4 text-sm text-(--juejin-text-secondary)">{i18n(I18nKey.watchlistRatingNote)}</p>
+			)}
 			{items.length > 0 ? (
 				<>
 					<div class="watchlist-grid">
@@ -162,10 +157,11 @@ const statusColor = {
 <style>
 	.watchlist-page {
 		width: 100%;
+		padding: 0 .45rem;
 	}
 
 	.watchlist-shell {
-		padding: 0 0 1rem;
+		padding-bottom: 1rem;
 	}
 
 	.watchlist-grid {
@@ -176,7 +172,6 @@ const statusColor = {
 
 	.watchlist-card {
 		min-width: 0;
-		max-width: 15rem;
 		color: var(--juejin-text-primary);
 	}
 
@@ -243,10 +238,6 @@ const statusColor = {
 		.watchlist-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: 1rem 0.85rem;
-		}
-
-		.watchlist-card {
-			max-width: none;
 		}
 
 		.watchlist-card-info {

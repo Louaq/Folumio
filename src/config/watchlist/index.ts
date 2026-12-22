@@ -4,6 +4,7 @@ import type { WatchlistConfig, WatchlistItem } from "./types";
 export type { WatchlistConfig, WatchlistItem } from "./types";
 
 export const watchlistConfig: WatchlistConfig = {
+	cover: "/assets/coverImage/11.webp",
 	items: animeItems,
 	display: {
 		itemsPerPage: 15,
