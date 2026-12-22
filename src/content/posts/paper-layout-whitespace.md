@@ -6,7 +6,7 @@ description: "结合实例识别论文排版中的不均匀空白，涵盖段末
 category: 文章排版
 tags: [科研作图,润色]
 pinned: true
-image: /assets/coverImage/8.webp
+image: https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/CXLp/0X0/8.webp/webp
 ---
 
 > [!TIP]
