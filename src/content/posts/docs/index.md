@@ -7,6 +7,7 @@ tags: [Folumio, Astro]
 pdf: true
 video: true
 description: 从克隆项目、发布第一篇文章，到配置首页、独立页面、搜索、评论与部署。
+image: /assets/coverImage/1.webp
 ---
 ## 1. 从零搭建
 

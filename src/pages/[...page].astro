@@ -25,14 +25,26 @@ const featuredPosts = page.currentPage === 1 ? page.data.filter((entry) => entry
     <section class="featured-posts" aria-labelledby="featured-heading">
       <div class="featured-heading">
         <h2 id="featured-heading">精选文章</h2>
-        <span class="featured-wheel-hint">按住 Shift 横向滚动</span>
+        <span class="featured-wheel-hint">
+          <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 7a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4l0 -10" />
+            <path d="M12 7l0 4" />
+          </svg>
+          按住 Shift 横向滚动
+        </span>
       </div>
       <featured-carousel class="featured-carousel">
         <div class="featured-track">
           {featuredPosts.map((entry) => (
             <a href={getPostUrlForEntry(entry)} class="featured-item">
               <CoverImage src={entry.data.image} basePath={getFileDirFromPath(entry.filePath || "")} alt="" preview={true} class="featured-cover" loading="lazy" />
-              <span>{entry.data.title}</span>
+              <span class="featured-stable-title" aria-hidden="true">{entry.data.title}</span>
+              <div class="featured-hover-info">
+                <span class="featured-hover-title">{entry.data.title}</span>
+                <time datetime={entry.data.published.toISOString()}>
+                  {entry.data.published.toLocaleDateString("zh-CN", { year: "2-digit", month: "long", day: "numeric", timeZone: "UTC" })}
+                </time>
+              </div>
             </a>
           ))}
         </div>

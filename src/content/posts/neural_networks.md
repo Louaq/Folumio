@@ -5,6 +5,8 @@ expires: 2026-08-21 23:59:59
 description: "Neural Networks期刊"
 category: 期刊
 tags: [期刊]
+image: /assets/coverImage/3.webp
+pinned: true
 ---
 
 
