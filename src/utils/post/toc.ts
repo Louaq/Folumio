@@ -9,7 +9,6 @@ export interface Heading {
   text: string;
   level: number;
   children: Heading[];
-  parent?: Heading;
 }
 
 /** Everything a TOC tree needs to render itself, shared through React context */
@@ -33,9 +32,7 @@ export function buildHeadingTree(flatHeadings: Array<{ id: string; text: string;
     if (stack.length === 0) {
       tree.push(node);
     } else {
-      const parent = stack[stack.length - 1];
-      parent.children.push(node);
-      node.parent = parent;
+      stack[stack.length - 1].children.push(node);
     }
 
     stack.push(node);
@@ -59,7 +56,7 @@ export function flattenHeadings(headings: Heading[]): Heading[] {
   return headings.flatMap((heading) => [heading, ...flattenHeadings(heading.children)]);
 }
 
-export interface ReadingPosition {
+interface ReadingPosition {
   /** Index into the section list, -1 while the line is above the first section */
   index: number;
   /** Fraction of the current section above the reading line, 0–1 */

@@ -21,10 +21,6 @@
   @apply top-4 rounded-(--radius-large) overflow-hidden bg-(--card-bg) shadow-xl border border-black/5 dark:border-white/10;
 }
 
-@utility widget {
-  contain: layout style;
-}
-
 @utility dropdown-content {
   @apply bg-(--card-bg) rounded-(--radius-large) shadow-xl border border-black/5 dark:border-white/10 py-2 min-w-48;
 }
@@ -236,30 +232,6 @@ a {
 .link {
   color: var(--juejin-primary) !important;
 }
-.widget {
-  border-radius: var(--radius-large) !important;
-}
-
-.widget h1,
-.widget h2,
-.widget h3,
-.widget h4 {
-  color: var(--juejin-text-primary);
-}
-:root.dark .widget h1,
-:root.dark .widget h2,
-:root.dark .widget h3,
-:root.dark .widget h4 {
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.card-base.p-3 > a:first-child {
-  border-radius: var(--radius-large) !important;
-}
-
-.card-base .h-1.w-5 {
-  background-color: var(--juejin-primary) !important;
-}
 .pagination button,
 .pagination a {
   border-radius: 8px !important;
@@ -325,10 +297,6 @@ a {
 }
 
 
-.widget [class*="text-"] {
-  letter-spacing: 0;
-}
-
 footer {
   color: var(--juejin-text-tertiary);
   font-size: 0.875rem;
@@ -350,8 +318,4 @@ footer {
 input[type="text"],
 input[type="search"] {
   border-radius: 6px !important;
-}
-
-#post-cover {
-  border-radius: var(--radius-large) !important;
 }

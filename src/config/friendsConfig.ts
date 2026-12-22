@@ -13,7 +13,6 @@ export const friendSiteInfo = {
 	url: siteConfig.site_url,
 	avatar: "/assets/images/avatar.webp",
 	rss: `${siteConfig.site_url}/rss.xml`,
-	email: "louaqo@gmail.com",
 };
 
 // 友链页面配置
@@ -42,19 +41,7 @@ const friendGroups: FriendGroup[] = [
 		includeSelf: true,
 		weight: 100,
 		enabled: true,
-		friends: [
-			// 想置顶某个友链，把它放到这个分组里即可，例如：
-			// {
-			// 	title: " ",
-			// 	imgurl: " ",
-			// 	siteurl: " ",
-			// 	desc: "站点分析",
-			// 	weight: 10,
-			// 	enabled: true,
-			// 	badge: "PINNED",
-			// 	badgeIcon: "material-symbols:keep-rounded",
-			// },
-		],
+		friends: [],
 	},
 	{
 		name: "大佬",

@@ -78,7 +78,7 @@ export function getArchiveGroups(): Promise<ArchiveGroups> {
 	return archiveGroupsPromise;
 }
 
-export type Tag = {
+type Tag = {
 	name: string;
 	count: number;
 };
@@ -105,7 +105,7 @@ export async function getTagList(): Promise<Tag[]> {
 	return tagListPromise;
 }
 
-export type Category = {
+type Category = {
 	name: string;
 	count: number;
 	url: string;

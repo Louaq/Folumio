@@ -17,16 +17,14 @@ import { getLockedHeadingId } from './heading-scroll-lock';
 import { flattenHeadings, type Heading, locateReading, readingLineAt } from './toc';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-export interface ReadingFrame {
+interface ReadingFrame {
   /** Heading whose section holds the reading line, '' above the first heading */
   id: string;
   /** Fraction of that section above the reading line, 0–1 */
   progress: number;
-  chapterId?: string;
-  chapterProgress?: number;
 }
 
-export type ReadingFrameListener = (frame: ReadingFrame) => void;
+type ReadingFrameListener = (frame: ReadingFrame) => void;
 
 export interface ReadingProgress {
   /** Every heading in document order */
@@ -60,11 +58,6 @@ export function useReadingProgress(headings: Heading[]): ReadingProgress {
     const elements = flat.map((heading) => document.getElementById(heading.id));
     if (!article || elements.length === 0 || elements.some((element) => !element)) return;
     const headingElements = elements as HTMLElement[];
-    const chapterForIndex = flat.map((heading) => {
-      let root = heading;
-      while (root.parent) root = root.parent;
-      return order.get(root.id) ?? -1;
-    });
     const headingAncestors = new Set<Element>();
     for (const element of headingElements) {
       let ancestor: Element | null = element;
@@ -77,8 +70,6 @@ export function useReadingProgress(headings: Heading[]): ReadingProgress {
 
     let visibleIndexes: number[] = [];
     let starts: number[] = [];
-    let chapterIndexes: number[] = [];
-    let chapterStarts: number[] = [];
     let offsetTop = 0;
     let end = 0;
     let currentIndex = -1;
@@ -92,13 +83,6 @@ export function useReadingProgress(headings: Heading[]): ReadingProgress {
       offsetTop = Number.parseFloat(getComputedStyle(headingElements[0]).scrollMarginTop) + 1;
       visibleIndexes = headingElements.flatMap((element, index) => (element.getClientRects().length ? [index] : []));
       starts = visibleIndexes.map((index) => headingElements[index].getBoundingClientRect().top - box.top);
-      const chapters = new Map<number, number>();
-      visibleIndexes.forEach((index, visibleIndex) => {
-        const chapter = chapterForIndex[index];
-        if (!chapters.has(chapter)) chapters.set(chapter, starts[visibleIndex]);
-      });
-      chapterIndexes = [...chapters.keys()];
-      chapterStarts = [...chapters.values()];
       end = box.height;
       needsMeasure = false;
     };
@@ -124,14 +108,9 @@ export function useReadingProgress(headings: Heading[]): ReadingProgress {
         currentIndex = index;
         setActiveIndex(index);
       }
-      const chapterPosition = locateReading(chapterStarts, end, line);
-      let chapterIndex = chapterPosition.index;
-      if (lockedVisibleIndex >= 0) chapterIndex = chapterIndexes.indexOf(chapterForIndex[lockedIndex]);
       latest.current = {
         id: flat[index]?.id ?? '',
         progress: position.progress,
-        chapterId: flat[chapterIndexes[chapterIndex]]?.id ?? '',
-        chapterProgress: chapterIndex === chapterPosition.index ? chapterPosition.progress : 0,
       };
       for (const listener of listeners.current) listener(latest.current);
     };

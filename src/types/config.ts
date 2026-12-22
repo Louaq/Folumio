@@ -55,7 +55,6 @@ export type SiteConfig = {
 			enable: boolean; // 是否显示导航栏 Logo
 			type: "icon" | "image" | "url";
 			value: string; // icon 名称、本地图片路径或网络图片 url
-			alt?: string; // 图片alt文本
 		};
 	};
 
@@ -161,7 +160,6 @@ export type AnnouncementConfig = {
 
 // 正文字体（本地托管，以样式表形式加载）
 export type BodyFont = {
-	name: string; // 字体显示名称
 	family: string; // CSS font-family 名称
 	/**
 	 * 字体样式表路径，包含 @font-face、unicode-range 与 font-display。
@@ -254,8 +252,6 @@ export type SidebarLayoutConfig = {
 	responsive?: {
 		layout: {
 			mobile: "hidden" | "drawer" | "sidebar"; // 移动端布局模式：hidden=不显示侧边栏，drawer=抽屉模式，sidebar=显示侧边栏
-			tablet: "hidden" | "drawer" | "sidebar"; // 平板端布局模式
-			desktop: "hidden" | "drawer" | "sidebar"; // 桌面端布局模式
 		};
 	};
 };

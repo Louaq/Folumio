@@ -19,7 +19,7 @@ import { useHeadingClickHandler } from './useHeadingClickHandler';
 import { useHeadingTree } from './useHeadingTree';
 import { type ReadingProgress, useReadingProgress } from './useReadingProgress';
 
-export interface UseTocControllerReturn {
+interface UseTocControllerReturn {
   /** Hierarchical heading tree of the current article */
   headings: Heading[];
   /** Context value for the heading tree components */

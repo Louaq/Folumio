@@ -3,9 +3,6 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",
-    "target": "ESNext",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
     "strictNullChecks": true,
     "allowJs": false,
     "declaration": true,

@@ -9,7 +9,6 @@ import icon from "astro-icon";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeComponents from "rehype-components"; /* Render the custom directive content */
 import rehypeKatex from "rehype-katex";
-import "katex/dist/contrib/mhchem.mjs"; // 加载 mhchem 扩展
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
 import { pluginCollapsible } from "expressive-code-collapsible"; /* Collapsible */
@@ -130,7 +129,6 @@ export default defineConfig({
 			},
 		}),
 		icon({
-			iconDir: "public/assets/images",
 			include: {
 				"fa6-brands": ["creative-commons"],
 				"lucide": ["leaf", "map", "message-circle", "monitor", "moon", "panel-left", "pencil-line", "pilcrow", "rotate-ccw-clock", "rss", "sun"],
@@ -169,7 +167,7 @@ export default defineConfig({
 					"workspace-premium-rounded",
 				],
 				"ph": ["planet-duotone"],
-				"ri": ["arrow-up-s-line", "arrow-down-s-line", "github-fill", "mail-line", "music-2-line", "music-2-fill", "rss-line", "subway-line"],
+				"ri": ["arrow-up-s-line", "arrow-down-s-line", "github-fill", "mail-line", "music-2-line", "music-2-fill", "subway-line"],
 			},
 		}),
 		expressiveCode({
@@ -278,7 +276,6 @@ export default defineConfig({
 		// 开发时预打包 Swup 子入口，减少 504 Outdated Optimize Dep（依赖变更后仍建议重启 dev）
 		optimizeDeps: {
 			include: [
-				"@swup/astro/client",
 				"@swup/astro/client/Swup",
 				"@swup/astro/client/SwupA11yPlugin",
 				"@swup/astro/client/SwupHeadPlugin",
