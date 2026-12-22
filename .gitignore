@@ -32,8 +32,6 @@ yarn.lock
 .idea
 *.iml
 
-# docs
-Docs-Firefly/
 
 cache/
 package/

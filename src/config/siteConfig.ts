@@ -62,8 +62,8 @@ export const siteConfig: SiteConfig = {
 	navbar: {
 		// 支持三种类型：
 		// 1. Astro图标库: { type: "icon", value: "material-symbols:home-pin-outline" }
-		// 2. 本地图片: { type: "image", value: "/assets/images/logo.webp", alt: "Firefly Logo" }
-		// 3. 网络图片: { type: "url", value: "https://example.com/logo.png", alt: "Firefly Logo" }
+		// 2. 本地图片: { type: "image", value: "/assets/images/logo.webp", alt: "Logo" }
+		// 3. 网络图片: { type: "url", value: "https://example.com/logo.png", alt: "Logo" }
 		logo: {
 			enable: false, // 是否启用 Logo
 			type: "image",
