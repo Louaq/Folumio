@@ -38,7 +38,7 @@ const featuredPosts = page.currentPage === 1 ? page.data.filter((entry) => entry
         <div class="featured-track">
           {featuredPosts.map((entry) => (
             <a href={getPostUrlForEntry(entry)} class="featured-item">
-              <CoverImage src={entry.data.image} basePath={getFileDirFromPath(entry.filePath || "")} alt="" preview={true} class="featured-cover" loading="lazy" />
+              <CoverImage src={entry.data.image} basePath={getFileDirFromPath(entry.filePath || "")} alt="" preview={true} class="featured-cover" />
               <span class="featured-stable-title" aria-hidden="true">{entry.data.title}</span>
               <div class="featured-hover-info">
                 <span class="featured-hover-title">{entry.data.title}</span>

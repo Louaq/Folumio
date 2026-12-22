@@ -22,7 +22,6 @@ interface Props {
 	draft: boolean;
 	pinned?: boolean;
 	style: string;
-	index?: number;
 }
 const {
 	entry,
@@ -35,10 +34,8 @@ const {
 	description,
 	pinned,
 	style,
-	index = 0,
 } = Astro.props;
 const className = Astro.props.class;
-const coverLoading = index === 0 ? "eager" : "lazy";
 const categoryAppearance = category ? categoryConfig[category.trim()] : undefined;
 
 const remarkPluginFrontmatter = await getPostRenderMetadata(entry);
@@ -123,7 +120,6 @@ const updatedDate = siteConfig.showLastModified && updated
           alt=""
           class="hero-card-side-img h-full w-full"
           preview={true}
-          loading={coverLoading}
         />
       </div>
     )

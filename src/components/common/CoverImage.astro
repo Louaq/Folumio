@@ -31,10 +31,12 @@ const isLocal = isLocalImage(src);
 const isPublic = src.startsWith("/");
 
 const img = isLocal ? await getLocalImage(src, basePath)?.() : undefined;
+const isRemote = src.startsWith("https://") || src.startsWith("http://");
+const optimizedSrc = img || (isRemote ? src : undefined);
 
 // 图片样式
 const imageClass = "w-full h-full object-cover";
-const imageStyle = `object-position: ${position || "center"}; image-rendering: -webkit-optimize-contrast;`;
+const imageStyle = `object-position: ${position};`;
 const shouldDeferRemoteSrc = deferSrc && !isLocal;
 const transparentPlaceholder =
 	"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3C/svg%3E";
@@ -46,32 +48,28 @@ const remoteSrc = isPublic ? url(src) : src;
   'cover-image-shell overflow-hidden relative',
   preview ? 'min-h-[150px] md:min-h-0' : 'min-h-[300px]'
 ]}>
-  <!-- 本地图片：使用 Astro Image 组件 -->
-  {isLocal && img && (
+  <!-- 本地图片与远程封面统一使用 Astro Image -->
+  {optimizedSrc && !shouldDeferRemoteSrc && (
     <Image
-      src={img}
+      src={optimizedSrc}
       alt={alt || ""}
       class:list={[
         imageClass,
-        preview ? 'cover-image-preview' : 'cover-image-full',
-        loading === 'lazy' && 'cover-image-fade-in'
+        preview ? 'cover-image-preview' : 'cover-image-full'
       ]}
       style={imageStyle}
       width={preview ? 396 : 1200}
       height={preview ? 240 : 800}
       loading={loading}
-      fetchpriority={loading === "eager" ? "high" : "low"}
       format="webp"
       quality={preview ? 75 : 85}
       widths={preview ? [200, 400, 600] : [800, 1200, 1600]}
       sizes={preview ? "(max-width: 768px) 100vw, 28vw" : "(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1200px"}
-      decoding={preview ? "async" : "auto"}
-      onload="this.classList.add('is-loaded')"
+      decoding="auto"
     />
   )}
 
-  <!-- 远程图片 -->
-  {!isLocal && (
+  {!isLocal && (!optimizedSrc || shouldDeferRemoteSrc) && (
     <img
       src={shouldDeferRemoteSrc ? transparentPlaceholder : remoteSrc}
       width={preview ? 396 : 1200}
@@ -79,16 +77,13 @@ const remoteSrc = isPublic ? url(src) : src;
       alt={alt || ""}
       class:list={[
         imageClass,
-        preview ? 'cover-image-preview' : 'cover-image-full',
-        loading === 'lazy' && 'cover-image-fade-in'
+        preview ? 'cover-image-preview' : 'cover-image-full'
       ]}
       style={imageStyle}
       loading={loading}
-      decoding="async"
-      fetchpriority={loading === "eager" ? "high" : "low"}
+      decoding="auto"
       data-lazy-src={shouldDeferRemoteSrc ? remoteSrc : ""}
       data-preview={preview ? "true" : "false"}
-      onload="this.classList.add('is-loaded')"
     />
   )}
 </div>
@@ -100,14 +95,6 @@ const remoteSrc = isPublic ? url(src) : src;
     @media (min-width: 768px) {
       min-height: 0;
     }
-    image-rendering: -webkit-optimize-contrast !important;
-    image-rendering: auto !important;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-    will-change: transform;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    -ms-interpolation-mode: bicubic;
     object-fit: cover !important;
     max-width: 100%;
     max-height: 100%;
@@ -117,60 +104,8 @@ const remoteSrc = isPublic ? url(src) : src;
 
   img.cover-image-full {
     min-height: 300px;
-    image-rendering: -webkit-optimize-contrast !important;
-    image-rendering: auto !important;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
     object-fit: cover !important;
     width: 100%;
     height: 100%;
-  }
-
-  /*
-   * 懒加载封面图淡入：避免图片加载完成前卡片露出纯色背景板，
-   * 加载完成瞬间又"啪"地一下弹出。仅对懒加载图片生效（loading="lazy"），
-   * 首屏 eager 图片不加这层，避免拖慢 LCP 的可见时间。
-   */
-  img.cover-image-fade-in {
-    opacity: 0;
-    transition: opacity 0.35s ease;
-  }
-  img.cover-image-fade-in.is-loaded {
-    opacity: 1;
-  }
-  img.cover-image-fade-in.cover-image-restored {
-    transition: none;
-  }
-
-  /*
-   * 加载骨架：懒加载图片就绪前，容器显示一个缓慢流动的浅色光带，
-   * 而不是纯色卡片背景板发呆（外链图床较慢时尤其明显）。
-   * 图片 onload 打上 is-loaded 后 :has() 不再命中，光带自动消失。
-   * 不支持 :has() 的浏览器直接回退为原来的纯色背景，不影响可用性。
-   */
-  .cover-image-shell:has(img.cover-image-fade-in:not(.is-loaded)) {
-    background: linear-gradient(
-      100deg,
-      rgba(255, 255, 255, 0.03) 30%,
-      rgba(255, 255, 255, 0.09) 50%,
-      rgba(255, 255, 255, 0.03) 70%
-    );
-    background-size: 250% 100%;
-    animation: cover-image-shimmer 1.6s ease-in-out infinite;
-  }
-
-  @keyframes cover-image-shimmer {
-    0% {
-      background-position: 100% 50%;
-    }
-    100% {
-      background-position: -50% 50%;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .cover-image-shell:has(img.cover-image-fade-in:not(.is-loaded)) {
-      animation: none;
-    }
   }
 </style>
