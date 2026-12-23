@@ -30,8 +30,6 @@ const isPostPageCheck = postSlug !== undefined;
 const showBanner = isPostPageCheck || isHomePage(Astro.url.pathname);
 const bannerMetadata = await Astro.slots.render("banner-metadata");
 
-const gridCols = "grid-cols-1 lg:grid-cols-[var(--nav-width)_minmax(0,1fr)_var(--sidebar-width)]";
-
 ---
 
 <Layout title={title} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug}>
@@ -66,6 +64,9 @@ const gridCols = "grid-cols-1 lg:grid-cols-[var(--nav-width)_minmax(0,1fr)_var(-
     </script>
     <style is:inline>
       html.is-restoring-scroll { visibility: hidden; }
+      @media (min-width: 1024px) {
+        html.is-restoring-scroll #top-row { visibility: visible; }
+      }
     </style>
     <slot name="head" />
 </Fragment>
@@ -79,7 +80,7 @@ const gridCols = "grid-cols-1 lg:grid-cols-[var(--nav-width)_minmax(0,1fr)_var(-
 <div class="relative w-full z-30 pointer-events-none site-banner-layout">
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
     <div class="relative w-full max-w-(--page-width) mx-auto pointer-events-auto">
-        <div id="main-grid" class={`w-full left-0 right-0 grid ${gridCols} grid-rows-[auto_1fr_auto] lg:grid-rows-[auto] mx-auto gap-4 px-2 md:px-4 ${!showSidebarOnMobile ? 'mobile-no-sidebar' : ''} ${isPostPageCheck ? 'onload-animation' : ''}`}
+        <div id="main-grid" class={`w-full left-0 right-0 grid grid-cols-1 grid-rows-[auto_1fr_auto] mx-auto gap-4 px-2 md:px-4 ${!showSidebarOnMobile ? 'mobile-no-sidebar' : ''} ${isPostPageCheck ? 'onload-animation' : ''}`}
         >
             <div id="home-banner-wrapper" hidden={!showBanner} class:list={["min-w-0 lg:col-start-2 lg:row-start-1", showBanner && "transition-swup-fade transition-main"]}>
                 {showBanner && <HomeBanner title={title} description={description} metadata={bannerMetadata} isPost={isPostPageCheck} />}
@@ -97,8 +98,6 @@ const gridCols = "grid-cols-1 lg:grid-cols-[var(--nav-width)_minmax(0,1fr)_var(-
                 "overflow-hidden w-full min-w-0 transition-swup-fade transition-main",
                 "lg:row-start-2 lg:col-start-2 lg:col-end-3",
             ]}>
-                {/* 携带网格布局类名，用于JS更新父容器 */}
-                <div id="grid-class-carrier" data-grid-class={gridCols} class="hidden"></div>
                 <div id="content-wrapper" class:list={{ "onload-animation": !isPostPageCheck }}>
                     <slot />
                 </div>

@@ -2,37 +2,19 @@
 /* =============================================================================
  * Shared Player Styles
  * Song info, lyrics, controls, playlist, and responsive layout
- * Used by both audio and video players
+ * Used by the floating music player
  * ============================================================================= */
 
-/* Shared design tokens for all player types */
-.audio-player,
-.video-player {
+/* Shared music player design tokens */
+.audio-player {
   --player-bg: hsl(var(--card));
   --player-fg: hsl(var(--card-foreground));
   --player-border: hsl(var(--border) / 0.6);
   --player-highlight: hsl(var(--primary));
   --player-muted: hsl(var(--muted));
   --player-muted-fg: hsl(var(--muted-foreground));
-
-  margin: 2em 0;
-  border-radius: 24px;
   overflow: hidden;
-  border: 1px solid var(--player-border);
-  background: var(--player-bg);
   color: var(--player-fg);
-  box-shadow:
-    0 4px 20px -2px hsl(0 0% 0% / 0.08),
-    0 10px 40px -10px hsl(0 0% 0% / 0.12);
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-}
-
-.audio-player:hover,
-.video-player:hover {
-  box-shadow:
-    0 6px 24px -2px hsl(0 0% 0% / 0.1),
-    0 12px 48px -10px hsl(var(--primary) / 0.15);
-  border-color: hsl(var(--primary) / 0.3);
 }
 
 /* =============================================================================
@@ -51,7 +33,6 @@
 
 .audio-player-song-name {
   font-weight: 700;
-  font-size: 1.25em;
   letter-spacing: -0.01em;
   color: var(--player-fg);
   overflow: hidden;
@@ -60,7 +41,6 @@
 }
 
 .audio-player-artist {
-  font-size: 0.9em;
   color: var(--player-muted-fg);
   font-weight: 500;
   overflow: hidden;
@@ -69,8 +49,6 @@
 }
 
 .audio-player-lrc {
-  margin-top: 0.8em;
-  height: 132px;
   overflow: hidden;
   position: relative;
   width: 100%;
@@ -122,15 +100,10 @@
  * Controls
  * ============================================================================= */
 
-.audio-player-controls {
-  padding: 0 2em 1.25em;
-}
-
 .audio-player-buttons {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.75em;
   padding: 0 0 1em;
 }
 
@@ -140,8 +113,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
   border-radius: 50%;
   background: var(--player-bg);
   color: var(--player-fg);
@@ -164,15 +135,8 @@
   transform: scale(0.9);
 }
 
-.audio-player-btn svg {
-  width: 18px;
-  height: 18px;
-}
-
 /* Play Button */
 .audio-player-btn-play {
-  width: 46px;
-  height: 46px;
   background: linear-gradient(
     135deg,
     var(--player-highlight),
@@ -195,12 +159,7 @@
 }
 
 .audio-player-btn-play svg {
-  width: 22px;
-  height: 22px;
   margin-left: 2px;
-}
-.audio-player-btn-play svg[data-icon="pause-large-line"] {
-  margin-left: 0;
 }
 
 /* Volume Group */
@@ -320,8 +279,6 @@
 .audio-player-tabs {
   display: flex;
   overflow: auto;
-  gap: 0.5em;
-  padding: 0.5em;
   border-bottom: 1px solid transparent;
   width: 100%;
 }
@@ -329,13 +286,10 @@
 .audio-player-tab {
   all: unset;
   cursor: pointer;
-  padding: 0.4em 1em;
-  font-size: 0.85em;
   font-weight: 600;
   color: var(--player-muted-fg);
   border-radius: 20px;
   transition: all 0.2s;
-  white-space: nowrap;
 }
 
 .audio-player-tab:hover {
@@ -349,7 +303,6 @@
 }
 
 .audio-player-song-list {
-  max-height: 240px;
   overflow: auto;
 }
 
@@ -362,8 +315,6 @@
   display: flex;
   align-items: center;
   gap: 0.5em;
-  padding: 0.45em 1.25em;
-  font-size: 0.9em;
   cursor: pointer;
   transition: all 0.2s;
   position: relative;
@@ -449,34 +400,8 @@
     transform-origin: center center;
   }
 
-  .audio-player-controls {
-    padding-left: 1.5em;
-    padding-right: 1.5em;
-  }
-
   .audio-player-buttons {
     justify-content: center;
-    gap: 0.5em;
-  }
-
-  .audio-player-btn {
-    width: 32px;
-    height: 32px;
-  }
-
-  .audio-player-btn svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  .audio-player-btn-play {
-    width: 40px;
-    height: 40px;
-  }
-
-  .audio-player-btn-play svg {
-    width: 20px;
-    height: 20px;
   }
 
   .audio-player-volume-group {
@@ -490,14 +415,5 @@
 
   .audio-player-volume-group:hover .audio-player-volume {
     width: 60px;
-  }
-
-  .audio-player-song-list {
-    max-height: 200px;
-  }
-
-  .audio-player-song-item {
-    padding: 0.4em 1em;
-    font-size: 0.85em;
   }
 }

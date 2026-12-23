@@ -105,10 +105,7 @@ const jsonLd = {
       id="post-container"
       data-pdf={entry.data.pdf ? "true" : undefined}
       data-video={entry.data.video ? "true" : undefined}
-      class:list={[
-        "card-base z-10 pt-6 pb-4 relative w-full ",
-        {},
-      ]}
+      class="overflow-hidden z-10 relative w-full pb-6"
     >
 
 
@@ -121,8 +118,8 @@ const jsonLd = {
       )}
 
 
-      <article class="post-body">
-        <Markdown class="mb-6 markdown-content onload-animation">
+      <article>
+        <Markdown class="mb-6 onload-animation">
           <Content />
         </Markdown>
       </article>
@@ -209,19 +206,11 @@ const jsonLd = {
         </button>
       </div>
     </div>
-    {entry.data.comment && <Comment />}
+    {entry.data.comment && <Comment eager />}
   </div>
 </MainGridLayout>
 
 <style>
-  .post-body {
-    --heading-scroll-margin: 1.5rem;
-  }
-
-  .post-body :global(.markdown-content :is(h1, h2, h3, h4, h5, h6)) {
-    scroll-margin-top: var(--heading-scroll-margin);
-  }
-
   #post-container :global(.post-share-surface::backdrop) {
     background: rgb(0 0 0 / 50%);
   }

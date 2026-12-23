@@ -1,6 +1,12 @@
 ---
 import { commentConfig } from "@/config/commentConfig";
 import { url } from "@/utils/navigation";
+
+interface Props {
+  eager?: boolean;
+}
+
+const { eager = false } = Astro.props;
 const config = commentConfig.twikoo;
 
 const twikooScriptUrl = url("/assets/js/twikoo-2.0.9.all.min.js");
@@ -8,7 +14,7 @@ const twikooCssUrl = url("/assets/css/twikoo.css");
 ---
 
 <div id="tcomment" style="min-height: 1px"></div>
-<script is:inline define:vars={{ config, twikooScriptUrl, twikooCssUrl }}>
+<script is:inline define:vars={{ config, twikooScriptUrl, twikooCssUrl, eager }}>
   function getCurrentPath() {
     const pathname = window.location.pathname;
     return pathname.endsWith("/") && pathname.length > 1
@@ -122,18 +128,22 @@ const twikooCssUrl = url("/assets/css/twikoo.css");
     commentEl.style.minHeight = `${reloadHeight}px`;
     delete document.documentElement.dataset.reloadCommentHeight;
   }
-  const observer = new IntersectionObserver(function (entries) {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    observer.disconnect();
-    document.removeEventListener("swup:page:view", disconnectObserver);
-    if (commentEl.isConnected) initTwikoo(commentEl);
-  }, { rootMargin: "600px 0px" });
-  function disconnectObserver() {
-    if (!commentEl.isConnected) {
+  if (eager) {
+    initTwikoo(commentEl);
+  } else {
+    const observer = new IntersectionObserver(function (entries) {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
       document.removeEventListener("swup:page:view", disconnectObserver);
+      if (commentEl.isConnected) initTwikoo(commentEl);
+    }, { rootMargin: "600px 0px" });
+    function disconnectObserver() {
+      if (!commentEl.isConnected) {
+        observer.disconnect();
+        document.removeEventListener("swup:page:view", disconnectObserver);
+      }
     }
+    observer.observe(commentEl);
+    document.addEventListener("swup:page:view", disconnectObserver);
   }
-  observer.observe(commentEl);
-  document.addEventListener("swup:page:view", disconnectObserver);
 </script>

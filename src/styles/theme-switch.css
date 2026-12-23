@@ -114,18 +114,6 @@
   }
 }
 
-@media (width < 1024px) {
-  #scheme-switch.theme-switch {
-    width: 6.1rem;
-    height: 2rem;
-  }
-
-  #scheme-switch button::after {
-    top: calc(100% + .5rem);
-    bottom: auto;
-  }
-}
-
 @keyframes reveal-theme {
   from {
     clip-path: circle(0 at var(--theme-reveal-origin));

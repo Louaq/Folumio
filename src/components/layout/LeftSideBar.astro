@@ -68,12 +68,10 @@ function renderComponent(
     )
   }
 
-  <!-- 组件组吸顶时避开固定导航栏，间距与侧边栏组件一致 -->
   {
     stickyComponents.length > 0 && (
       <div
-        id="left-sidebar-sticky"
-        class="sticky top-[calc(var(--navbar-height)+1.25rem)] flex flex-col w-full gap-5 shrink-0"
+        class="flex flex-col w-full gap-5 shrink-0"
       >
         {stickyComponents.map((component, index) => {
           const { Component, props } = renderComponent(component, index);

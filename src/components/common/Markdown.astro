@@ -12,5 +12,5 @@ const className = Astro.props.class;
 const content = await Astro.slots.render("default");
 const hasKatex = /<span\b[^>]*\sclass="(?:[^"]*\s)?katex(?:\s[^"]*)?"/.test(content);
 ---
-<div class={`prose dark:prose-invert prose-base max-w-none! custom-md ${className}`} set:html={content} />
+<div class={`prose dark:prose-invert custom-md ${className}`} set:html={content} />
 {hasKatex && <KatexManager />}

@@ -1,11 +1,10 @@
-/* Tailwind v4：本文件经 Vite 作为独立 CSS 模块编译，@apply 需先 @reference 取得 utilities 上下文 */
-@reference "tailwindcss";
-
-.custom-md img {
-  border-radius: 4px !important;
+.custom-md {
+  max-width: none;
+  line-height: 1.9;
+  color: var(--deep-text);
 }
 
-.custom-md a:not(.btn-plain) {
+.custom-md a:not(.btn-plain, .no-styling) {
   color: var(--juejin-primary);
   text-decoration: none;
 }
@@ -16,6 +15,30 @@
 .custom-md h4 {
   color: var(--juejin-text-primary);
 }
+
+.custom-md :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: 1.5rem;
+}
+
+.custom-md :is(h1, h2, h3, h4, h5, h6) .anchor {
+  transition-property: opacity, color, background-color, border-color;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(.4, 0, .2, 1);
+  margin: -.125rem;
+  margin-left: .2ch;
+  padding: .125rem;
+  user-select: none;
+  opacity: 0;
+  text-decoration: none;
+}
+
+.custom-md :is(h1, h2, h3, h4, h5, h6) .anchor-icon {
+  margin-inline: .45ch;
+}
+
+.custom-md :is(h1, h2, h3, h4, h5, h6):hover .anchor {
+  opacity: 1;
+}
 :root.dark .custom-md h1,
 :root.dark .custom-md h2,
 :root.dark .custom-md h3,
@@ -24,48 +47,72 @@
 }
 
 .custom-md h1 {
-  font-size: 1.875rem !important;
-  font-weight: 700 !important;
+  font-size: 1.875rem;
+  font-weight: 700;
   border-bottom: 1px solid var(--juejin-border);
   padding-bottom: 0.5rem;
   margin-top: 1.5rem;
   margin-bottom: 1rem;
 }
 .custom-md h2 {
-  font-size: 1.5rem !important;
-  font-weight: 700 !important;
-  margin-top: 2rem;
-  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  text-align: left;
 }
 .custom-md h3 {
-  font-size: 1.25rem !important;
-  font-weight: 600 !important;
-  margin-top: 1.5rem;
-  margin-bottom: 0.5rem;
+  font-size: 1.15rem;
+  margin-top: 1.75rem;
+  margin-bottom: 1rem;
+}
+
+.custom-md h2::before {
+  content: "#";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.65rem;
+  margin-right: .65rem;
+  border-radius: 4px;
+  background: var(--primary);
+  color: white;
+  font-size: 1.1rem;
+  vertical-align: .08em;
+}
+
+.custom-md h3::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 1.1em;
+  margin-right: .55rem;
+  border-radius: 2px;
+  background: var(--primary);
+  vertical-align: -.12em;
 }
 
 :root.dark .custom-md h1 {
   border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
-/* 文章引用块：掘金风格的浅蓝左边框（左侧条用渐变条绘制，避免与 prose border 叠层或非整高条） */
+/* 文章引用块 */
 .custom-md blockquote {
-  border-left: 4px solid var(--juejin-primary) !important;
-  border-inline-start: 4px solid var(--juejin-primary) !important;
-  background: color-mix(in oklch, var(--primary) 10%, white) !important;
-  border-radius: 3px !important;
-  margin: 1rem 0 !important;
-  padding: 0.75rem 1rem !important;
+  border-inline-start: 4px solid var(--primary);
+  background: color-mix(in oklch, var(--primary) 10%, white);
+  border-radius: 3px;
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
   color: var(--juejin-text-secondary);
 }
 
 .custom-md blockquote > * {
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 .custom-md blockquote > * + * {
-  margin-top: 0.5rem !important;
+  margin-top: 0.5rem;
 }
 
 /* 去掉 tailwind typography 给 blockquote 加的弯引号和斜体 */
@@ -79,77 +126,66 @@
 }
 
 :root.dark .custom-md blockquote {
-  background: color-mix(in oklch, var(--primary) 12%, #111827) !important;
+  background: color-mix(in oklch, var(--primary) 12%, #111827);
   color: rgba(255, 255, 255, 0.75);
 }
 
 /* 文章内联代码 */
 .custom-md :not(pre) > code {
-  background: var(--juejin-tag-bg) !important;
-  color: #c7254e !important;
-  border-radius: 3px !important;
-  padding: 2px 6px !important;
-  font-size: 0.875em !important;
-  border: none !important;
+  background: var(--juejin-tag-bg);
+  color: #c7254e;
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-size: 0.875em;
+  border: none;
 }
+
+.custom-md :not(pre) > code::before,
+.custom-md :not(pre) > code::after {
+  content: none;
+}
+
 :root.dark .custom-md :not(pre) > code {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: #ff7b85 !important;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ff7b85;
 }
 
-@media (max-width: 767px) {
-  .license-container {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
+.custom-md img {
+  border-radius: 8px;
+}
 
-  .license-container > a {
-    display: block;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-    word-break: break-all;
-  }
+.custom-md .image-grid img {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
 
-  .license-container > .flex {
-    flex-wrap: wrap;
-    gap: 0.75rem 1rem;
+.custom-md .card-github {
+  color: var(--deep-text);
+  text-decoration: none;
+}
+
+.custom-md li::marker {
+  color: var(--primary);
+}
+
+@media (max-width: 639px) {
+  .custom-md {
+    line-height: 1.8;
   }
 }
 
 @layer base {
-.custom-md {
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
-      scroll-margin-top: 5.5rem;
-
-      .anchor {
-        @apply transition! -m-0.5! ml-[0.2ch]! p-0.5! select-none! opacity-0! no-underline!;
-  
-        .anchor-icon {
-          @apply mx-[0.45ch]!;
-        }
-      }
-  
-      &:hover {
-        .anchor {
-          @apply opacity-100!;
-        }
-      }
-    }
-  
+  .custom-md {
     a:not(.no-styling) {
-      @apply relative bg-none font-medium text-(--primary) underline decoration-(--link-underline) decoration-1 decoration-dashed underline-offset-4;
+      position: relative;
+      font-weight: 500;
       box-decoration-break: clone;
       -webkit-box-decoration-break: clone;
-  
+
       &:hover,
       &:active {
-        @apply decoration-transparent;
         border-bottom: 1px dashed var(--link-hover);
         text-decoration: none;
       }
@@ -157,19 +193,10 @@
         background: var(--btn-plain-bg-hover);
       }
     }
-  
+
     code {
-      @apply bg-(--inline-code-bg) text-(--inline-code-color) px-1 py-0.5 rounded-md overflow-hidden;
-  
+      overflow: hidden;
       font-family: var(--font-family-mono-fallback);
-  
-      &:before {
-        content: none;
-      }
-  
-      &:after {
-        content: none;
-      }
     }
 
     .code-tabs {
@@ -198,7 +225,6 @@
 
     .code-tabs > input:checked + label {
       border-radius: 0.5rem 0.5rem 0 0;
-      background: #eaf3fa;
     }
 
     .code-tabs > input:focus-visible + label {
@@ -213,6 +239,9 @@
       order: 1;
       padding: 0.25rem;
       border-radius: 0 0 0.5rem 0.5rem;
+    }
+
+    .code-tabs > :is(input:checked + label, .code-tab-panel) {
       background: #eaf3fa;
     }
 
@@ -234,29 +263,11 @@
     }
 
     .expressive-code {
-      @apply my-4;
+      margin-block: 1rem;
       content-visibility: auto;
       contain-intrinsic-size: auto 20rem;
     }
-  
-    ul,
-    ol {
-      li::marker {
-        @apply text-(--primary);
-      }
-    }
-  
-    blockquote {
-      @apply not-italic border-transparent;
-      font-weight: inherit;
-  
-      /* Remove the double quotes from default styles */
-      p:before,
-      p:after {
-        @apply content-none;
-      }
-    }
-  
+
     .katex-display-container {
       max-width: 100%;
       overflow-x: auto;
@@ -264,9 +275,6 @@
       content-visibility: auto;
       contain-intrinsic-size: auto 4rem;
     }
-  }
-  
-  .custom-md {
     /* Table layout from cosZone/astro-koharu, src/styles/theme/markdown.css
        dc6e51b4ee04d6c26d4aae37b5c7940e30d2f572; colors use local theme tokens. */
     table {
@@ -278,190 +286,166 @@
     }
   }
 
-/* GitHub repository card generated by the ::github directive. */
-.custom-md .card-github {
-  display: block;
-  width: 100%;
-  margin: 1rem 0;
-  padding: 1.05rem 1.25rem;
-  color: var(--deep-text);
-  text-decoration: none;
-  background: var(--btn-regular-bg);
-  border: 1px solid transparent;
-  border-radius: var(--radius-lg);
-  box-shadow: none;
-  transition: none;
-}
-
-.custom-md .card-github:hover {
-  color: var(--deep-text);
-  text-decoration: none;
-  background: var(--btn-regular-bg);
-  border-color: transparent;
-  box-shadow: none;
-  transform: none;
-}
-
-.custom-md .card-github:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
-}
-
-.custom-md .gc-titlebar,
-.custom-md .gc-titlebar-left,
-.custom-md .gc-owner,
-.custom-md .gc-infobar {
-  display: flex;
-  align-items: center;
-}
-
-.custom-md .gc-titlebar {
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-width: 0;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.custom-md .gc-titlebar-left {
-  gap: 0.35rem;
-  min-width: 0;
-}
-
-.custom-md .gc-owner {
-  gap: 0.4rem;
-  min-width: 0;
-}
-
-.custom-md .gc-avatar {
-  width: 1.4rem;
-  height: 1.4rem;
-  flex: 0 0 auto;
-  background: var(--btn-regular-bg);
-  background-position: center;
-  background-size: cover;
-  border-radius: 50%;
-}
-
-.custom-md .gc-user,
-.custom-md .gc-repo,
-.custom-md .gc-description {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.custom-md .gc-user,
-.custom-md .gc-divider {
-  color: var(--content-meta);
-}
-
-.custom-md .gc-repo {
-  color: var(--primary);
-  white-space: nowrap;
-}
-
-.custom-md .github-logo {
-  width: 1.35rem;
-  height: 1.35rem;
-  flex: 0 0 auto;
-  background: currentColor;
-  color: var(--content-meta);
-  mask: url("/assets/images/github.svg") center / contain no-repeat;
-  -webkit-mask: url("/assets/images/github.svg") center / contain no-repeat;
-}
-
-.custom-md .gc-description {
-  display: -webkit-box;
-  margin-top: 0.65rem;
-  color: var(--content-meta);
-  font-size: 0.95rem;
-  line-height: 1.55;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.custom-md .gc-infobar {
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  margin-top: 0.75rem;
-  color: var(--content-meta);
-  font-size: 0.84rem;
-  line-height: 1.2;
-}
-
-.custom-md .gc-stars,
-.custom-md .gc-forks,
-.custom-md .gc-license,
-.custom-md .gc-language {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.28rem;
-}
-
-.custom-md .gc-stars::before,
-.custom-md .gc-forks::before,
-.custom-md .gc-license::before,
-.custom-md .gc-language::before {
-  color: var(--primary);
-  font-size: 0.86rem;
-  line-height: 1;
-}
-
-.custom-md .gc-stars::before {
-  content: "★";
-}
-
-.custom-md .gc-forks::before {
-  content: "⑂";
-}
-
-.custom-md .gc-license::before {
-  content: "⚖";
-}
-
-.custom-md .gc-language::before {
-  width: 0.65rem;
-  height: 0.65rem;
-  content: "";
-  background: var(--primary);
-  border-radius: 50%;
-}
-
-@media (max-width: 640px) {
+  /* GitHub repository card generated by the ::github directive. */
   .custom-md .card-github {
+    display: block;
     width: 100%;
-    padding: 0.875rem;
+    margin: 1rem 0;
+    padding: 1.05rem 1.25rem;
+    background: var(--btn-regular-bg);
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+  }
+
+  .custom-md .card-github:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  .custom-md .gc-titlebar,
+  .custom-md .gc-titlebar-left,
+  .custom-md .gc-owner,
+  .custom-md .gc-infobar {
+    display: flex;
+    align-items: center;
   }
 
   .custom-md .gc-titlebar {
-    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+    font-weight: 700;
+    line-height: 1.35;
   }
 
   .custom-md .gc-titlebar-left {
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .custom-md .gc-owner {
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .custom-md .gc-avatar {
+    width: 1.4rem;
+    height: 1.4rem;
+    flex: 0 0 auto;
+    background: var(--btn-regular-bg);
+    background-position: center;
+    background-size: cover;
+    border-radius: 50%;
+  }
+
+  .custom-md .gc-user,
+  .custom-md .gc-repo,
+  .custom-md .gc-description {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .custom-md .gc-user,
+  .custom-md .gc-divider {
+    color: var(--content-meta);
+  }
+
+  .custom-md .gc-repo {
+    color: var(--primary);
+    white-space: nowrap;
+  }
+
+  .custom-md .github-logo {
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: 0 0 auto;
+    background: currentColor;
+    color: var(--content-meta);
+    mask: url("/assets/images/github.svg") center / contain no-repeat;
+    -webkit-mask: url("/assets/images/github.svg") center / contain no-repeat;
+  }
+
+  .custom-md .gc-description {
+    display: -webkit-box;
+    margin-top: 0.65rem;
+    color: var(--content-meta);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .custom-md .gc-infobar {
     flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
+    color: var(--content-meta);
+    font-size: 0.84rem;
+    line-height: 1.2;
   }
-}
 
-/* :::grid 多图并排（见 remark-directive-rehype.js），object-fit 裁切保证同行等高 */
-.custom-md .image-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: 1rem;
-  margin: 1rem 0;
-}
+  .custom-md .gc-stars,
+  .custom-md .gc-forks,
+  .custom-md .gc-license,
+  .custom-md .gc-language {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+  }
 
-.custom-md .image-grid img {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  object-fit: cover;
-}
+  .custom-md .gc-stars::before,
+  .custom-md .gc-forks::before,
+  .custom-md .gc-license::before {
+    color: var(--primary);
+    font-size: 0.86rem;
+    line-height: 1;
+  }
 
-@media (max-width: 640px) {
+  .custom-md .gc-stars::before {
+    content: "★";
+  }
+
+  .custom-md .gc-forks::before {
+    content: "⑂";
+  }
+
+  .custom-md .gc-license::before {
+    content: "⚖";
+  }
+
+  .custom-md .gc-language::before {
+    width: 0.65rem;
+    height: 0.65rem;
+    content: "";
+    background: var(--primary);
+    border-radius: 50%;
+  }
+
+  /* :::grid 多图并排（见 remark-directive-rehype.js），object-fit 裁切保证同行等高 */
   .custom-md .image-grid {
-    grid-template-columns: 1fr;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
   }
-}
+
+  @media (max-width: 640px) {
+    .custom-md .card-github {
+      padding: 0.875rem;
+    }
+
+    .custom-md .gc-titlebar {
+      align-items: flex-start;
+    }
+
+    .custom-md .gc-titlebar-left {
+      flex-wrap: wrap;
+    }
+
+    .custom-md .image-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 
 }

@@ -158,6 +158,7 @@
   padding: 0.35em 0.8em;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  flex-shrink: 0;
 }
 
 .bgm-panel .audio-player-tabs::-webkit-scrollbar {
@@ -189,10 +190,6 @@
 .bgm-panel .audio-player-progress[aria-disabled="true"] {
   opacity: 0.5;
   cursor: default;
-}
-
-.bgm-panel .audio-player-tabs {
-  flex-shrink: 0;
 }
 
 .bgm-panel .audio-player-song-list {

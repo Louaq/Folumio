@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import './variables-unified.css' layer(base);
-@import './layout-styles.css' layer(base);
 
 @plugin '@tailwindcss/typography';
 
@@ -16,27 +15,13 @@
   }
 }
 
-@utility float-panel {
-  contain: layout style;
-  @apply top-4 rounded-(--radius-large) overflow-hidden bg-(--card-bg) shadow-xl border border-black/5 dark:border-white/10;
-}
-
-@utility dropdown-content {
-  @apply bg-(--card-bg) rounded-(--radius-large) shadow-xl border border-black/5 dark:border-white/10 py-2 min-w-48;
-}
-
 @utility card-base {
-  @apply rounded-(--radius-large) overflow-hidden bg-(--card-bg);
+  @apply overflow-hidden;
 }
 
 @utility enable-card-border {
   & .card-base {
-    @apply border border-(--line-divider) shadow-xs;
-  }
-
-  & #navbar > div:not(.absolute) {
-    @apply border;
-    border-color: var(--line-divider) !important;
+    @apply border border-(--line-divider);
   }
 }
 
@@ -65,31 +50,12 @@
   }
 }
 
-@utility btn-plain {
-  @apply relative flex items-center justify-center bg-none
-        text-black/75 hover:text-(--primary) dark:text-white/75 dark:hover:text-(--primary);
-  &:not(.scale-animation) {
-    @apply hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active);
-  }
-  &.scale-animation {
-    @apply expand-animation;
-  }
-}
-
 @utility archive-row-link {
   &:hover,
   &:active,
   &:focus-visible {
     transform: none;
   }
-}
-
-@utility current-theme-btn {
-  @apply bg-(--btn-plain-bg-hover) text-(--primary);
-}
-
-@utility text-90 {
-  @apply text-black/90 dark:text-white/90;
 }
 
 @utility text-75 {
@@ -104,47 +70,9 @@
   @apply text-black/30 dark:text-white/30;
 }
 
-@utility dropdown-container {
-  @apply relative;
-
-  @media (max-width: 768px) {
-    @apply hidden;
-  }
-}
-
-@utility dropdown-item {
-  @apply flex items-center justify-between px-4 py-2.5 text-black/75 dark:text-white/75 hover:text-(--primary) font-medium;
-
-  &:first-child {
-    @apply rounded-t-[calc(var(--radius-large)-0.5rem)];
-  }
-
-  &:last-child {
-    @apply rounded-b-[calc(var(--radius-large)-0.5rem)];
-  }
-
-  &:focus {
-    @apply outline-hidden;
-  }
-}
-
-@utility mobile-submenu {
-  @apply max-h-0 overflow-hidden transition-[max-height] duration-300 ease-in-out;
-
-  .mobile-dropdown[data-expanded='true'] & {
-    @apply max-h-96;
-  }
-}
-
 @utility mobile-dropdown {
   & button:focus {
     @apply outline-hidden;
-  }
-}
-
-@utility mobile-dropdown-arrow {
-  .mobile-dropdown[data-expanded='true'] & {
-    @apply rotate-180;
   }
 }
 
@@ -205,25 +133,8 @@ body {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px -6px rgba(0, 0, 0, 0.08) !important;
 }
 
-:root.dark .card-base {
-  box-shadow: none !important;
-}
-
+:root.dark .card-base,
 .enable-card-border .card-base {
-  box-shadow: none !important;
-}
-
-
-.card-base.card-plain,
-.card-base.card-plain:hover,
-.enable-card-border .card-base.card-plain,
-.enable-card-border .card-base.card-plain:hover,
-:root.dark .card-base.card-plain,
-:root.dark .card-base.card-plain:hover,
-:root.dark .enable-card-border .card-base.card-plain,
-:root.dark .enable-card-border .card-base.card-plain:hover {
-  background-color: transparent !important;
-  border-color: transparent !important;
   box-shadow: none !important;
 }
 a {
@@ -303,16 +214,6 @@ footer {
 }
 :root.dark footer {
   color: rgba(255, 255, 255, 0.5);
-}
-
-.float-panel {
-  border-radius: 6px !important;
-  border-color: var(--juejin-border) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
-}
-:root.dark .float-panel {
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5) !important;
 }
 
 input[type="text"],

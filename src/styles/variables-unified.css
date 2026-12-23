@@ -5,7 +5,6 @@
   --content-delay: 30ms;
 
   --radius-lg: 0.5rem;
-  --navbar-height: 4rem;  /* 导航栏高度，与 Navbar.astro 中 h-16 保持一致 */
 
   --juejin-primary: var(--theme-color);
   --juejin-text-primary: #202124;
@@ -33,9 +32,6 @@
   --line-color: var(--juejin-border);
   --meta-divider: var(--juejin-border-hover);
   --content-meta: var(--juejin-text-secondary);
-
-  --inline-code-bg: var(--btn-regular-bg);
-  --inline-code-color: var(--btn-content);
 
   --license-block-bg: rgba(0, 0, 0, 0.03);
 

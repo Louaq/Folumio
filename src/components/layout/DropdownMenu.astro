@@ -23,7 +23,7 @@ const isCurrentLink =
 	{children.length ? (
 		<button 
 			class:list={[
-				"btn-plain scale-animation rounded-lg h-11 px-5 dropdown-trigger",
+				"btn-plain dropdown-trigger",
 				active && "navbar-link-active",
 			]}
 			type="button"
@@ -38,15 +38,14 @@ const isCurrentLink =
 			</div>
 		</button>
 		<div id={`desktop-submenu-${groupIndex}`} class="dropdown-menu" data-dropdown-menu inert={!active}>
-			<DropdownPanel class="dropdown-content card-plain">
-				{children.map((child, index) => {
+			<DropdownPanel>
+				{children.map((child) => {
 					const isChildCurrent =
 						active && !child.external && isNavPathActive(currentPath, child.url);
 					return (
 						<DropdownItem
 							href={child.external ? child.url : url(child.url)}
 							target={child.external ? "_blank" : undefined}
-							isLast={index === children.length - 1}
 							class={`dropdown-item ${isChildCurrent ? "navbar-link-active" : ""}`.trim()}
 							dataNavPath={!child.external ? child.url : undefined}
 						>
@@ -67,7 +66,7 @@ const isCurrentLink =
 			target={link.external ? "_blank" : null}
 			data-nav-path={!link.external ? link.url : undefined}
 			class:list={[
-				"btn-plain scale-animation rounded-lg h-11 px-5",
+				"btn-plain",
 				isCurrentLink && "navbar-link-active",
 			]}
 		>

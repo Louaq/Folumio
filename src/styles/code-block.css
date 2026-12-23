@@ -170,15 +170,6 @@
     border-top-left-radius: 0;
     border-top-right-radius: 0;
   }
-}
-
-/* 铺满期间锁住文章滚动，并收回 scrollbar-gutter 预留的滚动条槽位，避免出现两条滚动条 */
-:root:has(.custom-md .expressive-code .frame:popover-open) {
-  overflow: hidden;
-  scrollbar-gutter: auto;
-}
-
-.custom-md .expressive-code {
   & pre[data-language]::before {
     content: attr(data-language);
     position: absolute;
@@ -206,4 +197,10 @@
   & .frame:popover-open pre[data-language]::before {
     position: fixed;
   }
+}
+
+/* 铺满期间锁住文章滚动，并收回 scrollbar-gutter 预留的滚动条槽位，避免出现两条滚动条 */
+:root:has(.custom-md .expressive-code .frame:popover-open) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
 }

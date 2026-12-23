@@ -6,9 +6,10 @@ import Twikoo from "./Twikoo.astro";
 
 interface Props {
   plain?: boolean;
+  eager?: boolean;
 }
 
-const { plain = true } = Astro.props;
+const { plain = true, eager = false } = Astro.props;
 let commentService: string = commentConfig?.type || "none";
 ---
 
@@ -23,7 +24,7 @@ let commentService: string = commentConfig?.type || "none";
         <p class="text-sm text-(--content-meta) ml-4">{i18n(Key.commentSubtitle)}</p>
       </div>
       <div class="relative z-10">
-        {commentService === "twikoo" && <Twikoo />}
+        {commentService === "twikoo" && <Twikoo eager={eager} />}
       </div>
     </div>
   )

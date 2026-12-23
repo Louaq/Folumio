@@ -13,7 +13,7 @@ document.addEventListener("click", (event) => {
 	const panel = document.getElementById("nav-menu-panel");
 	const target = event.target;
 	if (!panel || !(target instanceof Node) || panel.contains(target)) return;
-	if (target instanceof Element && target.closest("#nav-menu-switch, .navbar-tools")) return;
+	if (target instanceof Element && target.closest("#nav-menu-switch, .search-trigger, #scheme-switch")) return;
 	panel.classList.add("mobile-menu-closed");
 });
 
@@ -183,18 +183,6 @@ const setup = () => {
 				: "page";
 
 		updateHomeBannerDescription(toPathname);
-
-		const carrier = document.getElementById("grid-class-carrier")!;
-		const gridClass = carrier.dataset.gridClass!;
-		const mainGrid = document.getElementById("main-grid")!;
-		const currentClasses = mainGrid.className.split(" ");
-		const newClasses = currentClasses.filter(
-			(c) =>
-				!c.startsWith("lg:grid-cols-") &&
-				!c.startsWith("md:grid-cols-") &&
-				!c.startsWith("grid-cols-"),
-		);
-		mainGrid.className = [...newClasses, ...gridClass.split(" ")].join(" ");
 	});
 };
 if (window.swup?.hooks) setup();

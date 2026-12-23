@@ -433,32 +433,19 @@ onDestroy(() => {
 });
 </script>
 
-{#snippet searchIcon(size: number)}
-	<svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" class="search-trigger-icon">
-		<circle cx="10.5" cy="10.5" r="6.5" />
-		<path d="m16 16 4.5 4.5" />
-	</svg>
-{/snippet}
-
 <button
 	type="button"
 	aria-label="Open search"
 	title={`${labels.search} · Ctrl K`}
-	class="search-trigger hidden shrink-0 lg:flex"
+	class="search-trigger shrink-0"
 	onclick={openModal}
 >
-	{@render searchIcon(20)}
+	<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" class="search-trigger-icon">
+		<circle cx="10.5" cy="10.5" r="6.5" />
+		<path d="m16 16 4.5 4.5" />
+	</svg>
 	<span class="desktop-search-label">{labels.search}</span>
 	<kbd class="desktop-search-key">Ctrl+K</kbd>
-</button>
-
-<button
-	type="button"
-	onclick={openModal}
-	aria-label="Open search"
-	class="search-trigger flex lg:hidden!"
->
-	{@render searchIcon(20)}
 </button>
 
 {#if isOpen}
@@ -681,30 +668,6 @@ onDestroy(() => {
 	}
 	:global(html.dark) .search-input-wrap {
 		border-color: var(--primary);
-	}
-
-	/* 搜索触发按钮：仅图标 + 悬浮放大，参考 Ruyu-Blog 的搜索入口实现
-	   注意：display 由 Tailwind 的 hidden/flex/lg:* 工具类控制，此处不设 display，
-	   避免 Svelte 作用域样式的属性选择器特异性高于单类 .hidden 而覆盖响应式显隐 */
-	.search-trigger {
-		align-items: center;
-		justify-content: center;
-		width: 2.5rem;
-		height: 2.5rem;
-		border: none;
-		border-radius: 9999px;
-		background: none;
-		cursor: pointer;
-		transition: background-color 0.2s;
-	}
-	.search-trigger:focus {
-		outline: none;
-	}
-	.search-trigger:hover {
-		background: color-mix(in oklch, currentColor 8%, transparent);
-	}
-	.search-trigger:active {
-		transform: scale(0.94);
 	}
 
 	.search-trigger-icon {

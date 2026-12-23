@@ -34,19 +34,14 @@ const activeGroup = getActiveNavGroup(Astro.url.pathname, links.map((link) => {
 <div id="navbar" class="z-50">
     <div class:list={[
         className,
-        "overflow-visible! relative h-16 w-full",
+        "overflow-visible! relative w-full",
     ]}>
-        <div class="navbar-inner mx-auto flex h-full w-full min-w-0 px-2 md:px-4">
-        <div
-            class:list={[
-                "navbar-row flex h-full w-full min-w-0 items-center gap-2 lg:gap-3 xl:gap-4",
-            ]}
-        >
+        <div class="navbar-row flex h-full w-full min-w-0 items-center gap-2">
         <!-- 站点标识 -->
         <a
             href={url('/')}
             aria-label="Go to Home Page"
-            class="navbar-brand-link navbar-group"
+            class="navbar-brand-link"
         >
             {siteConfig.navbar.logo?.enable && (
             <div class="flex min-w-0 flex-row items-center justify-center text-[16px] dark:text-white">
@@ -64,36 +59,29 @@ const activeGroup = getActiveNavGroup(Astro.url.pathname, links.map((link) => {
             {!siteConfig.navbar.logo?.enable && profileConfig.avatar && <img src={(/^https?:\/\//.test(profileConfig.avatar) ? profileConfig.avatar : url(profileConfig.avatar))} alt="" class="navbar-avatar" width="48" height="48" />}
             <span class="navbar-brand-copy"><strong>{siteConfig.title}</strong><small>{siteConfig.subtitle || profileConfig.bio}</small></span>
         </a>
-        <div
-            class:list={[
-                "navbar-links navbar-group hidden min-w-0 items-center lg:flex",
-            ]}
-        >
-            <div class="navbar-menu-items space-x-1">
+        <div class="navbar-links min-w-0">
+            <div class="navbar-menu-items">
                 {links.map((l, index) => {
                     return <DropdownMenu link={l} groupIndex={index} active={index === activeGroup} />;
                 })}
             </div>
         </div>
 
-        <div class="navbar-group mobile-nav-controls lg:hidden!">
-        <button type="button" aria-label="导航菜单" aria-controls="nav-menu-panel" aria-expanded="false" class="navbar-util-no-hover" id="nav-menu-switch">
+        <div class="mobile-nav-controls lg:hidden!">
+        <button type="button" aria-label="导航菜单" aria-controls="nav-menu-panel" aria-expanded="false" id="nav-menu-switch">
             <Icon name="lucide:panel-left" aria-hidden="true" />
         </button>
         </div>
-        <div class="navbar-tools navbar-group">
         <SearchLazy />
         {(siteConfig.themeColor.showModeSwitch ?? true) && (
             <ThemeSwitch />
         )}
-        </div>
-        <div class="navbar-quick-links hidden lg:flex">
+        <div class="navbar-quick-links">
             {profileConfig.quickLinks.map((link) => (
                 <a href={link.external || link.url.startsWith("mailto:") ? link.url : url(link.url)} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined} aria-label={link.name} data-no-swup={link.noSwup ? true : undefined}>
                     <Icon name={link.icon} />
                 </a>
             ))}
-        </div>
         </div>
         </div>
     </div>

@@ -44,17 +44,12 @@
 
 .audio-player-preview {
   display: flex;
-  flex-direction: row;
   align-items: center;
-  padding: 1.5em 2em;
-  gap: 2em;
 }
 
 /* Disc wrapper: contains the vinyl disc + tonearm + static glare */
 .audio-player-disc-wrapper {
   position: relative;
-  width: 180px;
-  height: 180px;
   flex-shrink: 0;
 }
 
@@ -62,9 +57,6 @@
 .audio-player-disc-wrapper::after {
   content: "";
   position: absolute;
-  inset: 10px;
-  width: 160px;
-  height: 160px;
   border-radius: 50%;
   background: linear-gradient(
     135deg,
@@ -80,8 +72,6 @@
 
 /* -- Vinyl disc ----------------------------------------------------------- */
 .audio-player-disc {
-  width: 160px;
-  height: 160px;
   border-radius: 50%;
   position: absolute;
   bottom: 0;
@@ -175,13 +165,8 @@
 /* -- Tonearm (needle) ----------------------------------------------------- */
 .audio-player-needle {
   position: absolute;
-  top: -16px;
-  left: -12px;
-  width: 120px;
-  height: 120px;
   z-index: 6;
   pointer-events: none;
-  transform-origin: 22px 22px;
   transform: rotate(-90deg);
   transition: transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
@@ -194,10 +179,6 @@
 .audio-player-needle::before {
   content: "";
   position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 36px;
-  height: 36px;
   border-radius: 50%;
   background:
     radial-gradient(
@@ -217,10 +198,6 @@
 .audio-player-needle::after {
   content: "";
   position: absolute;
-  top: 13px;
-  left: 13px;
-  width: 18px;
-  height: 18px;
   border-radius: 50%;
   background: radial-gradient(circle at 38% 35%, #eee 0%, #bbb 40%, #999 100%);
   box-shadow:
@@ -233,10 +210,6 @@
 /* Arm — primary tonearm tube (thicker, dark) */
 .audio-player-needle-arm {
   position: absolute;
-  top: 20px;
-  left: 17px;
-  width: 10px;
-  height: 52px;
   background: linear-gradient(to right, #3a3a3a, #555, #3a3a3a);
   border-radius: 5px;
   transform-origin: top center;
@@ -250,11 +223,8 @@
 .audio-player-needle-arm::before {
   content: "";
   position: absolute;
-  top: -6px;
   left: 50%;
   transform: translateX(-50%);
-  width: 16px;
-  height: 10px;
   background: linear-gradient(to bottom, #666, #444, #555);
   border-radius: 3px;
   box-shadow:
@@ -266,11 +236,8 @@
 .audio-player-needle-arm::after {
   content: "";
   position: absolute;
-  top: 46px;
   left: 50%;
   transform: translateX(-50%);
-  width: 14px;
-  height: 8px;
   background: linear-gradient(to bottom, #4a4a4a, #333);
   border-radius: 2px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
@@ -279,10 +246,7 @@
 /* Head tube — second segment of the S-curve */
 .audio-player-needle-head {
   position: absolute;
-  top: 52px;
   left: 50%;
-  width: 8px;
-  height: 44px;
   background: linear-gradient(to right, #3a3a3a, #555, #3a3a3a);
   border-radius: 4px;
   transform-origin: top center;
@@ -295,11 +259,8 @@
 .audio-player-needle-head::before {
   content: "";
   position: absolute;
-  bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
-  width: 18px;
-  height: 14px;
   background: linear-gradient(to bottom, #555, #3a3a3a);
   border-radius: 2px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
@@ -309,11 +270,8 @@
 .audio-player-needle-head::after {
   content: "";
   position: absolute;
-  bottom: 2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 12px;
-  height: 18px;
   background: linear-gradient(
     to bottom,
     hsl(var(--primary)),
@@ -376,96 +334,4 @@
 .dark .audio-player-needle-head::after {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
   border-bottom-color: #666;
-}
-
-/* =============================================================================
- * Mobile Responsive — preview layout + disc sizing
- * Must live here (after base rules) to avoid cascade override from import order.
- * ============================================================================= */
-
-@media (max-width: 600px) {
-  .audio-player-preview {
-    flex-direction: column;
-    padding: 1.25em 1.5em;
-    gap: 1em;
-    text-align: center;
-  }
-
-  .audio-player-disc-wrapper {
-    width: 140px;
-    height: 140px;
-  }
-
-  .audio-player-disc {
-    width: 120px;
-    height: 120px;
-  }
-
-  /* Glare overlay — match reduced disc size */
-  .audio-player-disc-wrapper::after {
-    inset: 10px;
-    width: 120px;
-    height: 120px;
-  }
-
-  /* Scale down tonearm to match smaller disc */
-  .audio-player-needle {
-    width: 90px;
-    height: 90px;
-    top: -12px;
-    left: -8px;
-    transform-origin: 16px 16px;
-  }
-
-  .audio-player-needle::before {
-    top: 2px;
-    left: 2px;
-    width: 28px;
-    height: 28px;
-  }
-
-  .audio-player-needle::after {
-    top: 9px;
-    left: 9px;
-    width: 14px;
-    height: 14px;
-  }
-
-  .audio-player-needle-arm {
-    top: 14px;
-    left: 12px;
-    width: 8px;
-    height: 40px;
-  }
-
-  .audio-player-needle-arm::before {
-    top: -4px;
-    width: 12px;
-    height: 8px;
-  }
-
-  .audio-player-needle-arm::after {
-    top: 35px;
-    width: 10px;
-    height: 6px;
-  }
-
-  .audio-player-needle-head {
-    top: 40px;
-    width: 6px;
-    height: 34px;
-  }
-
-  .audio-player-needle-head::before {
-    bottom: 12px;
-    width: 14px;
-    height: 10px;
-  }
-
-  .audio-player-needle-head::after {
-    bottom: 2px;
-    width: 9px;
-    height: 14px;
-    border-bottom-width: 2px;
-  }
 }

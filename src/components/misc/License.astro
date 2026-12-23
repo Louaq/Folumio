@@ -68,3 +68,18 @@ const postUrl = sourceLink || decodeURIComponent(Astro.url.toString());
     class="text-[15rem] absolute pointer-events-none right-6 top-1/2 -translate-y-1/2 text-black/5 dark:text-white/5"
   />
 </div>
+
+<style>
+  @media (max-width: 767px) {
+    .license-container > a {
+      display: block;
+      max-width: 100%;
+      word-break: break-all;
+    }
+
+    .license-container > .flex {
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+    }
+  }
+</style>
