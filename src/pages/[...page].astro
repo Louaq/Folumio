@@ -131,18 +131,23 @@ const featuredPosts = page.currentPage === 1 ? page.data.filter((entry) => entry
       };
 
       const update = () => {
-        const nextDistance = posts[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
+        const cardWidth = posts[0].getBoundingClientRect().width;
+        const gap = parseFloat(getComputedStyle(track).columnGap);
+        const nextDistance = cardWidth + gap;
         if (!track.clientWidth || !nextDistance) return;
         const nextCycleWidth = nextDistance * posts.length;
         const nextRepeats = Math.ceil(track.clientWidth / nextCycleWidth) + 1;
-        if (nextDistance === distance && nextRepeats === repeats) return;
+        const nextOrigin = nextRepeats * nextCycleWidth - (track.clientWidth - cardWidth) / 2;
+        if (nextDistance === distance && nextRepeats === repeats && nextOrigin === origin) return;
 
-        const index = distance ? Math.round((track.scrollLeft - origin) / distance) : 0;
+        const index = distance
+          ? Math.round((track.scrollLeft - origin) / distance)
+          : Math.floor((track.clientWidth + gap) / (2 * nextDistance));
         const current = ((index % posts.length) + posts.length) % posts.length;
         distance = nextDistance;
         cycleWidth = nextCycleWidth;
         repeats = nextRepeats;
-        origin = repeats * cycleWidth;
+        origin = nextOrigin;
 
         track.querySelectorAll("[data-featured-clone]").forEach((clone) => clone.remove());
         const createCopies = () => {

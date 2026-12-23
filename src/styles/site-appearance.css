@@ -632,7 +632,7 @@ body[data-page-type="home"] #home-banner-wrapper .banner-stage__copy p {
   gap: .75rem;
   overflow-x: auto;
   scrollbar-width: none;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: x mandatory;
 }
 
 .featured-track::-webkit-scrollbar {
@@ -692,7 +692,7 @@ body[data-page-type="home"] #home-banner-wrapper .banner-stage__copy p {
   overflow: hidden;
   border-radius: 9px;
   background: var(--btn-regular-bg);
-  scroll-snap-align: start;
+  scroll-snap-align: center;
   isolation: isolate;
 }
 
@@ -949,13 +949,9 @@ body[data-page-type="home"] #home-banner-wrapper .banner-stage__copy p {
   }
 
   .featured-track {
-    grid-auto-columns: min(13.75rem, 75%);
+    grid-auto-columns: 54%;
     gap: .45rem;
     scrollbar-width: none;
-  }
-
-  .featured-carousel[data-overflow] .featured-track {
-    mask-image: linear-gradient(to right, transparent, black .75rem, black calc(100% - .75rem), transparent);
   }
 
   .featured-wheel-hint,
