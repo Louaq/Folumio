@@ -2,22 +2,13 @@
 description: "了解本站作者的研究方向和建站记录。"
 ---
 
-import { commentConfig, footerConfig, profileConfig, siteConfig } from "@/config";
+import { commentConfig, footerConfig, siteConfig } from "@/config";
 import { url as siteUrl } from "@/utils/navigation";
 
 <article class="about-page card-base card-plain" aria-label={props.title}>
   <section class="about-section" aria-labelledby="profile-title">
     <h3 id="profile-title" class="section-heading">关于我</h3>
     <div class="profile-intro">
-      {profileConfig.avatar && (
-        <img
-          class="about-avatar lg:hidden"
-          src={siteUrl(profileConfig.avatar)}
-          alt={`${profileConfig.name}的头像`}
-          width="48"
-          height="48"
-        />
-      )}
       <p>
         <strong>很高兴，在这里与你相遇。</strong>
         <span title="持续学习中">
