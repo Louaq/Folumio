@@ -1,5 +1,6 @@
 ---
 import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import { getLocalImage, isLocalImage } from "./local-image";
 import { url } from "@/utils/navigation";
 
@@ -30,7 +31,13 @@ const className = Astro.props.class;
 const isLocal = isLocalImage(src);
 const isPublic = src.startsWith("/");
 
-const img = isLocal ? await getLocalImage(src, basePath)?.() : undefined;
+const publicCovers = import.meta.glob<ImageMetadata>(
+	"/public/assets/covers/*.{png,jpg,jpeg,webp,gif,avif,svg}",
+	{ import: "default" },
+);
+const img = isLocal
+	? await getLocalImage(src, basePath)?.()
+	: await publicCovers[`/public${src}`]?.();
 const localWidth = img && Math.min(preview ? 800 : 1600, img.width);
 const localWidths = localWidth
 	? [...new Set([400, 800, 1200, localWidth].filter((width) => width <= localWidth))]
@@ -51,7 +58,7 @@ const remoteSrc = isPublic ? url(src) : src;
   preview ? 'min-h-[150px] md:min-h-0' : 'min-h-[300px]'
 ]}>
   <!-- 本地封面生成响应式 AVIF 和 WebP，远程封面直接加载 -->
-  {img && (
+  {img && !shouldDeferRemoteSrc && (
     <Picture
       src={img}
       alt={alt || ""}
@@ -72,7 +79,7 @@ const remoteSrc = isPublic ? url(src) : src;
     />
   )}
 
-  {!isLocal && (
+  {!isLocal && (!img || shouldDeferRemoteSrc) && (
     <img
       src={shouldDeferRemoteSrc ? transparentPlaceholder : remoteSrc}
       width={preview ? 396 : 1200}
