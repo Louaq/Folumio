@@ -6,33 +6,11 @@
 [![Svelte](https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white)](https://svelte.dev)
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![pnpm](https://img.shields.io/badge/pnpm-12.21.0-F69220?logo=pnpm&logoColor=white)](https://pnpm.io)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![pnpm](https://img.shields.io/badge/pnpm-12.30.1-F69220?logo=pnpm&logoColor=white)](https://pnpm.io)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
 基于 [Clarity](https://github.com/L33Z22L11/blog-v3) 主题二次开发的个人博客，专注于多模态医学图像分析领域的论文阅读笔记与技术分享。使用 [Astro](https://astro.build) 构建，站点内容全部为静态生成。
-
-## 目录
-
-完整使用指南：[Folumio 主题文档](src/content/posts/docs/index.md)。本地启动后访问 `/posts/docs/`。
-
-- [预览](#预览)
-- [特性](#特性)
-- [技术栈](#技术栈)
-- [快速开始](#快速开始)
-- [常用脚本](#常用脚本)
-- [写文章](#写文章)
-  - [首页一言](#首页一言)
-  - [自定义指令](#自定义指令)
-- [悬浮音乐](#悬浮音乐)
-- [配置](#配置)
-- [环境变量](#环境变量)
-- [部署](#部署)
-- [目录结构（节选）](#目录结构节选)
-- [随笔](#随笔)
-- [贡献](#贡献)
-- [感谢](#感谢)
-- [许可证](#许可证)
 
 ## 预览
 
@@ -50,10 +28,6 @@
 
 ![归档页](https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/8YDt/1690X901/Snipaste_2026-12-22_13-05-06.png/webp)
 
-**追番**
-
-![追番](https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/zxLb/1690X901/Snipaste_2026-12-22_13-05-13.png/webp)
-
 
 ## 特性
 
@@ -67,21 +41,22 @@
 
 **页面与组件**
 - 🏠 首页一言、文章置顶
-- 🧭 侧边栏组件：个人资料、公告、运行时间、分类、标签、站点统计，可配置顺序与开关
+- 🧭 桌面端三栏布局、移动端抽屉导航，主导航使用 Tabler 线性图标，有独立标题的页面使用 `页面标题 | 站点标题` 作为浏览器标签标题
+- 🧩 右侧栏组件：重要提醒、博客统计、技术信息，文章详情页显示目录；支持配置组件开关、顺序和吸顶位置
 - 🎵 悬浮音乐播放器（唱片封面、播放列表、进度和音量控制，可展开收起，Swup 换页不中断）
 - 🏷️ 分类、标签、归档、RSS、站点地图
-- 🎬 追番 / 观影清单（动画、电影、剧集）、友链页面
-- 💬 Twikoo 评论
-- 🔍 Meilisearch 站内搜索
-- 🌗 明暗主题切换
+- 🎬 追番 / 观影清单（动画、电影、剧集）
+- 🔗 友链分组与权重排序、紧凑头像列表、带动画的悬停详情、博客信息复制及申请友链选项卡
+
 
 **性能**
 - ⚡ Swup 页面过渡；KaTeX、评论、PDF / 视频播放器等按需懒加载
+- 🖼️ 本地封面由 Astro 生成响应式 AVIF / WebP，远程封面直接加载
 - 🔤 正文中文字体使用 [cn-font-split](https://github.com/KonghaYao/cn-font-split) 生成切片，按 unicode-range 加载
 
 ## 技术栈
 
-[Astro](https://astro.build) 7 · [Svelte](https://svelte.dev) 5 · [Tailwind CSS](https://tailwindcss.com) 4 · TypeScript · pnpm
+[Astro](https://astro.build) 7 · [Svelte](https://svelte.dev) 5 · [React](https://react.dev) 19 · [Tailwind CSS](https://tailwindcss.com) 4 · TypeScript 7 · pnpm 12
 
 ## 快速开始
 
@@ -136,6 +111,8 @@ lang: ""
 ---
 ```
 
+文章封面推荐放在 `public/assets/covers/`，在 `image` 字段中填写 `/assets/covers/文件名.webp`。本地封面会生成适用于文章列表和详情页的响应式图片，外链地址也可直接使用。
+
 ### 首页一言
 
 在 `src/config/siteConfig.ts` 中使用 `homeBanner.hitokoto` 控制首页一言。关闭后显示站点副标题 `subtitle`。
@@ -182,17 +159,34 @@ PDF 预览和视频播放默认关闭，使用对应指令时请在文章 frontm
 | 文件 | 内容 |
 | --- | --- |
 | `siteConfig.ts` | 站点信息、首页一言、主题色、悬浮按钮开关、文章 URL 模式、文章许可证信息、过期提醒阈值、页面开关、分页 |
-| `navBarConfig.ts` | 导航栏链接 |
+| `navBarConfig.ts` | 导航栏链接，预设入口及图标在 `src/constants/link-presets.ts` 中维护 |
 | `profileConfig.ts` | 头像、简介、社交链接 |
-| `sidebarConfig.ts` | 侧边栏组件顺序与开关 |
+| `sidebarConfig.ts` | 右侧栏组件配置、显示顺序、文章页可见性、吸顶定位及动画 |
+| `categoryConfig.ts` | 分类名称、Lucide 图标和配色 |
 | `announcementConfig.ts` | 侧边栏公告 |
 | `essaysConfig.ts` | 随笔页标题、简介及随笔列表 |
 | `commentConfig.ts` | 评论系统（Twikoo） |
 | `expressiveCodeConfig.ts` | 代码块主题 |
 | `fontConfig.ts` | 字体 |
 | `footerConfig.ts` | 页脚探索、信息及版权配置，友链来自 `friendsConfig.ts` |
-| `friendsConfig.ts` | 友链 |
+| `friendsConfig.ts` | 本站友链信息、友链分组、权重排序、申请信息区及评论区开关 |
 | `watchlist/` | 追番 / 观影清单数据（动画、电影、剧集） |
+
+### 友链页面
+
+`/friends/` 使用分组式头像列表，鼠标悬停或键盘聚焦时展示网站地址和完整介绍。底部提供「我的博客信息」与「申请友链」两个选项卡，支持复制标题、介绍、网址、头像链接，以及编辑和复制申请友链的 JSON 配置。
+
+- `friendSiteInfo` 管理本站的友链信息，站点标题读取 `siteConfig.title`。
+- `friendGroups` 管理各分组及其友链，支持 `layout: "compact"` 或 `"default"`，使用 `includeSelf` 在分组开头显示本站。
+- `weight` 数值越大排序越靠前，`enabled` 控制启用状态；`friendsPageConfig.randomizeSort` 可在构建时随机排列分组内的友链。
+- `showCustomContent` 和 `showComment` 控制底部信息、申请入口及评论区，`siteConfig.pages.friends` 控制页面和导航入口。
+- 申请说明与 JSON 示例在 `src/pages/_friends/ApplicationInfo.astro` 中维护。
+
+### 图标配置
+
+项目使用 `astro-icon` 管理 Iconify 图标。导航及常用界面采用 Tabler，分类图标使用 Lucide，404 页面采用 Line MD 动画图标。其他特定场景使用 Remix Icon、Phosphor 和 Font Awesome Brands。
+
+在 `astro.config.mjs` 的 `icon({ include })` 中维护各图标库的注册项，新增图标时需注册对应名称。`categoryConfig.ts` 中的 Lucide 图标自动纳入注册列表。本地 SVG 图标目录配置为 `public/assets/images`。
 
 ## 环境变量
 
@@ -255,7 +249,7 @@ items: [
 
 ## 感谢
 
-参考样式：[宇阳](https://liuyuyang.net/)、[Ru-yu Blog](https://www.chichu.chat/)、[Cosine](https://blog.cosine.ren/)、[mandarava23](https://mandarava23.top/)
+参考样式：[Clarity](https://github.com/L33Z22L11/blog-v3)、[Ru-yu Blog](https://www.chichu.chat/)、[Cosine](https://blog.cosine.ren/)、[mandarava23](https://mandarava23.top/)
 
 ## 许可证
 

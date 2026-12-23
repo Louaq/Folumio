@@ -229,7 +229,7 @@ export type WidgetComponentType =
 	| "tags"
 	| "stats"
 	| "runtime"
-	| "tencentCloud"
+	| "techInfo"
 	| "toc";
 
 export type WidgetComponentConfig = {

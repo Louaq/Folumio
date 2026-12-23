@@ -8,7 +8,7 @@ import { siteConfig } from "./siteConfig";
 const getDynamicNavBarConfig = (): NavBarConfig => {
 	const links: (NavBarLink | LinkPreset)[] = [
 		LinkPreset.Home,
-		LinkPreset.Articles,
+		//LinkPreset.Articles,
 	];
 
 	if (siteConfig.pages.essays) {

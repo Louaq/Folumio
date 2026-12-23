@@ -49,15 +49,15 @@ const totalWordsText = totalWords >= 10000
 <WidgetLayout name={i18n(I18nKey.siteStats)} id="site-stats" class={`site-summary ${className ?? ""}`} style={style}>
   <site-stats-summary class="grid grid-cols-3 gap-1 text-center" data-start-date={siteStartDate} data-last-post-date={lastPostDate}>
     <div class="flex min-w-0 flex-col items-center gap-1">
-      <span class="text-xs text-(--content-meta)">{i18n(I18nKey.siteStatsRunningDays)}</span>
+      <span class="text-[13px] text-(--content-meta)">{i18n(I18nKey.siteStatsRunningDays)}</span>
       <span class="text-sm tabular-nums text-(--deep-text)" data-stat-id="running-days">{runtime.years}年{runtime.months}个月</span>
     </div>
     <div class="flex min-w-0 flex-col items-center gap-1">
-      <span class="text-xs text-(--content-meta)">{i18n(I18nKey.siteStatsLastUpdate)}</span>
+      <span class="text-[13px] text-(--content-meta)">{i18n(I18nKey.siteStatsLastUpdate)}</span>
       <span class="text-sm tabular-nums text-(--deep-text)" data-stat-id="last-update">{lastPostDate ? lastUpdateText : "\u2014"}</span>
     </div>
     <div class="flex min-w-0 flex-col items-center gap-1">
-      <span class="text-xs text-(--content-meta)">{i18n(I18nKey.siteStatsTotalWords)}</span>
+      <span class="text-[13px] text-(--content-meta)">{i18n(I18nKey.siteStatsTotalWords)}</span>
       <span class="text-sm tabular-nums text-(--deep-text)">{totalWordsText}</span>
     </div>
   </site-stats-summary>

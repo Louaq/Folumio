@@ -60,8 +60,9 @@ const featuredPosts = page.currentPage === 1 ? page.data.filter((entry) => entry
   )}
   <div class="article-list-heading">
     <h2>文章</h2>
-    <a href={url("/categories/")}><Icon name="tabler:folder-open" /> 全部分类</a>
     <a href={url("/archive/")}><Icon name="tabler:archive" /> 归档</a>
+    <a href={url("/categories/")}><Icon name="tabler:folder-open" /> 分类</a>
+    <a href={url("/tags/")}><Icon name="tabler:tag" /> 标签</a>
   </div>
   <PostPage page={page} />
   {

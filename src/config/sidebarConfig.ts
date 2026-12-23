@@ -10,7 +10,7 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			enable: true,
 			showPost: false,
 			// 组件显示顺序
-			order: 2,
+			order: 1,
 			// 组件位置
 			position: "top",
 			// CSS 类名
@@ -23,42 +23,42 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 			type: "stats",
 			enable: true,
 			showPost: false,
+			order: 2,
+			position: "top",
+		},
+		{
+			type: "techInfo",
+			enable: true,
+			showPost: false,
 			order: 3,
 			position: "top",
 		},
-		{
-			// 组件类型：分类组件
-			type: "categories",
-			// 是否启用该组件
-			enable: true,
-			showPost: false,
-			// 组件显示顺序
-			order: 4,
-			// 组件位置
-			position: "top",
-			// CSS 类名
-			class: "onload-animation",
-			// 动画延迟时间
-			animationDelay: 0,
-			// 响应式配置
-			responsive: {
-				// 折叠阈值：当分类数量超过5个时自动折叠
-				collapseThreshold: 20,
-			},
-		},
-		{
-			type: "tencentCloud",
-			enable: true,
-			showPost: false,
-			order: 5,
-			position: "top",
-		},
+		// {
+		// 	// 组件类型：分类组件
+		// 	type: "categories",
+		// 	// 是否启用该组件
+		// 	enable: true,
+		// 	showPost: false,
+		// 	// 组件显示顺序
+		// 	order: 4,
+		// 	// 组件位置
+		// 	position: "top",
+		// 	// CSS 类名
+		// 	class: "onload-animation",
+		// 	// 动画延迟时间
+		// 	animationDelay: 0,
+		// 	// 响应式配置
+		// 	responsive: {
+		// 		// 折叠阈值：当分类数量超过5个时自动折叠
+		// 		collapseThreshold: 20,
+		// 	},
+		// },
 		{
 			// 组件类型：文章目录组件（仅在文章详情页显示）
 			type: "toc",
 			enable: true,
 			showPost: true,
-			order: 6,
+			order: 4,
 			position: "sticky",
 			class: "onload-animation",
 			animationDelay: 0,

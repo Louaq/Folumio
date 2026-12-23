@@ -1,0 +1,144 @@
+---
+import { Icon } from "astro-icon/components";
+import WidgetLayout from "@/components/common/WidgetLayout.astro";
+import { siteConfig } from "@/config";
+import { url } from "@/utils/navigation";
+import pkg from "../../../package.json";
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+
+const { class: className, style } = Astro.props;
+const domain = new URL(siteConfig.site_url).hostname;
+const [packageManager, packageManagerVersion] = pkg.packageManager.split("@");
+
+const services = [
+	{ label: "构建平台", value: "腾讯云", icon: "/assets/images/tencent-cloud.svg", href: "https://cloud.tencent.com/" },
+	{ label: "图片存储", value: "图床小镇", icon: "/assets/images/imgbed.png", href: "https://vip.imgbed.cn/" },
+	{ label: "软件协议", value: "MIT" },
+	{ label: "文章许可", value: siteConfig.license.name },
+	{ label: "规范域名", value: domain },
+];
+
+const buildInfo = [
+	{ label: "Blog", value: pkg.version },
+	{ label: "Astro", value: pkg.dependencies.astro },
+	{ label: "Svelte", value: pkg.dependencies.svelte },
+	{ label: "React", value: pkg.dependencies.react },
+	{ label: "Node", value: process.version },
+	{ label: packageManager, value: packageManagerVersion },
+	{ label: "OS", value: process.platform },
+	{ label: "Arch", value: process.arch },
+];
+---
+
+<WidgetLayout name="技术信息" id="tech-info" class={className} style={style}>
+	<dl class="service-info">
+		{services.map(({ label, value, icon, href }) => (
+			<div>
+				<dt>{label}</dt>
+				<dd>
+					{icon && <img src={url(icon)} class="service-icon" width="16" height="16" alt="" />}
+					{href ? <a href={href} target="_blank" rel="noopener noreferrer">{value}</a> : <span>{value}</span>}
+				</dd>
+			</div>
+		))}
+	</dl>
+	<details class="build-info">
+		<summary class="build-toggle">
+			<Icon name="tabler:chevrons-down" class="build-arrow" aria-hidden="true" />
+			<span class="build-expand-label">展开构建信息</span>
+			<span class="build-collapse-label">收起构建信息</span>
+		</summary>
+		<dl class="build-grid">
+			{buildInfo.map(({ label, value }) => (
+				<div>
+					<dt>{label}</dt>
+					<dd>{value}</dd>
+				</div>
+			))}
+		</dl>
+	</details>
+</WidgetLayout>
+
+<style>
+	.service-info {
+		display: grid;
+		gap: 0.25rem;
+		font-size: 15px;
+		line-height: 1.6;
+	}
+	.service-info > div {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr);
+		gap: 0.75rem;
+	}
+	dt {
+		color: var(--content-meta);
+	}
+	dd {
+		min-width: 0;
+		color: var(--deep-text);
+		overflow-wrap: anywhere;
+	}
+	.service-info dd {
+		display: flex;
+		align-items: center;
+		gap: 0.3rem;
+	}
+	.service-icon {
+		width: 1rem;
+		height: 1rem;
+		flex-shrink: 0;
+		object-fit: contain;
+	}
+	.service-info a:hover {
+		color: var(--primary);
+	}
+	.build-toggle {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.2rem;
+		margin-top: 0.5rem;
+		padding: 0.2rem;
+		list-style: none;
+		cursor: pointer;
+		font-size: 0.875rem;
+		color: var(--content-meta);
+		border-radius: 0.4rem;
+		transition: color 0.2s, background-color 0.2s;
+	}
+	.build-toggle::-webkit-details-marker {
+		display: none;
+	}
+	.build-toggle:is(:hover, :focus-visible) {
+		color: var(--deep-text);
+		background: var(--btn-regular-bg-hover);
+	}
+	.build-arrow {
+		transition: transform 0.2s;
+	}
+	.build-collapse-label,
+	.build-info[open] .build-expand-label {
+		display: none;
+	}
+	.build-info[open] .build-collapse-label {
+		display: inline;
+	}
+	.build-info[open] .build-arrow {
+		transform: rotate(180deg);
+	}
+	.build-grid {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.75rem 0.25rem;
+		margin-top: 0.5rem;
+		text-align: center;
+		font-size: 0.8125rem;
+		line-height: 1.45;
+		font-variant-numeric: tabular-nums;
+	}
+</style>

@@ -140,7 +140,7 @@ export default defineConfig({
 				"ph": ["planet-duotone"],
 				"ri": ["arrow-up-s-line", "arrow-down-s-line", "github-fill", "mail-line", "music-2-line", "music-2-fill", "subway-line"],
 				"tabler": [
-					"archive", "arrow-up-right", "book", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "chevrons-right",
+					"archive", "arrow-up-right", "book", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "chevrons-down", "chevrons-right",
 					"dots", "external-link", "eye", "file-pencil", "files", "folder-open", "home", "home-pin", "link", "movie", "pin",
 					"satellite", "star-filled", "tag", "user", "x",
 				],
