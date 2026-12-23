@@ -283,7 +283,7 @@ export type FriendGroup = {
 	name: string; // 分组名，显示为小标题
 	description?: string; // 分组说明，显示在小标题下方，可留空
 	layout?: FriendGroupLayout; // 卡片布局，默认 "default"
-	includeSelf?: boolean; // 是否在该分组开头插入本站卡片（带 OWNER 徽标）
+	includeSelf?: boolean; // 是否在该分组开头插入本站卡片
 	enabled?: boolean; // 是否启用该分组，默认 true
 	weight?: number; // 分组排序权重，数字越大越靠前，默认 0
 	friends: FriendLink[]; // 该分组下的友链

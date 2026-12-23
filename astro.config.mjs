@@ -132,7 +132,7 @@ export default defineConfig({
 			include: {
 				"fa6-brands": ["creative-commons"],
 				"lucide": [
-					"eye", "map", "message-circle", "monitor", "moon", "panel-left", "pencil-line", "pilcrow", "rotate-ccw-clock", "rss", "sun", "tag",
+					"check", "copy", "eye", "map", "message-circle", "monitor", "moon", "panel-left", "pencil-line", "pilcrow", "rotate-ccw-clock", "rss", "sun", "tag",
 					...Object.values(categoryConfig).map(({ icon }) => icon.slice("lucide:".length)),
 				],
 				"material-symbols": [

@@ -11,6 +11,10 @@
   padding-top: 1rem;
 }
 
+#swup-container:has(.friends-page) {
+  overflow: visible;
+}
+
 #home-banner-wrapper .banner-stage {
   margin: 0 0 1.25rem;
 }

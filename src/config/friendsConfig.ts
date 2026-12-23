@@ -36,8 +36,8 @@ export const friendsPageConfig: FriendsPageConfig = {
 const friendGroups: FriendGroup[] = [
 	{
 		name: "全站置顶",
-		layout: "default",
-		// 在本分组开头插入本站自己的卡片（带 OWNER 徽标）
+		layout: "compact",
+		// 在本分组开头插入本站自己的卡片
 		includeSelf: true,
 		weight: 100,
 		enabled: true,

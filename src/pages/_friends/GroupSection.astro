@@ -16,8 +16,6 @@ const friends: FriendLink[] = group.includeSelf
 		siteurl: friendSiteInfo.url,
 		weight: 0,
 		enabled: true,
-		badge: "OWNER",
-		badgeIcon: "material-symbols:workspace-premium-rounded",
 	}, ...group.friends]
 	: group.friends;
 ---
@@ -28,7 +26,7 @@ const friends: FriendLink[] = group.includeSelf
 	<div class:list={["friends-grid", group.layout === "compact" && "compact"]}>
 		{friends.map((item) => (
 			<a class="friend-card" href={item.siteurl} target="_blank" rel="noopener noreferrer"
-				title={[item.title, item.desc, item.siteurl].join("\n")}>
+				aria-label={`${item.title} — ${item.desc}`}>
 				<img src={item.imgurl} alt="" width="40" height="40" loading="lazy" decoding="async" />
 				<div class="friend-card-info">
 					<div class="friend-card-title">{item.title}</div>
@@ -40,6 +38,13 @@ const friends: FriendLink[] = group.includeSelf
 						</span>
 					)}
 				</div>
+				<div class="friend-detail" aria-hidden="true">
+					<div class="friend-detail-header">
+						<strong>{item.title}</strong>
+						<span class="friend-detail-url">{item.siteurl}</span>
+					</div>
+					{item.desc && <p>{item.desc}</p>}
+				</div>
 			</a>
 		))}
 	</div>
@@ -48,18 +53,22 @@ const friends: FriendLink[] = group.includeSelf
 <style>
 	.friend-group {
 		container-type: inline-size;
-		margin: 1.5rem 0 2rem;
+		margin: 0 0 3rem;
 	}
 	.friend-group-title {
-		margin-bottom: 0.5rem;
+		margin-bottom: 0.75rem;
 		text-align: center;
-		font-size: clamp(2.5rem, 9cqw, 4rem);
+		font-size: clamp(2.5rem, 8cqw, 4.5rem);
 		font-weight: 800;
 		line-height: 1.15;
 		color: transparent;
 		-webkit-text-stroke: 1px var(--juejin-text-secondary);
 		mask-image: linear-gradient(black 40%, transparent 100%);
-		opacity: 0.55;
+		opacity: 0.4;
+		transition: color 0.2s;
+	}
+	.friend-group:hover .friend-group-title {
+		color: var(--juejin-text-secondary);
 	}
 	.friend-group-description {
 		margin-bottom: 0.75rem;
@@ -70,27 +79,27 @@ const friends: FriendLink[] = group.includeSelf
 	.friends-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-		gap: 0.5rem;
+		gap: 0.25rem 0.75rem;
 	}
 	.friends-grid.compact {
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
 	}
 	.friend-card {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: 0.625rem;
 		min-width: 0;
-		padding: 0.5rem 0.625rem;
+		padding: 0.45rem 0.6rem;
+		border: 1px solid transparent;
 		border-radius: 0.65rem;
-		background: var(--card-bg);
-		box-shadow: 0 1px 3px rgb(0 0 0 / 7%);
 		color: var(--deep-text);
-		transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+		transition: background-color 0.2s, border-color 0.2s;
 	}
 	.friend-card:hover, .friend-card:focus-visible {
-		transform: translateY(-2px);
-		background: var(--btn-regular-bg);
-		box-shadow: 0 3px 8px rgb(0 0 0 / 10%);
+		z-index: 2;
+		border-color: color-mix(in oklch, var(--primary) 55%, transparent);
+		background: color-mix(in oklch, var(--primary) 8%, var(--page-bg));
 	}
 	.friend-card img {
 		width: 2.5rem;
@@ -99,6 +108,7 @@ const friends: FriendLink[] = group.includeSelf
 		border-radius: 50%;
 		object-fit: cover;
 		background: var(--btn-regular-bg);
+		box-shadow: 0 2px 6px rgb(0 0 0 / 10%);
 	}
 	.friend-card-info {
 		min-width: 0;
@@ -110,13 +120,77 @@ const friends: FriendLink[] = group.includeSelf
 		white-space: nowrap;
 	}
 	.friend-card-title {
-		font-size: 0.9rem;
+		font-size: 1rem;
 		font-weight: 500;
 	}
 	.friend-card-description {
 		margin-top: 0.15rem;
 		color: var(--juejin-text-secondary);
 		font-size: 0.75rem;
+	}
+	.compact .friend-card-description {
+		display: none;
+	}
+	.friend-detail {
+		position: absolute;
+		z-index: 3;
+		bottom: calc(100% + 0.5rem);
+		left: 0;
+		width: 100%;
+		padding: 0.75rem;
+		border: 1px solid var(--line-divider);
+		border-radius: 0.65rem;
+		background: var(--card-bg);
+		box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+		font-size: 0.8rem;
+		line-height: 1.5;
+		overflow-wrap: anywhere;
+		visibility: hidden;
+		opacity: 0;
+		transform: translateY(0.35rem);
+		pointer-events: none;
+		transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+	}
+	.friend-detail::after {
+		content: "";
+		position: absolute;
+		left: 50%;
+		bottom: -0.3rem;
+		width: 0.6rem;
+		height: 0.6rem;
+		background: var(--card-bg);
+		border-right: 1px solid var(--line-divider);
+		border-bottom: 1px solid var(--line-divider);
+		transform: translateX(-50%) rotate(45deg);
+	}
+	.friend-group:first-child .friend-detail {
+		top: calc(100% + 0.5rem);
+		bottom: auto;
+		transform: translateY(-0.35rem);
+	}
+	.friend-group:first-child .friend-detail::after {
+		top: -0.3rem;
+		bottom: auto;
+		transform: translateX(-50%) rotate(225deg);
+	}
+	.friend-card:is(:hover, :focus-visible) .friend-detail {
+		visibility: visible;
+		opacity: 1;
+		transform: translateY(0);
+	}
+	.friend-detail-header {
+		display: grid;
+		gap: 0.2rem;
+	}
+	.friend-detail-url {
+		color: var(--juejin-text-secondary);
+		font-size: 0.75rem;
+	}
+	.friend-detail p {
+		margin-top: 0.5rem;
+		padding-top: 0.5rem;
+		border-top: 1px solid var(--line-divider);
+		color: var(--juejin-text-secondary);
 	}
 	.friend-badge {
 		display: inline-flex;
@@ -128,14 +202,20 @@ const friends: FriendLink[] = group.includeSelf
 	}
 	@container (max-width: 480px) {
 		.friends-grid, .friends-grid.compact {
-			grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr));
+			grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
 		}
-		.friend-card {
-			flex-direction: column;
-			text-align: center;
+	}
+	@media (hover: none) {
+		.compact .friend-card-description {
+			display: block;
 		}
-		.friend-card-info {
-			width: 100%;
+		.friend-card .friend-detail {
+			display: none;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.friend-detail {
+			transition: none;
 		}
 	}
 </style>
