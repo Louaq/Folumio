@@ -87,9 +87,6 @@ const collapsiblePlugin =
 
 export default defineConfig({
 	site: siteConfig.site_url,
-	image: {
-		domains: ["ss1.tupinayun.cn"],
-	},
 
 	trailingSlash: "always",
 	// 代码字体通过 Astro Font API 自托管 + 子集化；正文字体（CJK）保留 CDN，见 FontSetup.astro
