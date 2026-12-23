@@ -4,8 +4,6 @@ export type SiteConfig = {
 	homeBanner: {
 		hitokoto: boolean;
 	};
-	reloadAnimationOffset: string;
-	reloadAnimationDurationMs: number;
 	site_url: string;
 	description?: string; // 网站描述，用于生成 <meta name="description">
 	keywords?: string[]; // 站点关键词，用于生成 <meta name="keywords">

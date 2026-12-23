@@ -15,12 +15,8 @@ export const essaysConfig: {
 	cover: "https://ss1.tupinayun.cn/autoupload/pzwl0/20261211/v3Rx/0X0/7.webp",
 	items: [
 		{
-			date: "2026-12-13",
-			content: "wallpapers",
-			images: [
-				"https://ss1.tupinayun.cn/autoupload/pzwl0/20261213/Jnci/2688X4736/%E3%80%90%E5%93%B2%E9%A3%8E%E5%A3%81%E7%BA%B8%E3%80%91%E4%BA%8C%E6%AC%A1%E5%85%83-%E5%8A%A8%E6%BC%AB%E5%B0%91%E5%A5%B32.jpg?imageMogr2/thumbnail/300x",
-				"https://ss1.tupinayun.cn/autoupload/pzwl0/20261214/0Dzv/2160X4257/xxxRGYTS.jpg?imageMogr2/thumbnail/300x",
-			],
+			date: "2026-12-23",
+			content: "test test test",
 		},
 		{
 			date: "2026-12-12",

@@ -9,10 +9,6 @@ export const siteConfig: SiteConfig = {
 	homeBanner: {
 		hitokoto: true, // 是否在首页显示一言
 	},
-	// 刷新入场的上移距离，例如 "1rem"、"12px" 或 "0px"。
-	reloadAnimationOffset: "1rem",
-	// 刷新入场动画时长，单位为毫秒。设为 0 可关闭动画。
-	reloadAnimationDurationMs: 150,
 	site_url: "https://louaq.io",
 	description:
 		"注于多模态医学图像领域的研究者与爱好者。在这个日新月异的医学影像技术世界里，我希望通过这个小小的平台，与大家分享我对前沿论文的阅读心得、技术分析以及实践经验",

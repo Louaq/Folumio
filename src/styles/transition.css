@@ -34,7 +34,7 @@ html.to-pagination :is(#home-banner-wrapper, #left-sidebar, .footer) {
 /* Fade-in animations for components */
 @keyframes fade-in-up {
     0% {
-        transform: translateY(var(--fade-in-offset, 1rem));
+        transform: translateY(1rem);
         opacity: 0;
     }
     100% {
@@ -62,8 +62,7 @@ body[data-page-type="post"] #main-grid .onload-animation {
 
 /* Start the entry effect at the restored viewport. */
 html.is-reload:not(.is-restoring-scroll) :is(#main-grid, .footer, .floating-controls-container) {
-    --fade-in-offset: var(--reload-animation-offset);
-    animation: var(--reload-animation-duration) fade-in-up cubic-bezier(0.2, 0, 0, 1) backwards;
+    animation: 150ms fade-in-up cubic-bezier(0.2, 0, 0, 1) backwards;
 }
 html.is-reload .onload-animation {
     animation: none;

@@ -13,7 +13,7 @@ document.addEventListener("click", (event) => {
 	const panel = document.getElementById("nav-menu-panel");
 	const target = event.target;
 	if (!panel || !(target instanceof Node) || panel.contains(target)) return;
-	if (target instanceof Element && target.closest("#nav-menu-switch, .search-trigger, #scheme-switch")) return;
+	if (target instanceof Element && target.closest("#nav-menu-switch, #scheme-switch")) return;
 	panel.classList.add("mobile-menu-closed");
 });
 

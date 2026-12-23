@@ -1,6 +1,5 @@
 <script lang="ts">
 import { navigateToPage } from "@utils/navigation";
-import { formatDateMonthDay } from "@/utils/date-utils";
 import { onDestroy, onMount, tick } from "svelte";
 import { cubicInOut } from "svelte/easing";
 import { fade } from "svelte/transition";
@@ -14,7 +13,6 @@ export interface SearchLabels {
 	search: string;
 	searchLoading: string;
 	searchNoResults: string;
-	announcementClose: string;
 }
 
 interface Props {
@@ -33,8 +31,6 @@ const MEILISEARCH_INDEX_NAME =
 
 /** 检索结果条目（doSearch / loadMore 共用的归一化结构） */
 interface SearchHit {
-	author: string;
-	published: string;
 	url: string;
 	title: string;
 	description: string;
@@ -206,8 +202,6 @@ const queryMeilisearch = async (
 				limit: hitsPerPage,
 				offset: pageIndex * hitsPerPage,
 				attributesToRetrieve: [
-					"author",
-					"published",
 					"title",
 					"description",
 					"content",
@@ -225,8 +219,6 @@ const queryMeilisearch = async (
 		const excerptRaw = content.replace(/\s+/g, " ").trim().slice(0, 180);
 		return {
 			url: hit.url as string,
-			author: hit.author as string,
-			published: hit.published as string,
 			title: highlightText((hit.title as string) ?? "", keyword),
 			description: hit.description
 				? highlightText(hit.description as string, keyword)
@@ -470,36 +462,27 @@ onDestroy(() => {
 			aria-label="Search"
 			tabindex="-1"
 		>
-		<div class="search-heading">
-			<h2>{labels.search}</h2>
-			<button type="button" class="search-close" aria-label={labels.announcementClose} onclick={closeModal}>
-				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-					<path d="m6 6 12 12M18 6 6 18" />
-				</svg>
-			</button>
-		</div>
 		<div class="search-header">
-			<div class="search-input-wrap">
-				<span class="search-search-icon" aria-hidden="true">
-					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-						<circle cx="10.5" cy="10.5" r="7.5" />
-						<path d="m16 16 5 5" />
-					</svg>
-				</span>
-				<input
-					bind:this={modalInputEl}
-					bind:value={query}
-					placeholder="输入关键字，按 Enter 搜索"
-					aria-label={labels.search}
-					class="search-input"
-					onkeydown={handleInputKeydown}
-				/>
-			</div>
+			<span class="search-search-icon" aria-hidden="true">
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+					<circle cx="10.5" cy="10.5" r="7.5" />
+					<path d="m16 16 5 5" />
+				</svg>
+			</span>
+			<input
+				bind:this={modalInputEl}
+				bind:value={query}
+				placeholder="搜索文章..."
+				aria-label={labels.search}
+				class="search-input"
+				onkeydown={handleInputKeydown}
+			/>
 		</div>
 
-		{#if query.trim()}
 		<div class="search-body">
-			{#if !initialized}
+			{#if !query.trim()}
+				<div class="search-empty">输入关键字搜索文章</div>
+			{:else if !initialized}
 				<div class="search-empty">搜索服务未配置</div>
 			{:else if isSearching}
 				<div class="search-empty">{labels.searchLoading}</div>
@@ -523,12 +506,6 @@ onDestroy(() => {
 								{#if item.description || item.excerpt}
 									<div class="search-excerpt">{@html item.description || item.excerpt}</div>
 								{/if}
-								<div class="search-meta">
-									<span>{item.author || ""}</span>
-									{#if item.published}
-									<time datetime={item.published}>{formatDateMonthDay(new Date(item.published))}</time>
-									{/if}
-								</div>
 							</div>
 						</a>
 					{/each}
@@ -553,11 +530,6 @@ onDestroy(() => {
 				{/if}
 			{/if}
 		</div>
-		{/if}
-
-		<footer class="search-footer">
-			按 Esc 关闭 <span aria-hidden="true">·</span> 按 Ctrl/⌘ + K 打开
-		</footer>
 	</div>
 	</div>
 {/if}
@@ -590,7 +562,7 @@ onDestroy(() => {
 		top: clamp(1rem, 8vh, 4rem);
 		left: 50%;
 		transform: translateX(-50%);
-		width: min(640px, calc(100vw - 2rem));
+		width: min(600px, calc(100vw - 2rem));
 		max-height: min(640px, calc(100vh - 2rem));
 		display: flex;
 		flex-direction: column;
@@ -612,62 +584,22 @@ onDestroy(() => {
 			0 0 0 1px rgba(15, 23, 42, 0.5);
 	}
 
-	.search-heading {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 16px 24px;
-		border-bottom: 1px solid color-mix(in oklch, var(--primary) 22%, transparent);
-		flex-shrink: 0;
-	}
-	.search-heading h2 {
-		margin: 0;
-		font-size: 16px;
-		font-weight: 600;
-		line-height: 24px;
-	}
-	.search-close {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 24px;
-		height: 24px;
-		padding: 0;
-		border: 0;
-		background: transparent;
-		color: #60606b;
-		cursor: pointer;
-	}
 	.search-header {
-		padding: 20px 20px 0;
-		flex-shrink: 0;
-	}
-	.search-input-wrap {
-		position: relative;
 		display: flex;
 		align-items: center;
-		border-radius: 9px;
-		border: 1px solid var(--primary);
-	}
-	.search-input-wrap:focus-within {
-		border-color: var(--primary);
+		gap: 8px;
+		padding: 0 12px;
+		border-bottom: 1px solid var(--line-divider);
+		flex-shrink: 0;
 	}
 	.search-search-icon {
-		position: absolute;
-		left: 12px;
 		display: flex;
-		color: #60606b;
+		flex-shrink: 0;
+		color: #888;
 		pointer-events: none;
 	}
-	:global(html.dark) .search-heading {
-		border-color: rgba(148, 163, 184, 0.22);
-	}
-	:global(html.dark) .search-close,
 	:global(html.dark) .search-search-icon {
 		color: #cbd5e1;
-	}
-	:global(html.dark) .search-input-wrap {
-		border-color: var(--primary);
 	}
 
 	.search-trigger-icon {
@@ -677,32 +609,35 @@ onDestroy(() => {
 
 	.search-input {
 		width: 100%;
-		height: 26px;
-		padding: 0 12px 0 40px;
+		min-width: 0;
+		height: 50px;
+		padding: 0;
 		background: transparent;
 		border: 0;
 		outline: 0;
 		color: inherit;
-		font-size: 1rem;
+		font-size: 16px;
 	}
 	.search-input::placeholder {
-		color: #64748b;
+		color: #777;
 	}
 	:global(html.dark) .search-input::placeholder {
 		color: #94a3b8;
 	}
 
 	.search-body {
-		padding: 24px 20px 0;
+		padding: 12px;
 		overflow: auto;
 		flex: 1 1 auto;
 		min-height: 0;
 	}
 
 	.search-empty {
-		padding: 0.75rem;
-		opacity: 0.8;
-		color: #4b5563;
+		padding: 18px 0;
+		text-align: center;
+		font-size: 16px;
+		line-height: 24px;
+		color: #777;
 	}
 	:global(html.dark) .search-empty {
 		color: #cbd5e1;
@@ -790,14 +725,6 @@ onDestroy(() => {
 		color: var(--primary);
 		background: color-mix(in oklch, var(--primary) 15%, transparent);
 	}
-	.search-meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 12px;
-		margin-top: 20px;
-		font-size: 12px;
-		opacity: 0.7;
-	}
 	.search-content :global(mark) {
 		background: transparent;
 		color: var(--primary);
@@ -827,21 +754,6 @@ onDestroy(() => {
 		-webkit-line-clamp: 2;
 		overflow: hidden;
 		line-height: 1.65;
-	}
-
-	.search-footer {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		gap: 8px;
-		padding: 12px 16px 18px;
-		font-size: 13px;
-		line-height: 20px;
-		color: #71717a;
-		flex-shrink: 0;
-	}
-	:global(html.dark) .search-footer {
-		color: #94a3b8;
 	}
 
 </style>

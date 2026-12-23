@@ -34,6 +34,7 @@ const {
 } = Astro.props;
 
 const categoryName = category || i18n(I18nKey.uncategorized);
+const categoryAppearance = categoryConfig[categoryName.trim()];
 ---
 
 <div
@@ -81,7 +82,7 @@ const categoryName = category || i18n(I18nKey.uncategorized);
 
   <div class="flex items-center">
     <div class="meta-icon meta-icon--category">
-      <Icon name={categoryConfig[categoryName.trim()]?.icon ?? "tabler:book"} class="text-xl" />
+      <Icon name={categoryAppearance?.icon ?? "tabler:book"} style={{ color: categoryAppearance?.color }} class="text-xl" />
     </div>
     <div class="flex flex-row flex-nowrap items-center">
       <a
