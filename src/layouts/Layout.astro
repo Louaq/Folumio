@@ -40,7 +40,7 @@ const pageType = isHomePageCheck ? "home" : postSlug ? "post" : "page";
 
 let pageTitle: string;
 if (title) {
-	pageTitle = `${title} - ${siteConfig.title}`;
+	pageTitle = `${title} | ${siteConfig.title}`;
 } else {
 	pageTitle = siteConfig.subtitle
 		? `${siteConfig.title} - ${siteConfig.subtitle}`

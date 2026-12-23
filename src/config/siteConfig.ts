@@ -4,7 +4,7 @@ import { fontConfig } from "./fontConfig";
 const SITE_LANG = "zh_CN";
 
 export const siteConfig: SiteConfig = {
-	title: "Louaq",
+	title: "四十艰难的决定",
 	subtitle: "",
 	homeBanner: {
 		hitokoto: true, // 是否在首页显示一言
