@@ -5,7 +5,7 @@ expires: 2026-08-21 23:59:59
 description: "ACM模板调整"
 category: ACM
 tags: [ACM]
-image: https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/w6kF/0X0/5.webp/webp
+image: https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/w6kF/0X0/5.webp
 ---
 
 删除图中的1，2处信息：

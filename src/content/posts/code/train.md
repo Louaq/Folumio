@@ -5,7 +5,7 @@ expires: 2026-08-21 23:59:59
 description: "LA数据集半监督训练"
 category: 半监督医学图像分割
 tags: [LA数据集]
-image: https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/bjrx/0X0/7.webp/webp
+image: https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/bjrx/0X0/7.webp
 ---
 
 ## BraTS2019 dataset

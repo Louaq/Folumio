@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import { getLocalImage, isLocalImage } from "./local-image";
 import { url } from "@/utils/navigation";
 
@@ -31,8 +31,10 @@ const isLocal = isLocalImage(src);
 const isPublic = src.startsWith("/");
 
 const img = isLocal ? await getLocalImage(src, basePath)?.() : undefined;
-const isRemote = src.startsWith("https://") || src.startsWith("http://");
-const optimizedSrc = img || (isRemote ? src : undefined);
+const localWidth = img && Math.min(preview ? 800 : 1600, img.width);
+const localWidths = localWidth
+	? [...new Set([400, 800, 1200, localWidth].filter((width) => width <= localWidth))]
+	: undefined;
 
 // 图片样式
 const imageClass = "w-full h-full object-cover";
@@ -48,28 +50,29 @@ const remoteSrc = isPublic ? url(src) : src;
   'cover-image-shell overflow-hidden relative',
   preview ? 'min-h-[150px] md:min-h-0' : 'min-h-[300px]'
 ]}>
-  <!-- 本地图片与远程封面统一使用 Astro Image -->
-  {optimizedSrc && !shouldDeferRemoteSrc && (
-    <Image
-      src={optimizedSrc}
+  <!-- 本地封面生成响应式 AVIF 和 WebP，远程封面直接加载 -->
+  {img && (
+    <Picture
+      src={img}
       alt={alt || ""}
       class:list={[
         imageClass,
         preview ? 'cover-image-preview' : 'cover-image-full'
       ]}
       style={imageStyle}
-      width={preview ? 396 : 1200}
-      height={preview ? 240 : 800}
+      width={localWidth}
       loading={loading}
-      format="webp"
-      quality={preview ? 75 : 85}
-      widths={preview ? [200, 400, 600] : [800, 1200, 1600]}
+      formats={['avif']}
+      fallbackFormat="webp"
+      quality={50}
+      widths={localWidths}
       sizes={preview ? "(max-width: 768px) 100vw, 28vw" : "(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1200px"}
-      decoding="auto"
+      decoding="async"
+      pictureAttributes={{ class: 'contents' }}
     />
   )}
 
-  {!isLocal && (!optimizedSrc || shouldDeferRemoteSrc) && (
+  {!isLocal && (
     <img
       src={shouldDeferRemoteSrc ? transparentPlaceholder : remoteSrc}
       width={preview ? 396 : 1200}

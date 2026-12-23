@@ -5,7 +5,7 @@ expires: 2026-08-21 23:59:59
 description: "催稿信"
 category: 投稿
 tags: [TMI]
-image: https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/9Ju7/0X0/6.webp/webp
+image: https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/9Ju7/0X0/6.webp
 ---
 
 ## 催稿信模板-主题：

@@ -6,7 +6,7 @@ category: 测试
 tags: [测试]
 description: video 测试
 video: true
-image: https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/h9iD/0X0/11.webp/webp
+image: https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/h9iD/0X0/11.webp
 ---
 
 ## 测试视频
