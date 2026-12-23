@@ -50,18 +50,18 @@ const featuredPosts = page.currentPage === 1 ? page.data.filter((entry) => entry
           ))}
         </div>
         <button type="button" class="featured-arrow featured-prev" aria-label="上一张精选文章">
-          <Icon name="material-symbols:chevron-left" aria-hidden="true" />
+          <Icon name="tabler:chevron-left" aria-hidden="true" />
         </button>
         <button type="button" class="featured-arrow featured-next" aria-label="下一张精选文章">
-          <Icon name="material-symbols:chevron-right" aria-hidden="true" />
+          <Icon name="tabler:chevron-right" aria-hidden="true" />
         </button>
       </featured-carousel>
     </section>
   )}
   <div class="article-list-heading">
     <h2>文章</h2>
-    <a href={url("/categories/")}><Icon name="material-symbols:folder-open-outline" /> 全部分类</a>
-    <a href={url("/archive/")}><Icon name="material-symbols:folder-outline" /> 归档</a>
+    <a href={url("/categories/")}><Icon name="tabler:folder-open" /> 全部分类</a>
+    <a href={url("/archive/")}><Icon name="tabler:archive" /> 归档</a>
   </div>
   <PostPage page={page} />
   {

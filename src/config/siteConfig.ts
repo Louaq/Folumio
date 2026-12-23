@@ -61,7 +61,7 @@ export const siteConfig: SiteConfig = {
 	// 导航栏配置
 	navbar: {
 		// 支持三种类型：
-		// 1. Astro图标库: { type: "icon", value: "material-symbols:home-pin-outline" }
+		// 1. Astro图标库: { type: "icon", value: "tabler:home-pin" }
 		// 2. 本地图片: { type: "image", value: "/assets/images/logo.webp" }
 		// 3. 网络图片: { type: "url", value: "https://example.com/logo.png" }
 		logo: {

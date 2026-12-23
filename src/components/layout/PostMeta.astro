@@ -45,7 +45,7 @@ const categoryName = category || i18n(I18nKey.uncategorized);
   {
     pinned && (
       <div class="pinned-btn flex items-center gap-1 rounded-md px-2 py-1.5 font-bold bg-gradient-to-r from-orange-500 to-red-500 shadow-sm shadow-orange-500/30">
-        <Icon name="material-symbols:pinboard" class="text-xl text-white" />
+        <Icon name="tabler:pin" class="text-xl text-white" />
         <span class="text-sm text-[#000000]">{i18n(I18nKey.pinned)}</span>
       </div>
     )
@@ -81,7 +81,7 @@ const categoryName = category || i18n(I18nKey.uncategorized);
 
   <div class="flex items-center">
     <div class="meta-icon meta-icon--category">
-      <Icon name={categoryConfig[categoryName.trim()]?.icon ?? "material-symbols:book-2-outline-rounded"} class="text-xl" />
+      <Icon name={categoryConfig[categoryName.trim()]?.icon ?? "tabler:book"} class="text-xl" />
     </div>
     <div class="flex flex-row flex-nowrap items-center">
       <a

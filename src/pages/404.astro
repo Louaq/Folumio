@@ -1,66 +1,37 @@
 ---
-import FontSetup from "@components/features/FontSetup.astro";
-import { siteConfig } from "@/config";
+import { Icon } from "astro-icon/components";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-import { url } from "@/utils/navigation";
-import "@/styles/main.css";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
 ---
 
-<!doctype html>
-<html
-	lang={siteConfig.lang.replace("_", "-")}
-	class="text-[14px] md:text-[16px]"
-	style={{ "--theme-color": siteConfig.themeColor.color }}
->
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>{i18n(I18nKey.notFound)} - {siteConfig.title}</title>
-		<meta name="description" content={i18n(I18nKey.notFoundDescription)} />
-		{siteConfig.favicon.map((favicon) => (
-			<link
-				rel="icon"
-				href={favicon.src.startsWith("/") ? url(favicon.src) : favicon.src}
-				sizes={favicon.sizes}
-				media={favicon.theme && `(prefers-color-scheme: ${favicon.theme})`}
-			/>
-		))}
-		<FontSetup includeCodeFont={false} />
-	</head>
-	<body>
-		<main class="min-h-screen flex items-center justify-center px-6 py-12">
-			<div class="flex flex-col md:flex-row items-center gap-10 md:gap-16 max-w-4xl">
-				<img
-					src={url("/assets/images/404-ufo.svg")}
-					alt=""
-					width="672"
-					height="738"
-					class="ufo-art w-52 md:w-72 shrink-0 h-auto"
-				/>
-
-				<div class="text-center md:text-left">
-					<p class="text-7xl md:text-8xl font-bold text-90 leading-none">
-						{i18n(I18nKey.notFound)}
-					</p>
-					<h1 class="text-2xl md:text-3xl font-bold text-90 mt-4">
-						{i18n(I18nKey.notFoundTitle)}
-					</h1>
-					<p class="text-75 mt-3">{i18n(I18nKey.notFoundDescription)}</p>
-					<a
-						href={url("/")}
-						class="inline-block mt-7 px-6 py-2.5 bg-(--primary) text-white rounded-lg font-medium hover:opacity-80 transition-opacity duration-200"
-					>
-						{i18n(I18nKey.backToHome)}
-					</a>
-				</div>
-			</div>
-		</main>
-	</body>
-</html>
+<MainGridLayout title={i18n(I18nKey.notFound)} description={i18n(I18nKey.notFoundDescription)}>
+	<div class="not-found">
+		<Icon name="line-md:document-delete-twotone" class="not-found-icon" aria-hidden="true" />
+		<h1>{i18n(I18nKey.notFoundTitle)}</h1>
+	</div>
+</MainGridLayout>
 
 <style>
-	:global(html.dark) .ufo-art {
-		filter: invert(1) hue-rotate(180deg);
+	.not-found {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 2rem;
+		padding: clamp(5rem, 24vh, 14rem) 1rem 3rem;
+		text-align: center;
+		color: hsl(0 0% 70%);
+	}
+	:global(html.dark) .not-found {
+		color: hsl(0 0% 50%);
+	}
+	.not-found-icon {
+		width: 5rem;
+		height: 5rem;
+	}
+	.not-found h1 {
+		font-size: 1.5rem;
+		font-weight: 400;
+		word-break: break-all;
 	}
 </style>

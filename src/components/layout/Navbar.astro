@@ -51,13 +51,13 @@ const activeGroup = getActiveNavGroup(Astro.url.pathname, links.map((link) => {
             {siteConfig.navbar.logo?.enable && (
             <div class="flex min-w-0 flex-row items-center justify-center text-[16px] dark:text-white">
                                 {siteConfig.navbar.logo?.type === "icon" ? (
-                                    <Icon name={siteConfig.navbar.logo.value || "material-symbols:home-pin-outline"} class="shrink-0 text-[1.75rem]" />
+                                    <Icon name={siteConfig.navbar.logo.value || "tabler:home-pin"} class="shrink-0 text-[1.75rem]" />
                                 ) : siteConfig.navbar.logo?.type === "image" ? (
                                     <img src={url(siteConfig.navbar.logo.value)} alt="" class="h-7 w-7 shrink-0 object-contain" loading="eager" />
                                 ) : siteConfig.navbar.logo?.type === "url" ? (
                                     <img src={siteConfig.navbar.logo.value} alt="" class="h-7 w-7 shrink-0 object-contain" fetchpriority="high" />
                                 ) : (
-                                    <Icon name="material-symbols:home-pin-outline" class="shrink-0 text-[1.75rem]" />
+                                    <Icon name="tabler:home-pin" class="shrink-0 text-[1.75rem]" />
                                 )}
             </div>
             )}

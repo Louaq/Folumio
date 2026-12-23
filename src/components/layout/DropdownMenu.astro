@@ -34,7 +34,7 @@ const isCurrentLink =
 			<div class="flex items-center">
 				{link.icon && <Icon name={link.icon} class="text-[1.1rem] mr-2 navbar-icon" />}
 				{link.name}
-				<Icon name="material-symbols:keyboard-arrow-down-rounded" class="text-[1rem] transition-transform duration-200 dropdown-arrow ml-1" />
+				<Icon name="tabler:chevron-down" class="text-[1rem] transition-transform duration-200 dropdown-arrow ml-1" />
 			</div>
 		</button>
 		<div id={`desktop-submenu-${groupIndex}`} class="dropdown-menu" data-dropdown-menu inert={!active}>
@@ -53,7 +53,7 @@ const isCurrentLink =
 							{child.icon && <Icon name={child.icon} class="text-[1.25rem] mr-3 navbar-icon" />}
 							<span>{child.name}</span>
 							{child.external && (
-								<Icon name="material-symbols:open-in-new" class="text-[0.75rem] text-black/25 dark:text-white/25 ml-auto" />
+								<Icon name="tabler:external-link" class="text-[0.75rem] text-black/25 dark:text-white/25 ml-auto" />
 							)}
 						</DropdownItem>
 					);
@@ -74,7 +74,7 @@ const isCurrentLink =
 			<div class="flex items-center">
 				{link.icon && <Icon name={link.icon} class="text-[1.1rem] mr-2 navbar-icon" />}
 				{link.name}
-				{link.external && <Icon name="material-symbols:arrow-outward-rounded" class="text-[0.875rem] ml-1" />}
+				{link.external && <Icon name="tabler:arrow-up-right" class="text-[0.875rem] ml-1" />}
 			</div>
 		</a>
 	)}

@@ -30,7 +30,7 @@ const visitorApiUrl =
               rel={link.external ? "noopener noreferrer" : undefined}
               data-no-swup={link.noSwup ? true : undefined}
             >
-              <Icon name={link.icon || (link.external ? "material-symbols:handshake-outline" : "material-symbols:arrow-outward-rounded")} aria-hidden="true" />
+              <Icon name={link.icon || (link.external ? "tabler:link" : "tabler:arrow-up-right")} aria-hidden="true" />
               <span>{link.name}</span>
             </a>
           ))}
@@ -56,14 +56,14 @@ const visitorApiUrl =
             <div class="footer-visitors hidden flex-col gap-1" data-visitor-count data-api-url={visitorApiUrl}>
               {showSitePv && (
                 <span class="footer-row">
-                  <Icon name="material-symbols:visibility-outline-rounded" is:inline aria-hidden="true" />
+                  <Icon name="tabler:eye" is:inline aria-hidden="true" />
                   <span>{i18n(I18nKey.visitorSitePv)}</span>
                   <span class="tabular-nums" data-visitor-value="site_pv" />
                 </span>
               )}
               {showSiteUv && (
                 <span class="footer-row">
-                  <Icon name="material-symbols:person-outline-rounded" is:inline aria-hidden="true" />
+                  <Icon name="tabler:user" is:inline aria-hidden="true" />
                   <span>{i18n(I18nKey.visitorSiteUv)}</span>
                   <span class="tabular-nums" data-visitor-value="site_uv" />
                 </span>

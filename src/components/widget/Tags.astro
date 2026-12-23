@@ -29,7 +29,7 @@ const { class: className, style } = Astro.props;
 			<a href={getTagUrl(tag.name)} title={`${tag.name.trim()} · ${tag.count}`}
 				data-x={x} data-y={y} data-z={z}
 				style={`--tag-hue: ${(index * 137.5) % 360}; transform: translate(-50%, -50%) translate(${x * 36}cqw, ${initialY * 36}cqw) scale(${0.55 + (initialZ + 1) * 0.225}); opacity: ${0.45 + (initialZ + 1) * 0.275}; z-index: ${Math.round((initialZ + 1) * 100)}`}>
-				<Icon name="material-symbols:sell" class="tag-icon" aria-hidden="true" /><span class="tag-label">{tag.name.trim()}</span>
+				<Icon name="tabler:tag" class="tag-icon" aria-hidden="true" /><span class="tag-label">{tag.name.trim()}</span>
 			</a>
 		);})}
 	</tag-cloud>

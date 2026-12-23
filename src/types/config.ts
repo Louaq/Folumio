@@ -271,7 +271,7 @@ export type FriendLink = {
 	weight: number; // 权重，数字越大排序越靠前
 	enabled: boolean; // 是否启用
 	badge?: string; // 卡片右上角徽标文字，如 "PINNED"、"赞助商"，留空则不显示
-	badgeIcon?: string; // 徽标图标（Iconify 名称），如 "material-symbols:keep-rounded"
+	badgeIcon?: string; // 徽标图标（Iconify 名称），如 "tabler:pin"
 };
 
 // 友链分组的卡片布局

@@ -28,7 +28,7 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		name: "状态",
 		url: "https://status.louaq.io/",
 		external: true,
-		icon: "material-symbols:satellite-alt-outline",
+		icon: "tabler:satellite",
 	});
 
 	return { links } as NavBarConfig;

@@ -30,10 +30,10 @@ const className = Astro.props.class;
     {isCollapsed && <div class="expand-btn px-4 -mb-2">
         <button type="button" class="rounded-lg w-full h-9" aria-expanded="false" aria-controls={id}>
             <span class="expand-label text-(--primary) flex items-center justify-center gap-2 -translate-x-2">
-                <Icon name="material-symbols:more-horiz" class="text-[1.75rem]"></Icon> {i18n(I18nKey.more)}
+                <Icon name="tabler:dots" class="text-[1.75rem]"></Icon> {i18n(I18nKey.more)}
             </span>
             <span class="collapse-label text-(--primary) flex items-center justify-center gap-2">
-                <Icon name="material-symbols:keyboard-arrow-up-rounded" class="text-xl" aria-hidden="true" />
+                <Icon name="tabler:chevron-up" class="text-xl" aria-hidden="true" />
                 {i18n(I18nKey.collapse)}
             </span>
         </button>

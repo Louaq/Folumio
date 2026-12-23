@@ -6,47 +6,47 @@ export const LinkPresets: { [key in LinkPreset]: NavBarLink } = {
 	[LinkPreset.Home]: {
 		name: i18n(I18nKey.home),
 		url: "/",
-		icon: "material-symbols:home-outline",
+		icon: "tabler:home",
 	},
 	[LinkPreset.About]: {
 		name: i18n(I18nKey.about),
 		url: "/about/",
-		icon: "material-symbols:person-outline",
+		icon: "tabler:user",
 	},
 	[LinkPreset.Archive]: {
 		name: i18n(I18nKey.archive),
 		url: "/archive/",
-		icon: "material-symbols:folder-outline",
+		icon: "tabler:archive",
 	},
 	[LinkPreset.Articles]: {
 		name: i18n(I18nKey.articles),
 		url: "/archive/",
-		icon: "material-symbols:article-outline",
+		icon: "tabler:files",
 		children: [LinkPreset.Archive, LinkPreset.Categories, LinkPreset.Tags],
 	},
 	[LinkPreset.Essays]: {
 		name: i18n(I18nKey.essays),
 		url: "/essays/",
-		icon: "material-symbols:edit-note-outline",
+		icon: "tabler:file-pencil",
 	},
 	[LinkPreset.Friends]: {
 		name: i18n(I18nKey.friends),
 		url: "/friends/",
-		icon: "material-symbols:handshake-outline",
+		icon: "tabler:link",
 	},
 	[LinkPreset.Watchlist]: {
 		name: i18n(I18nKey.watchlist),
 		url: "/watchlist/",
-		icon: "material-symbols:movie-outline",
+		icon: "tabler:movie",
 	},
 	[LinkPreset.Categories]: {
 		name: i18n(I18nKey.categories),
 		url: "/categories/",
-		icon: "material-symbols:folder-open-outline",
+		icon: "tabler:folder-open",
 	},
 	[LinkPreset.Tags]: {
 		name: i18n(I18nKey.tags),
 		url: "/tags/",
-		icon: "material-symbols:sell-outline",
+		icon: "tabler:tag",
 	},
 };
