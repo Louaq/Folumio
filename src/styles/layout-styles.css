@@ -279,18 +279,6 @@ body[data-page-type="home"] #home-banner-wrapper .banner-stage__copy p {
   padding-inline: .4rem;
 }
 
-#left-sidebar .collapse-wrapper:has(+ .expand-btn) {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-#left-sidebar .expand-btn {
-  margin-bottom: 0;
-  background: var(--btn-regular-bg);
-  border-radius: 0 0 var(--radius-large) var(--radius-large);
-  padding-bottom: .4rem;
-}
-
 #left-sidebar .koharu-toc .widget-title {
   margin: 0 .15rem .65rem;
 }

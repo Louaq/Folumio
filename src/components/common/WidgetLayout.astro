@@ -1,21 +1,14 @@
 ---
-import { Icon } from "astro-icon/components";
-import I18nKey from "@/i18n/i18nKey";
-import { i18n } from "@/i18n/translation";
-
 interface Props {
 	id: string;
 	name?: string;
-	isCollapsed?: boolean;
-	collapsedHeight?: string;
 	class?: string;
 	style?: string;
 }
-const { id, name, isCollapsed, collapsedHeight, style } =
-	Astro.props;
+const { id, name, style } = Astro.props;
 const className = Astro.props.class;
 ---
-<widget-layout data-id={id} data-is-collapsed={String(isCollapsed)} class={"pb-4 card-base " + className} style={style}>
+<widget-layout class={"pb-4 card-base " + className} style={style}>
     {name && (
         <div class="widget-title mx-4 mt-4 mb-2 flex items-center justify-between text-lg font-bold text-neutral-900 dark:text-neutral-100">
             <span class="widget-name flex min-w-0 items-center gap-2">
@@ -24,56 +17,7 @@ const className = Astro.props.class;
             <slot name="title-icon" />
         </div>
     )}
-    <div id={id} class:list={["collapse-wrapper px-4 overflow-hidden", {"collapsed": isCollapsed, "pt-4": !name}]}>
+    <div id={id} class:list={["collapse-wrapper px-4 overflow-hidden", {"pt-4": !name}]}>
         <slot></slot>
     </div>
-    {isCollapsed && <div class="expand-btn px-4 -mb-2">
-        <button type="button" class="rounded-lg w-full h-9" aria-expanded="false" aria-controls={id}>
-            <span class="expand-label text-(--primary) flex items-center justify-center gap-2 -translate-x-2">
-                <Icon name="tabler:dots" class="text-[1.75rem]"></Icon> {i18n(I18nKey.more)}
-            </span>
-            <span class="collapse-label text-(--primary) flex items-center justify-center gap-2">
-                <Icon name="tabler:chevron-up" class="text-xl" aria-hidden="true" />
-                {i18n(I18nKey.collapse)}
-            </span>
-        </button>
-    </div>}
 </widget-layout>
-
-<style define:vars={{ collapsedHeight }}>
-    .collapsed {
-        height: var(--collapsedHeight);
-    }
-
-    .collapse-label,
-    button[aria-expanded="true"] .expand-label {
-        display: none;
-    }
-
-    button[aria-expanded="true"] .collapse-label {
-        display: flex;
-    }
-</style>
-
-<script>
-    class WidgetLayout extends HTMLElement {
-        constructor() {
-            super();
-
-            if (this.dataset.isCollapsed !== "true")
-                return;
-
-            const id = this.dataset.id;
-            const btn = this.querySelector('.expand-btn button');
-            const wrapper = this.querySelector(`#${id}`)
-            btn!.addEventListener('click', () => {
-                const collapsed = wrapper!.classList.toggle('collapsed');
-                btn!.setAttribute('aria-expanded', String(!collapsed));
-            })
-        }
-    }
-
-    if (!customElements.get("widget-layout")) {
-        customElements.define("widget-layout", WidgetLayout);
-    }
-</script>

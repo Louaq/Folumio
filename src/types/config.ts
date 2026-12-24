@@ -216,8 +216,6 @@ export type FooterConfig = {
 // 组件配置类型定义
 export type WidgetComponentType =
 	| "announcement"
-	| "categories"
-	| "tags"
 	| "stats"
 	| "techInfo"
 	| "toc";
@@ -233,7 +231,6 @@ export type WidgetComponentConfig = {
 	style?: string; // 自定义内联样式
 	responsive?: {
 		hidden?: ("mobile" | "tablet" | "desktop")[]; // 在指定设备上隐藏
-		collapseThreshold?: number; // 折叠阈值
 	};
 	customProps?: Record<string, unknown>; // 自定义属性，用于扩展组件功能
 };

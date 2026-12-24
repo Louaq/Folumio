@@ -2,7 +2,7 @@ import { sidebarLayoutConfig } from "../config";
 import type { WidgetComponentConfig } from "../types/config";
 
 /** 侧边栏全部组件，未过滤 enable */
-export const sidebarComponents = sidebarLayoutConfig.components;
+const sidebarComponents = sidebarLayoutConfig.components;
 
 /** 移动端是否走侧边栏布局；MainGridLayout 据此决定单列 */
 export const showSidebarOnMobile =
@@ -38,13 +38,4 @@ export function getComponentStyle(
 	}
 
 	return styles.join("; ");
-}
-
-/** 内容项数量达到阈值时折叠；未配阈值即不折叠 */
-export function isCollapsed(
-	component: WidgetComponentConfig,
-	itemCount: number,
-): boolean {
-	const threshold = component.responsive?.collapseThreshold;
-	return threshold ? itemCount >= threshold : false;
 }

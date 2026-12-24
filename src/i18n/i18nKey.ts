@@ -9,7 +9,6 @@ enum I18nKey {
 
 	tags = "tags",
 	categories = "categories",
-	siteCategories = "siteCategories",
 	tableOfContents = "tableOfContents",
 	tocEmpty = "tocEmpty",
 	tocSectionProgress = "tocSectionProgress",
@@ -29,8 +28,6 @@ enum I18nKey {
 	postCount = "postCount",
 	postsCount = "postsCount",
 
-	more = "more",
-	collapse = "collapse",
 
 	author = "author",
 	publishedAt = "publishedAt",

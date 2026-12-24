@@ -139,8 +139,8 @@ export default defineConfig({
 				"ph": ["planet-duotone"],
 				"ri": ["arrow-up-s-line", "arrow-down-s-line", "github-fill", "mail-line", "music-2-line", "music-2-fill", "subway-line"],
 				"tabler": [
-					"archive", "arrow-left", "arrow-right", "arrow-up-right", "book", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "chevrons-down",
-					"dots", "external-link", "eye", "file-pencil", "files", "folder-open", "home", "home-pin", "link", "movie", "pin",
+					"archive", "arrow-left", "arrow-right", "arrow-up-right", "book", "chevron-down", "chevron-left", "chevron-right", "chevrons-down",
+					"external-link", "eye", "file-pencil", "files", "folder-open", "home", "home-pin", "link", "movie", "pin",
 					"satellite", "star-filled", "tag", "user", "x",
 				],
 			},
