@@ -61,10 +61,6 @@ export const zh_CN: Translation = {
 	[Key.paginationPrev]: "上一页",
 	[Key.paginationNext]: "下一页",
 	[Key.paginationPage]: "第",
-	[Key.paginationJumpTo]: "跳转到",
-	[Key.paginationJumpPageUnit]: "页",
-	[Key.paginationGo]: "前往",
-	[Key.paginationJumpInvalid]: "请输入数字页码",
 
 	// 404页面
 	[Key.notFound]: "404",

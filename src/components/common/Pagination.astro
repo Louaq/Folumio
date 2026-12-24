@@ -3,17 +3,7 @@ import type { Page } from "astro";
 import { Icon } from "astro-icon/components";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-import {
-	buildPageItems,
-	ellipsisClass,
-	getPaginationPageUrl,
-	jumpGroupClass,
-	jumpInputClass,
-	jumpInputSlotClass,
-	jumpShellClass,
-	pageNumActive,
-	pageNumIdle,
-} from "@/utils/pagination";
+import { buildPageItems, getPaginationPageUrl } from "@/utils/pagination";
 
 interface Props {
 	page: Page;
@@ -29,63 +19,56 @@ const root = pageUrlRoot.replace(/^\/+|\/+$/g, "");
 
 const pageItems = buildPageItems(page.currentPage, page.lastPage);
 
-const navArrowClass =
-	"inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-(--juejin-border) bg-(--juejin-tag-bg) text-(--juejin-text-secondary) hover:bg-(--btn-plain-bg-hover)";
-const navArrowDisabledClass =
-	"inline-flex h-9 w-9 shrink-0 cursor-not-allowed items-center justify-center rounded-lg border border-(--juejin-border) bg-(--juejin-tag-bg) text-(--juejin-text-tertiary) opacity-70";
 ---
 
 {
 	page.lastPage > 1 && (
 		<div
-			class:list={[className, "flex w-full max-w-full flex-col gap-1"]}
+			class:list={[className, "w-full max-w-full"]}
 			style={style}
 			data-static-pagination
 			data-pagination-root={root}
 			data-pagination-last-page={page.lastPage}
 			data-pagination-current-page={page.currentPage}
-			data-pagination-jump-invalid-msg={i18n(I18nKey.paginationJumpInvalid)}
 		>
 			<nav
-				class="pagination-reflow flex w-full max-w-full flex-row items-center gap-2 sm:gap-3"
+				class="pagination-bar"
 				aria-label="Pagination"
 			>
-				<div class="flex w-9 shrink-0 justify-start sm:w-10">
+				<div class="pagination-edge">
 					{page.url.prev ? (
 						<a
 							href={page.url.prev}
-							class={navArrowClass}
+							class="pagination-arrow"
 							aria-label={i18n(I18nKey.paginationPrev)}
 						>
 							<Icon
-								name="tabler:chevron-left"
-								class="text-[1.25rem] leading-none sm:text-[1.35rem]"
+								name="tabler:arrow-left"
 							/>
 						</a>
 					) : (
 						<span
-							class={navArrowDisabledClass}
+							class="pagination-arrow"
 							aria-disabled="true"
 							role="link"
 							aria-label={i18n(I18nKey.paginationPrev)}
 						>
 							<Icon
-								name="tabler:chevron-left"
-								class="text-[1.25rem] leading-none sm:text-[1.35rem]"
+								name="tabler:arrow-left"
 							/>
 						</span>
 					)}
 				</div>
 
-				<div class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-1.5">
+				<div class="pagination-pages">
 					{pageItems.map((item) =>
 						item.kind === "ellipsis" ? (
-							<span class={ellipsisClass} aria-hidden="true">
+							<span class="pagination-number" aria-hidden="true">
 								…
 							</span>
 						) : item.num === page.currentPage ? (
 							<span
-								class={pageNumActive}
+								class="pagination-number"
 								aria-current="page"
 								aria-label={`${i18n(I18nKey.paginationPage)} ${item.num}`}
 							>
@@ -94,181 +77,94 @@ const navArrowDisabledClass =
 						) : (
 							<a
 								href={getPaginationPageUrl(root, item.num)}
-								class={pageNumIdle}
+								class="pagination-number"
 								aria-label={`${i18n(I18nKey.paginationPage)} ${item.num}`}
 							>
 								{item.num}
 							</a>
 						),
 					)}
-
-					<div class={jumpGroupClass} data-pagination-jump-shell>
-						<div class={jumpShellClass}>
-							<div class={jumpInputSlotClass}>
-								<input
-									type="text"
-									inputmode="numeric"
-									pattern="[0-9]*"
-									autocomplete="off"
-									enterkeyhint="go"
-									maxlength={String(page.lastPage).length}
-									class={jumpInputClass}
-									data-pagination-jump-input
-									aria-label={`${i18n(I18nKey.paginationJumpTo)}${i18n(I18nKey.paginationJumpPageUnit)}`}
-								/>
-							</div>
-							<button
-								type="button"
-								class="inline-flex h-9 shrink-0 items-center justify-center border-l border-(--juejin-border) bg-(--juejin-tag-bg) px-2 text-(--primary) hover:bg-(--btn-plain-bg-hover)"
-								data-pagination-jump-go
-								aria-label={i18n(I18nKey.paginationGo)}
-							>
-								<Icon
-									name="tabler:chevrons-right"
-									class="text-[1.125rem] sm:text-[1.25rem]"
-								/>
-							</button>
-						</div>
-					</div>
 				</div>
 
-				<div class="flex w-9 shrink-0 justify-end sm:w-10">
+				<div class="pagination-edge">
 					{page.url.next ? (
 						<a
 							href={page.url.next}
-							class={navArrowClass}
+							class="pagination-arrow"
 							aria-label={i18n(I18nKey.paginationNext)}
 						>
 							<Icon
-								name="tabler:chevron-right"
-								class="text-[1.25rem] leading-none sm:text-[1.35rem]"
+								name="tabler:arrow-right"
 							/>
 						</a>
 					) : (
 						<span
-							class={navArrowDisabledClass}
+							class="pagination-arrow"
 							aria-disabled="true"
 							role="link"
 							aria-label={i18n(I18nKey.paginationNext)}
 						>
 							<Icon
-								name="tabler:chevron-right"
-								class="text-[1.25rem] leading-none sm:text-[1.35rem]"
+								name="tabler:arrow-right"
 							/>
 						</span>
 					)}
 				</div>
 			</nav>
-
-			<p
-				data-pagination-jump-error
-				class="hidden w-full px-2 text-center text-sm text-red-600 dark:text-red-400"
-				role="alert"
-				aria-live="polite"
-			/>
 		</div>
 	)
 }
 
-<script>
-	import { navigateToPage } from "@/utils/navigation";
-	import { getPaginationPageUrl } from "@/utils/pagination";
-
-	const expandedClass = "jump-touch-expanded";
-	let outsideClickBound = false;
-
-	function isCoarsePointer() {
-		return window.matchMedia("(hover: none), (pointer: coarse)").matches;
-	}
-
-	function bindJump(container: HTMLElement) {
-		const root = container.dataset.paginationRoot!;
-		const currentPage = Number(container.dataset.paginationCurrentPage);
-		const lastPage = Number(container.dataset.paginationLastPage);
-		const shell = container.querySelector<HTMLElement>("[data-pagination-jump-shell]")!;
-		const input = container.querySelector<HTMLInputElement>("[data-pagination-jump-input]")!;
-		const button = container.querySelector<HTMLButtonElement>("[data-pagination-jump-go]")!;
-		const error = container.querySelector<HTMLElement>("[data-pagination-jump-error]")!;
-		const invalidMessage = container.dataset.paginationJumpInvalidMsg;
-
-		if (!outsideClickBound) {
-			outsideClickBound = true;
-			document.addEventListener("click", ({ target }) => {
-				if (!isCoarsePointer() || !(target instanceof Node)) return;
-				for (const group of document.querySelectorAll(`.pagination-jump-group.${expandedClass}`)) {
-					if (!group.contains(target)) group.classList.remove(expandedClass);
-				}
-			});
-		}
-
-		function expand() {
-			shell.classList.add(expandedClass);
-			input.focus();
-		}
-
-		function hideError() {
-			error.textContent = "";
-			error.classList.add("hidden");
-			input.removeAttribute("aria-invalid");
-		}
-
-		function jump() {
-			hideError();
-			const value = input.value.trim();
-			const page = Number.parseInt(value, 10);
-			if (!/^\d+$/.test(value) || !Number.isFinite(page)) {
-				if (invalidMessage) {
-					error.textContent = invalidMessage;
-					error.classList.remove("hidden");
-				}
-				input.setAttribute("aria-invalid", "true");
-				return;
-			}
-			const targetPage = Math.min(lastPage, Math.max(1, page));
-			if (targetPage !== currentPage) navigateToPage(getPaginationPageUrl(root, targetPage));
-		}
-
-		shell.addEventListener("click", ({ target }) => {
-			if (!isCoarsePointer() || shell.classList.contains(expandedClass)) return;
-			if (target instanceof Node && button.contains(target)) return;
-			expand();
-		});
-		button.addEventListener("click", () => {
-			if (isCoarsePointer() && !shell.classList.contains(expandedClass)) expand();
-			else jump();
-		});
-		input.addEventListener("input", hideError);
-		input.addEventListener("keydown", (event) => {
-			if (event.key !== "Enter") return;
-			event.preventDefault();
-			jump();
-		});
-	}
-
-	function initPagination() {
-		for (const container of document.querySelectorAll<HTMLElement>("[data-static-pagination]")) {
-			if (container.dataset.paginationBound) continue;
-			container.dataset.paginationBound = "true";
-			bindJump(container);
-		}
-	}
-
-	initPagination();
-	document.addEventListener("astro:page-load", initPagination);
-</script>
-
 <style>
-	.pagination-reflow {
+	.pagination-bar {
+		display: grid;
+		grid-template-columns: 2.375rem minmax(0, 1fr) 2.375rem;
+		border: 1px solid var(--juejin-border);
+		border-radius: 0.5rem;
+		background: var(--card-bg);
+		box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
+		color: var(--deep-text);
+		font-variant-numeric: tabular-nums;
+	}
+	.pagination-pages {
+		display: flex;
 		flex-wrap: wrap;
-		row-gap: 0.5rem;
+		align-items: center;
+		justify-content: center;
 	}
-	@media (min-width: 480px) {
-		.pagination-reflow {
-			flex-wrap: nowrap;
-		}
+	.pagination-edge {
+		display: flex;
 	}
-	.pagination-jump-group.jump-touch-expanded .jump-input-slot {
-		max-width: 3rem;
-		opacity: 1;
+	.pagination-arrow,
+	.pagination-number {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 2rem;
+	}
+	.pagination-arrow {
+		width: 100%;
+	}
+	.pagination-edge:first-child .pagination-arrow {
+		border-radius: 0.4375rem 0 0 0.4375rem;
+	}
+	.pagination-edge:last-child .pagination-arrow {
+		border-radius: 0 0.4375rem 0.4375rem 0;
+	}
+	.pagination-arrow[aria-disabled="true"] {
+		background: var(--page-bg);
+		color: var(--juejin-text-tertiary);
+	}
+	.pagination-number {
+		min-width: clamp(1.75rem, 5vw, 3rem);
+		padding-inline: 0.25rem;
+	}
+	.pagination-number[aria-current="page"] {
+		background: var(--btn-plain-bg-active);
+		color: var(--primary);
+	}
+	a.pagination-arrow:hover,
+	a.pagination-number:hover {
+		background: var(--btn-plain-bg-hover);
 	}
 </style>
