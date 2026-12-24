@@ -61,8 +61,10 @@ export function GithubCardComponent(properties, children) {
       (() => {
         const repo = ${JSON.stringify(repo)};
         const cardId = ${JSON.stringify(cardUuid)};
-        const cacheKey = "github-card:" + repo;
+        const cachePrefix = "github-card:";
+        const cacheKey = cachePrefix + repo;
         const cacheTtl = 1000 * 60 * 60 * 24 * 7;
+        const cacheLimit = 32;
         const requestTimeout = 3500;
         const memoryCache = window.__githubCardCache || (window.__githubCardCache = new Map());
 
@@ -99,9 +101,9 @@ export function GithubCardComponent(properties, children) {
           card?.classList.remove("fetch-waiting", "fetch-error");
         };
 
-        const readStorageCache = () => {
+        const readStorageCache = (key) => {
           try {
-            const payload = JSON.parse(localStorage.getItem(cacheKey) || "null");
+            const payload = JSON.parse(localStorage.getItem(key) || "null");
             if (!payload || !payload.data || !payload.updatedAt) return null;
             return payload;
           } catch {
@@ -109,21 +111,49 @@ export function GithubCardComponent(properties, children) {
           }
         };
 
+        const pruneStorageCache = () => {
+          const entries = [];
+          const cutoff = Date.now() - cacheTtl;
+          for (const key of Object.keys(localStorage)) {
+            if (!key.startsWith(cachePrefix)) continue;
+            const payload = readStorageCache(key);
+            if (!payload || payload.updatedAt <= cutoff) localStorage.removeItem(key);
+            else entries.push({ key, updatedAt: payload.updatedAt });
+          }
+          entries.sort((a, b) => b.updatedAt - a.updatedAt);
+          for (const { key } of entries.slice(cacheLimit)) localStorage.removeItem(key);
+        };
+
+        const remember = (payload) => {
+          memoryCache.delete(repo);
+          memoryCache.set(repo, payload);
+          if (memoryCache.size > cacheLimit) memoryCache.delete(memoryCache.keys().next().value);
+        };
+
         const writeCache = (data) => {
           const payload = { data, updatedAt: Date.now() };
-          memoryCache.set(repo, payload);
+          remember(payload);
           try {
             localStorage.setItem(cacheKey, JSON.stringify(payload));
+            pruneStorageCache();
           } catch {
             // Ignore storage quota and private-mode failures.
           }
         };
 
-        const cached = memoryCache.get(repo) || readStorageCache();
+        const cached = memoryCache.get(repo) || readStorageCache(cacheKey);
+        try {
+          pruneStorageCache();
+        } catch {
+          // Ignore private-mode failures.
+        }
         if (cached?.data) {
           render(cached.data);
-          memoryCache.set(repo, cached);
-          if (Date.now() - cached.updatedAt < cacheTtl) return;
+          if (Date.now() - cached.updatedAt < cacheTtl) {
+            remember(cached);
+            return;
+          }
+          memoryCache.delete(repo);
         }
 
         const controller = new AbortController();

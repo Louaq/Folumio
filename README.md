@@ -160,7 +160,8 @@ PDF 预览和视频播放默认关闭，使用对应指令时请在文章 frontm
 | --- | --- |
 | `siteConfig.ts` | 站点信息、首页一言、主题色、悬浮按钮开关、文章 URL 模式、文章许可证信息、过期提醒阈值、页面开关、分页 |
 | `navBarConfig.ts` | 导航栏链接，预设入口及图标在 `src/constants/link-presets.ts` 中维护 |
-| `profileConfig.ts` | 头像、简介、社交链接 |
+| `profileConfig.ts` | 名称、头像、简介 |
+| `quickLinksConfig.ts` | 导航栏和关于页共用的链接 |
 | `sidebarConfig.ts` | 右侧栏组件配置、显示顺序、文章页可见性、吸顶定位及动画 |
 | `categoryConfig.ts` | 分类名称、Lucide 图标和配色 |
 | `announcementConfig.ts` | 侧边栏公告 |

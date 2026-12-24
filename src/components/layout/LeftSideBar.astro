@@ -1,8 +1,6 @@
 ---
 import Announcement from "@/components/widget/Announcement.astro";
 import Categories from "@/components/widget/Categories.astro";
-import Profile from "@/components/widget/Profile.astro";
-import SiteRuntime from "@/components/widget/SiteRuntime.astro";
 import SiteStats from "@/components/widget/SiteStats.astro";
 import Tags from "@/components/widget/Tags.astro";
 import TechInfo from "@/components/widget/TechInfo.astro";
@@ -29,12 +27,10 @@ const topComponents = getComponentsByPosition("top").filter(isVisible);
 const stickyComponents = getComponentsByPosition("sticky").filter(isVisible);
 
 const componentMap = {
-	profile: Profile,
 	announcement: Announcement,
 	categories: Categories,
 	tags: Tags,
 	stats: SiteStats,
-	runtime: SiteRuntime,
 	techInfo: TechInfo,
 	toc: PostPageTOC,
 };

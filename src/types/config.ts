@@ -105,24 +105,18 @@ export type NavBarConfig = {
 	links: (NavBarLink | LinkPreset)[];
 };
 
-export type ProfileLinkItem = {
+export type QuickLink = {
 	name: string;
 	url: string;
 	icon: string;
-	color?: string;
+	external?: boolean;
+	noSwup?: boolean;
 };
 
 export type ProfileConfig = {
 	avatar?: string;
 	name: string;
 	bio?: string;
-	quickLinks: {
-		name: string;
-		url: string;
-		icon: string;
-		external?: boolean;
-		noSwup?: boolean;
-	}[];
 };
 
 // 评论配置
@@ -221,12 +215,10 @@ export type FooterConfig = {
 
 // 组件配置类型定义
 export type WidgetComponentType =
-	| "profile"
 	| "announcement"
 	| "categories"
 	| "tags"
 	| "stats"
-	| "runtime"
 	| "techInfo"
 	| "toc";
 

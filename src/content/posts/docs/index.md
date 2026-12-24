@@ -41,7 +41,7 @@ pnpm dev
 ### 首次设置的顺序
 
 1. 在 `src/config/siteConfig.ts` 修改 `title`、`subtitle`、`site_url` 和 `description`。
-2. 在 `profileConfig.ts` 和 `footerConfig.ts` 替换个人信息、邮箱、社交链接与版权信息，在 `src/config/about.mdx` 修改关于页文案。
+2. 在 `profileConfig.ts` 修改个人信息，在 `quickLinksConfig.ts` 修改邮箱和社交链接，在 `footerConfig.ts` 修改版权信息，在 `src/config/about.mdx` 修改关于页文案。
 3. 将头像和图标放进 `public/assets/`，并更新对应路径。`public/assets/images/avatar.webp` 的网页地址是 `/assets/images/avatar.webp`。
 4. 新建一篇自己的文章，确认首页、文章页和归档能找到它。替换样例时，先列出已有页面仍在引用的文章与图片，再清理演示素材。
 5. 核对默认配置中的第三方地址与外链。暂时不接入音乐或评论时，分别关闭 `floatingControls.music` 和 `commentConfig.type`（设为 `"none"`）。
@@ -340,28 +340,25 @@ themeColor: {
 
 - `navBarConfig.ts` 管理顶部导航。站内页面可使用 `LinkPreset`。预设定义在 `src/constants/link-presets.ts`，中文标签在 `src/i18n/languages/zh_CN.ts`。
 - 添加站外链接时在导航项中填写 `name`、`url` 和 `external: true`。站内路径保持项目的末尾斜杠风格。
-- `profileConfig.ts` 管理个人卡片，包含头像、简介与社交入口，其中 `quickLinks` 控制导航栏底部的快捷图标；`footerConfig.ts` 配置页脚的探索、随机友链、信息及版权。`friends.count` 控制随机展示的友链数量，默认从 `friendsConfig.ts` 中随机选取两个已启用的站点。
+- `profileConfig.ts` 管理名称、头像和简介。`quickLinksConfig.ts` 管理导航栏和关于页共用的链接。`footerConfig.ts` 配置页脚的探索、随机友链、信息及版权。`friends.count` 控制随机展示的友链数量，默认从 `friendsConfig.ts` 中随机选取两个已启用的站点。
 - `sidebarConfig.ts` 的 `components` 列表可设置小组件的 `enable`、`order` 和 `position`。文章详情页不显示侧边栏。
 - `floatingControls.music` 控制悬浮音乐按钮。
 
-例如，要把个人卡片改成自己的信息，可先将头像放进 `public/assets/images/my-avatar.webp`，再用以下示例替换 `src/config/profileConfig.ts` 中的 `profileConfig` 对象。文件顶部的类型导入保留。
+将头像放进 `public/assets/images/my-avatar.webp` 后，可按下方示例修改 `src/config/profileConfig.ts` 中的 `profileConfig` 对象。
 
 ```ts
 export const profileConfig: ProfileConfig = {
   name: "山间笔记",
   avatar: "/assets/images/my-avatar.webp",
   bio: "记录写作与实验",
-  quickLinks: [
-    { name: "GitHub", icon: "ri:github-fill", url: "https://github.com/your-name", external: true },
-    { name: "RSS 订阅", icon: "lucide:rss", url: "/rss.xml", noSwup: true },
-    { name: "站点地图", icon: "lucide:map", url: "/sitemap.xml", noSwup: true },
-  ],
 };
 ```
 
+在 `src/config/quickLinksConfig.ts` 的 `quickLinksConfig` 中替换 GitHub、邮箱等链接。
+
 要把这篇文档加到导航，在 `navBarConfig.ts` 的 `return { links }` 之前添加 `links.push({ name: "使用文档", url: "/posts/docs/" });`。刷新首页后点击「使用文档」，确认打开的是文章页。若还修改了 `footerConfig.ts` 的署名，同时检查页脚。
 
-如果只想隐藏侧栏公告，在 `sidebarConfig.ts` 找到 `type: "announcement"` 的那一项，设置 `enable: false`。刷新首页时，公告卡片应消失，个人卡片保留。
+如果只想隐藏侧栏公告，在 `sidebarConfig.ts` 找到 `type: "announcement"` 的那一项，设置 `enable: false`。
 
 ### 阅读和字体
 
@@ -386,7 +383,7 @@ export const profileConfig: ProfileConfig = {
 
 ### 关于页与随笔
 
-关于页在 `/about/`，正文和章节结构在 `src/config/about.mdx` 中维护，联系方式和头像来自 `profileConfig.ts`。随笔页在 `/essays/`，从 `essaysConfig.ts` 的 `items` 读取数据，按日期倒序展示。
+关于页在 `/about/`，正文和章节结构在 `src/config/about.mdx` 中维护，链接来自 `quickLinksConfig.ts`。随笔页在 `/essays/`，从 `essaysConfig.ts` 的 `items` 读取数据，按日期倒序展示。
 
 在 `about.mdx` 的正文中直接修改问候语、简介、身份标签和研究方向。文章统计由 `/about/` 路由读取本站文章后传入。
 

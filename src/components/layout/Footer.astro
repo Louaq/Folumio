@@ -234,22 +234,34 @@ const visitorApiUrl =
     };
   };
 
-  const readCache = (requestKey: string): Counts | null => {
+  const readCache = (): Counts | null => {
     try {
-      const raw = localStorage.getItem(`${STORAGE_KEY}:${requestKey}`);
+      const raw = localStorage.getItem(STORAGE_KEY);
       return raw ? normalize(JSON.parse(raw)) : null;
     } catch {
       return null;
     }
   };
 
-  const writeCache = (requestKey: string, counts: Counts) => {
+  const writeCache = ({ site_pv, site_uv }: Counts) => {
     try {
-      localStorage.setItem(`${STORAGE_KEY}:${requestKey}`, JSON.stringify(counts));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ site_pv, site_uv }));
     } catch {
       // localStorage 不可用（隐私模式等）时忽略，下次访问重新拉取
     }
   };
+
+  // Migrate the count for the current URL and remove the old per-URL cache.
+  try {
+    const legacyKey = `${STORAGE_KEY}:${window.location.pathname}${window.location.search}`;
+    const legacy = localStorage.getItem(legacyKey);
+    if (!localStorage.getItem(STORAGE_KEY) && legacy) writeCache(normalize(JSON.parse(legacy)));
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(`${STORAGE_KEY}:`)) localStorage.removeItem(key);
+    }
+  } catch {
+    // localStorage may be unavailable.
+  }
 
   // 统一更新正文与页脚中的访问统计
   const render = (counts: Counts, includePageViews = true) => {
@@ -280,7 +292,7 @@ const visitorApiUrl =
     inFlight = true;
 
     const requestKey = `${window.location.pathname}${window.location.search}`;
-    const cached = readCache(requestKey);
+    const cached = readCache();
     if (cached) render(cached, false);
 
     const now = Date.now();
@@ -318,7 +330,7 @@ const visitorApiUrl =
       if (requestKey === `${window.location.pathname}${window.location.search}`) {
         render(counts);
       }
-      writeCache(requestKey, counts);
+      writeCache(counts);
     } catch (error) {
       // 接口不可用时文章保持占位符，页脚沿用缓存值或保持隐藏
       console.warn("访客计数接口请求失败:", error);

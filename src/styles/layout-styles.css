@@ -291,26 +291,6 @@ body[data-page-type="home"] #home-banner-wrapper .banner-stage__copy p {
   padding-bottom: .4rem;
 }
 
-#left-sidebar .home-profile {
-  background: var(--btn-regular-bg) !important;
-  padding: 1rem .75rem;
-}
-
-#left-sidebar .home-avatar {
-  width: 3rem;
-  height: 3rem;
-  margin-bottom: .5rem;
-  box-shadow: none;
-}
-
-#left-sidebar .home-name {
-  font-size: 1rem;
-}
-
-#left-sidebar .home-description {
-  font-size: .8rem;
-}
-
 #left-sidebar .koharu-toc .widget-title {
   margin: 0 .15rem .65rem;
 }

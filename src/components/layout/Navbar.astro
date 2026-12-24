@@ -2,7 +2,7 @@
 import { Icon } from "astro-icon/components";
 import ThemeSwitch from "@/components/controls/ThemeSwitch.astro";
 import SearchLazy from "@/components/controls/SearchLazy.astro";
-import { navBarConfig, profileConfig, siteConfig } from "@/config";
+import { navBarConfig, profileConfig, quickLinksConfig, siteConfig } from "@/config";
 import { LinkPresets } from "@/constants/link-presets";
 import type { LinkPreset, NavBarLink, ResolvedNavBarLink } from "@/types/config";
 import { getActiveNavGroup, url } from "@/utils/navigation";
@@ -77,7 +77,7 @@ const activeGroup = getActiveNavGroup(Astro.url.pathname, links.map((link) => {
             <ThemeSwitch />
         )}
         <div class="navbar-quick-links">
-            {profileConfig.quickLinks.map((link) => (
+            {quickLinksConfig.map((link) => (
                 <a href={link.external || link.url.startsWith("mailto:") ? link.url : url(link.url)} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined} aria-label={link.name} data-no-swup={link.noSwup ? true : undefined}>
                     <Icon name={link.icon} />
                 </a>

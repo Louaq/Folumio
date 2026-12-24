@@ -110,10 +110,9 @@ export default defineConfig({
 			containers: swupContainers,
 			cache: !isDev,
 			updateHead: {
-				// 与 Shirone 一致：保留基础样式，不等待样式资源后才切页。
-				awaitAssets: false,
-				persistTags:
-					'link[rel=stylesheet]:not([data-swup-optional]), style:not([data-swup-optional])',
+				awaitAssets: true,
+				// Keep client-injected styles that are absent from fetched page HTML.
+				persistTags: "#katex-css, #twikoo-css, #twikoo-script, style[data-twikoo], style[data-vite-dev-id]",
 			},
 			updateBodyClass: false,
 			globalInstance: true,

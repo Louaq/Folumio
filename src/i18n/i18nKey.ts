@@ -87,12 +87,6 @@ enum I18nKey {
 	siteStatsDaysAgo = "siteStatsDaysAgo",
 	today = "today",
 
-	// 站点运行时间
-	siteRuntime = "siteRuntime",
-	siteRuntimeUnitDay = "siteRuntimeUnitDay",
-	siteRuntimeUnitYear = "siteRuntimeUnitYear",
-	siteRuntimeUnitMonth = "siteRuntimeUnitMonth",
-
 	// 音乐播放器
 	musicPlay = "musicPlay",
 	musicPause = "musicPause",

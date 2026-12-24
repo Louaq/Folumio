@@ -89,12 +89,6 @@ export const zh_CN: Translation = {
 	[Key.siteStatsDaysAgo]: "{days}天前",
 	[Key.today]: "今天",
 
-	// 站点运行时间
-	[Key.siteRuntime]: "运行时间",
-	[Key.siteRuntimeUnitDay]: "天",
-	[Key.siteRuntimeUnitYear]: "年",
-	[Key.siteRuntimeUnitMonth]: "月",
-
 	// Player messages adapted from astro-koharu (AGPL-3.0).
 	[Key.musicPlay]: "播放",
 	[Key.musicPause]: "暂停",

@@ -1,7 +1,5 @@
 // Adapted from KazariEX/bikariya (MIT), with blog-v3's 80% viewport sizing.
 // See LICENSES/bikariya.md.
-import "@/styles/image-lightbox.css";
-
 type Frame = { left: number; top: number; width: number; height: number };
 type Point = { x: number; y: number };
 

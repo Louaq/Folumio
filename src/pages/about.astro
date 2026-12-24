@@ -1,5 +1,5 @@
 ---
-import { profileConfig, siteConfig } from "@/config";
+import { quickLinksConfig, siteConfig } from "@/config";
 import About, { frontmatter } from "@/config/about.mdx";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
@@ -19,7 +19,7 @@ const statistics = [
 	`${tags.length} 个标签`,
 	`${categories.length} 个分类`,
 ].join(" · ");
-const contactLinks = profileConfig.quickLinks
+const contactLinks = quickLinksConfig
 	.filter((link) => link.external || link.url === "/rss.xml")
 	.map((link) => {
 		const isInternal = link.url.startsWith("/");

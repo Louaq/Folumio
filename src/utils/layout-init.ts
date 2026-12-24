@@ -37,9 +37,18 @@ function isPaginationVisit(targetUrl: string): boolean {
 }
 
 let navigationBound = false;
+const PAGE_CACHE_LIMIT = 20;
+const SCROLL_CACHE_LIMIT = 40;
+
 const setup = () => {
 	if (navigationBound) return;
 	navigationBound = true;
+	const { cache, hooks } = window.swup;
+	hooks.on("cache:set", () => {
+		if (cache.size <= PAGE_CACHE_LIMIT) return;
+		const oldest = cache.all.keys().next().value;
+		cache.delete(oldest);
+	});
 	// Swup restores positions after replacing content, including history visits.
 	history.scrollRestoration = "manual";
 	const scrollPlugin = window.swup.findPlugin("SwupScrollPlugin");
@@ -48,6 +57,15 @@ const setup = () => {
 	let scrollStarted = false;
 	let visitActive = false;
 	let finishTimer: number | undefined;
+	function trimScrollCache(currentUrl: string) {
+		const currentKey = window.swup.resolveUrl(currentUrl);
+		const keys = Object.keys(scrollPlugin.cachedScrollPositions);
+		const overflow = keys.length - SCROLL_CACHE_LIMIT;
+		if (overflow <= 0) return;
+		for (const key of keys.filter((key) => key !== currentKey).slice(0, overflow)) {
+			scrollPlugin.resetScrollPositions(key);
+		}
+	}
 	// Store scroll positions on the corresponding browser history entry.
 	function saveHistoryScroll() {
 		const url = window.swup.currentPageUrl;
@@ -59,6 +77,7 @@ const setup = () => {
 			},
 			"",
 		);
+		trimScrollCache(url);
 	}
 	window.addEventListener("scrollend", () => {
 		if (!visitActive) saveHistoryScroll();
@@ -73,6 +92,7 @@ const setup = () => {
 				const cacheKey = window.swup.resolveUrl(visit.to.url);
 				scrollPlugin.cachedScrollPositions[cacheKey] = history.state.folumioScroll;
 			}
+			trimScrollCache(visit.to.url);
 		},
 	);
 	function finishVisit() {
