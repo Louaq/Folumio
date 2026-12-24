@@ -1,5 +1,5 @@
 import "@/utils/page-scrollbar-init";
-import { updateHomeBannerDescription, usesBannerHitokoto } from "@/utils/home-banner-description";
+import { updateHomeBannerDescription, usesBannerHitokoto } from "@/utils/yiyan";
 import { isHomePage } from "@/utils/navigation";
 import { getPaginationPageUrl } from "@/utils/pagination";
 import { initPageFeatures } from "@/utils/page-features-init";
@@ -53,7 +53,6 @@ const setup = () => {
 	history.scrollRestoration = "manual";
 	const scrollPlugin = window.swup.findPlugin("SwupScrollPlugin");
 	scrollPlugin.options.animateScroll.betweenPages = false;
-	sessionStorage.removeItem("folumio:history-scroll");
 	let scrollStarted = false;
 	let visitActive = false;
 	let finishTimer: number | undefined;

@@ -11,7 +11,7 @@ export function open(target: HTMLImageElement) {
     dialog.className = "image-lightbox";
     dialog.setAttribute("aria-label", "图片预览");
     const image = document.createElement("img");
-    image.src = target.dataset.zoomSrc || target.currentSrc || target.src;
+    image.src = target.currentSrc || target.src;
     image.alt = target.alt;
     image.draggable = false;
 

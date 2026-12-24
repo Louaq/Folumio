@@ -33,7 +33,7 @@ export async function initPageFeatures(): Promise<void> {
 				if (post.isConnected) return initVideoEmbeds(post);
 			});
 		}
-		const { initPostPage } = await import("./post/index");
-		if (post.isConnected) initPostPage(post);
+		const { initPostRendering } = await import("./post/rendering");
+		if (post.isConnected) initPostRendering(post);
 	}
 }

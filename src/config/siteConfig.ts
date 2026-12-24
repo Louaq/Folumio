@@ -36,7 +36,7 @@ export const siteConfig: SiteConfig = {
 		// 支持 16 进制或 RGB，如 "#43bc85"、"rgb(67, 188, 133)"
 		color: "#4fb185",
 		showModeSwitch: true,
-		defaultMode: "light",
+		defaultMode: "system",
 	},
 
 	favicon: [
