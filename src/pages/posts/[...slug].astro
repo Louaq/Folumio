@@ -83,6 +83,8 @@ const jsonLd = {
   setOGTypeArticle={true}
   postSlug={getResolvedPostPath(entry.id, entry.data)}
   postHeadings={headings}
+  cover={entry.data.image}
+  coverBasePath={getFileDirFromPath(entry.filePath || "")}
 >
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

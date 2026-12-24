@@ -15,6 +15,8 @@ interface Props {
 	setOGTypeArticle?: boolean;
 	postSlug?: string;
 	postHeadings?: MarkdownHeading[];
+	cover?: string;
+	coverBasePath?: string;
 }
 
 const {
@@ -24,6 +26,8 @@ const {
 	setOGTypeArticle,
 	postSlug,
 	postHeadings,
+	cover,
+	coverBasePath,
 } = Astro.props;
 
 const isPostPageCheck = postSlug !== undefined;
@@ -83,7 +87,16 @@ const bannerMetadata = await Astro.slots.render("banner-metadata");
         <div id="main-grid" class={`w-full left-0 right-0 grid grid-cols-1 grid-rows-[auto_1fr_auto] mx-auto gap-4 px-2 md:px-4 ${!showSidebarOnMobile ? 'mobile-no-sidebar' : ''} ${isPostPageCheck ? 'onload-animation' : ''}`}
         >
             <div id="home-banner-wrapper" hidden={!showBanner} class:list={["min-w-0 lg:col-start-2 lg:row-start-1", showBanner && "transition-swup-fade transition-main"]}>
-                {showBanner && <HomeBanner title={title} description={description} metadata={bannerMetadata} isPost={isPostPageCheck} />}
+                {showBanner && (
+                    <HomeBanner
+                        title={title}
+                        description={description}
+                        metadata={bannerMetadata}
+                        isPost={isPostPageCheck}
+                        cover={cover}
+                        coverBasePath={coverBasePath}
+                    />
+                )}
             </div>
             <div id="left-sidebar-wrapper" class="contents">
                 <LeftSideBar

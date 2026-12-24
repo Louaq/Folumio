@@ -1,5 +1,6 @@
 ---
 // Adapted from LyraVoid/Shirone BannerStage.astro (MIT).
+import CoverImage from "@/components/common/CoverImage.astro";
 import { siteConfig } from "@/config";
 import { usesBannerHitokoto } from "@/utils/home-banner-description";
 import { isHomePage } from "@/utils/navigation";
@@ -8,13 +9,16 @@ interface Props {
 	description?: string;
 	metadata?: string;
 	isPost?: boolean;
+	cover?: string;
+	coverBasePath?: string;
 }
-const { title, description, metadata, isPost } = Astro.props;
+const { title, description, metadata, isPost, cover, coverBasePath } = Astro.props;
 const pathname = Astro.url.pathname;
 const bannerDescription = isHomePage(pathname) ? siteConfig.subtitle : description || siteConfig.subtitle;
 ---
-<section class="banner-stage" aria-label={title || siteConfig.title}>
+<section class:list={["banner-stage", { "banner-stage--covered": cover }]} aria-label={title || siteConfig.title}>
   <div class="banner-stage__copy">
+    {cover && <CoverImage src={cover} basePath={coverBasePath} class="banner-stage__cover" />}
     <h1 class="banner-stage__title" id={isPost ? "post-title" : undefined}>
       {title || siteConfig.title}
     </h1>
