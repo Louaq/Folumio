@@ -17,16 +17,16 @@
 在线预览：<a href="https://louaq.io" target="_blank" rel="noopener noreferrer">https://louaq.io</a>
 
 **首页**
-
-![首页](https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/M78E/1690X901/Snipaste_2026-12-22_13-04-55.png/webp)
+![首页](https://ss1.tupinayun.cn/autoupload/pzwl0/20261224/lFGR/1709X928/Snipaste_2026-12-24_15-07-12.png/webp)
 
 **文章页**
-
-![文章页](https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/2h2X/1690X901/Snipaste_2026-12-22_13-05-00.png/webp)
+![文章页](https://ss1.tupinayun.cn/autoupload/pzwl0/20261224/MnRE/1709X928/Snipaste_2026-12-24_15-07-18.png/webp)
 
 **归档页**
+![归档页](https://ss1.tupinayun.cn/autoupload/pzwl0/20261224/rRdR/1709X928/Snipaste_2026-12-24_15-07-25.png/webp)
 
-![归档页](https://ss1.tupinayun.cn/autoupload/pzwl0/20261222/8YDt/1690X901/Snipaste_2026-12-22_13-05-06.png/webp)
+**观影页**
+![观影页](https://ss1.tupinayun.cn/autoupload/pzwl0/20261224/KAsd/1709X928/Snipaste_2026-12-24_15-07-37.png/webp)
 
 
 ## 特性
