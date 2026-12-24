@@ -1,67 +1,173 @@
-// Fancybox configuration and styling adapted from LyraVoid/Shirone (MIT).
-import { Fancybox, type FancyboxOptions } from "@fancyapps/ui";
+// Adapted from KazariEX/bikariya (MIT), with blog-v3's 80% viewport sizing.
+// See LICENSES/bikariya.md.
+import "@/styles/image-lightbox.css";
 
-/**
- * Adapted from https://github.com/LyraVoid/Shirone (MIT).
- * Copyright and license: src/vendor/shirone/LICENSE
- *
- * Fancybox 配置模块
- * 提供图片灯箱的选择器和默认选项
- */
+type Frame = { left: number; top: number; width: number; height: number };
+type Point = { x: number; y: number };
 
-// Fancybox 配置类型
-type FancyboxConfig = Partial<FancyboxOptions>;
+let dismiss: (() => void) | undefined;
 
-// 默认 Fancybox 配置
-const getDefaultFancyboxConfig = (): FancyboxConfig => ({
-	Carousel: {
-		infinite: true,
-		Lazyload: { preload: 3 },
-		Thumbs: { showOnStart: false },
-		Toolbar: {
-			display: {
-				left: ["counter"],
-				middle: [
-					//"zoomIn",
-					//"zoomOut",
-					//"toggle1to1",
-					//"rotateCCW",
-					//"rotateCW",
-					//"flipX",
-					//"flipY",
-					//"reset",
-				],
-				//right: ["autoplay", "fullscreen", "close"],
-				right: ["fullscreen", "autoplay", "close"],
-			},
-		},
-		Zoomable: {
-			Panzoom: { maxScale: 3, minScale: 1 },
-		},
-	},
-	dragToClose: true,
-	keyboard: {
-		Escape: "close",
-		Delete: "close",
-		Backspace: "close",
-		PageUp: "next",
-		PageDown: "prev",
-		ArrowUp: "next",
-		ArrowDown: "prev",
-		ArrowRight: "next",
-		ArrowLeft: "prev",
-	},
-});
+export function open(target: HTMLImageElement) {
+    close();
+    const dialog = document.createElement("dialog");
+    dialog.className = "image-lightbox";
+    dialog.setAttribute("aria-label", "图片预览");
+    const image = document.createElement("img");
+    image.src = target.dataset.zoomSrc || target.currentSrc || target.src;
+    image.alt = target.alt;
+    image.draggable = false;
 
-export function open(images: { src: string; thumbSrc: string; thumbEl: HTMLImageElement; alt: string }[], startIndex: number) {
-    const config = getDefaultFancyboxConfig();
-    Fancybox.show(images, {
-        ...config,
-        startIndex,
-        Carousel: { ...config.Carousel, transition: "slide" },
+    const tooltip = document.createElement("div");
+    tooltip.className = "image-lightbox-tooltip";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", "关闭图片预览");
+    button.textContent = "×";
+    tooltip.append(button);
+    dialog.append(image, tooltip);
+    document.body.append(dialog);
+    dialog.showModal();
+
+    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250;
+    const ratio = target.naturalWidth / target.naturalHeight;
+    const fit = (cover = false): Frame => {
+        const width = innerWidth * 0.8;
+        const height = innerHeight * 0.8;
+        const scale = (cover ? Math.max : Math.min)(width / ratio, height);
+        return {
+            width: scale * ratio,
+            height: scale,
+            left: (innerWidth - scale * ratio) / 2,
+            top: (innerHeight - scale) / 2,
+        };
+    };
+    const keyframe = (frame: Frame): Keyframe => ({
+        left: `${frame.left}px`, top: `${frame.top}px`,
+        width: `${frame.width}px`, height: `${frame.height}px`,
     });
+    const fullImage = "inset(0px round 0px)";
+    const original = (): Keyframe => {
+        const rect = target.getBoundingClientRect();
+        const { objectFit, borderRadius } = getComputedStyle(target);
+        if (objectFit !== "cover" && objectFit !== "contain") {
+            return { ...keyframe(rect), clipPath: `inset(0px round ${borderRadius})` };
+        }
+
+        const height = objectFit === "cover"
+            ? Math.max(rect.height, rect.width / ratio)
+            : Math.min(rect.height, rect.width / ratio);
+        const width = height * ratio;
+        const x = (width - rect.width) / 2;
+        const y = (height - rect.height) / 2;
+        return {
+            ...keyframe({ left: rect.left - x, top: rect.top - y, width, height }),
+            clipPath: `inset(${Math.max(0, y)}px ${Math.max(0, x)}px round ${borderRadius})`,
+        };
+    };
+    const currentKeyframe = (): Keyframe => ({
+        ...keyframe(image.getBoundingClientRect()),
+        clipPath: getComputedStyle(image).clipPath,
+    });
+    let animation: Animation;
+    const move = (frame: Frame, animate = false) => {
+        const from = currentKeyframe();
+        animation.cancel();
+        animation = image.animate([from, { ...keyframe(frame), clipPath: fullImage }], {
+            duration: animate ? duration : 0, easing: "ease", fill: "forwards",
+        });
+    };
+    animation = image.animate([original(), { ...keyframe(fit()), clipPath: fullImage }], {
+        duration, easing: "ease", fill: "forwards",
+    });
+
+    const pointers = new Map<number, Point>();
+    let start: Frame;
+    let center: Point;
+    let distance: number;
+    const gesture = () => {
+        const [first, second] = [...pointers.values()];
+        return second ? {
+            center: { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 },
+            distance: Math.hypot(first.x - second.x, first.y - second.y),
+        } : { center: first, distance: 0 };
+    };
+    const initialize = () => {
+        const { left, top, width, height } = image.getBoundingClientRect();
+        start = { left, top, width, height };
+        ({ center, distance } = gesture());
+    };
+    const zoom = (frame: Frame, point: Point, scale: number, animate = false) => {
+        const width = frame.width * scale;
+        const height = frame.height * scale;
+        if (scale > 1 && width > Math.max(innerWidth, target.width, target.naturalWidth)
+            && height > Math.max(innerHeight, target.height, target.naturalHeight)) return;
+        if (scale < 1 && width < Math.min(innerWidth, target.width, target.naturalWidth)
+            && height < Math.min(innerHeight, target.height, target.naturalHeight)) return;
+        move({
+            left: point.x - (point.x - frame.left) * scale,
+            top: point.y - (point.y - frame.top) * scale,
+            width, height,
+        }, animate);
+    };
+    image.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        image.setPointerCapture(event.pointerId);
+        pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        initialize();
+    });
+    image.addEventListener("pointermove", (event) => {
+        if (!pointers.has(event.pointerId)) return;
+        pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        const current = gesture();
+        zoom({ ...start, left: start.left + current.center.x - center.x, top: start.top + current.center.y - center.y },
+            current.center, distance ? current.distance / distance : 1);
+    });
+    const release = (event: PointerEvent) => {
+        pointers.delete(event.pointerId);
+        if (pointers.size) initialize();
+    };
+    image.addEventListener("pointerup", release);
+    image.addEventListener("pointercancel", release);
+    image.addEventListener("wheel", (event) => {
+        event.preventDefault();
+        if (pointers.size) return;
+        const scale = 1 + Math.abs(event.deltaY) / (event.ctrlKey ? 20 : 200);
+        zoom(image.getBoundingClientRect(), { x: event.clientX, y: event.clientY }, event.deltaY > 0 ? 1 / scale : scale, true);
+    }, { passive: false });
+    image.addEventListener("dblclick", (event) => {
+        const rect = image.getBoundingClientRect();
+        const cover = fit(true);
+        if (rect.width < cover.width - 1) {
+            const scale = cover.width / rect.width;
+            move({ ...cover,
+                left: cover.width > innerWidth * 0.8 ? event.clientX - (event.clientX - rect.left) * scale : cover.left,
+                top: cover.height > innerHeight * 0.8 ? event.clientY - (event.clientY - rect.top) * scale : cover.top,
+            }, true);
+        } else move(fit(), true);
+    });
+
+    const cleanup = () => {
+        dialog.close();
+        dialog.remove();
+        dismiss = undefined;
+    };
+    dismiss = cleanup;
+    const hide = () => {
+        if (dialog.classList.contains("is-closing")) return;
+        const from = currentKeyframe();
+        animation.cancel();
+        dialog.classList.add("is-closing");
+        pointers.clear();
+        animation = image.animate([from, original()], {
+            duration, easing: "ease", fill: "forwards",
+        });
+        animation.onfinish = () => { if (dialog.isConnected) cleanup(); };
+    };
+    button.addEventListener("click", hide);
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) hide(); });
+    dialog.addEventListener("cancel", (event) => { event.preventDefault(); hide(); });
 }
 
 export function close() {
-    Fancybox.close();
+    dismiss?.();
 }

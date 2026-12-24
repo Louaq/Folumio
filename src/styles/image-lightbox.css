@@ -1,0 +1,84 @@
+.image-lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+}
+
+.image-lightbox::backdrop {
+    background-color: #0003;
+    backdrop-filter: blur(4px);
+    transition: opacity 250ms ease;
+}
+
+.image-lightbox > img {
+    position: fixed;
+    max-width: none;
+    max-height: none;
+    object-fit: fill;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+}
+
+.image-lightbox > img:active {
+    cursor: grabbing;
+}
+
+.image-lightbox-tooltip {
+    position: fixed;
+    top: max(1rem, env(safe-area-inset-top));
+    right: max(1rem, env(safe-area-inset-right));
+    display: flex;
+    align-items: center;
+    color: var(--deep-text);
+    transition: opacity 250ms ease;
+}
+
+.image-lightbox-tooltip button {
+    align-self: stretch;
+    padding: 0.25em 0.65em;
+    border: 0;
+    background: transparent;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.image-lightbox-tooltip button:focus {
+    outline: none;
+}
+
+.image-lightbox.is-closing > img {
+    pointer-events: none;
+}
+
+.image-lightbox.is-closing::backdrop,
+.image-lightbox.is-closing .image-lightbox-tooltip {
+    opacity: 0;
+    pointer-events: none;
+}
+
+@starting-style {
+    .image-lightbox[open]::backdrop,
+    .image-lightbox[open] .image-lightbox-tooltip {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .image-lightbox::backdrop,
+    .image-lightbox-tooltip {
+        transition: none;
+    }
+}
+
+html:has(.image-lightbox[open]) {
+    overflow: hidden;
+}

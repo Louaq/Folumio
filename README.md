@@ -35,7 +35,7 @@
 - 📝 Markdown / MDX，KaTeX 数学公式、Expressive Code 代码高亮（可折叠、带标题栏工具条）
 - 💡 GitHub 风格提示块（`> [!NOTE]` 等）
 - 🧩 自定义指令：GitHub 仓库卡片、PDF 内嵌预览、视频播放（见下文）
-- 🖼️ 带 alt 的图片自动生成图注，点击放大（Fancybox）
+- 🖼️ 点击图片原位放大，支持缩放、拖动
 - 🔗 外链自动新窗口打开，标题自动生成锚点
 - ⏱️ 字数统计、文章过期提醒
 
@@ -253,4 +253,4 @@ items: [
 
 ## 许可证
 
-[MIT](LICENSE)。astro-koharu 衍生代码的来源和 AGPL-3.0 许可证见 [署名说明](LICENSES/astro-koharu.md)。
+[MIT](LICENSE)。astro-koharu 衍生代码的来源和 AGPL-3.0 许可证见 [astro-koharu](LICENSES/astro-koharu.md)。图片预览 bikariya [Bikariya](./LICENSES/bikariya.md)

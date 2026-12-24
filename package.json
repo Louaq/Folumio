@@ -24,7 +24,6 @@
     "@astrojs/rss": "^4.0.20",
     "@astrojs/svelte": "^9.1.7",
     "@expressive-code/plugin-line-numbers": "^0.44.4",
-    "@fancyapps/ui": "6.1.15",
     "@floating-ui/react": "^0.27.16",
     "@iconify-json/fa6-brands": "^1.2.6",
     "@iconify-json/line-md": "^1.2.16",

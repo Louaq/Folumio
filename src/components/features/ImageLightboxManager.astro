@@ -1,5 +1,5 @@
 ---
-// 全局监听图片点击，按需加载 Shirone 的 Fancybox 预览；兼容 Swup 页面切换。
+// 全局监听图片点击，按需加载预览，兼容 Swup 页面切换。
 ---
 
 <script>
@@ -10,27 +10,13 @@
 
   document.addEventListener("click", async (event) => {
     const target = event.target;
-    if (!(target instanceof HTMLImageElement) || !target.matches(selector)) return;
+    if (!(target instanceof HTMLImageElement) || !target.matches(selector) || !target.naturalWidth) return;
     event.preventDefault();
     const token = ++visit;
-    const group = target.closest(".essay-images") ?? document;
-    const elements = Array.from(group.querySelectorAll<HTMLImageElement>(selector));
-    const images = elements.map(
-      (image) => {
-        const anchor = image.closest<HTMLAnchorElement>("a[data-fancybox]");
-        return {
-          src: image.dataset.zoomSrc || anchor?.dataset.src || anchor?.href || image.currentSrc || image.src,
-          thumbSrc: image.currentSrc || image.src,
-          thumbEl: image,
-          alt: image.alt,
-        };
-      },
-    );
-    const currentIndex = elements.indexOf(target);
     loading ??= import("@/utils/image-lightbox");
     viewer = await loading;
     if (token !== visit) return;
-    viewer.open(images, currentIndex);
+    viewer.open(target);
   }, { capture: true });
 
   document.addEventListener("swup:visit:start", () => {

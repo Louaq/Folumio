@@ -152,6 +152,15 @@
 
 .custom-md img {
   border-radius: 8px;
+  cursor: zoom-in;
+}
+
+.custom-md img.markdown-img--loading {
+  filter: blur(20px);
+}
+
+.custom-md img.markdown-img {
+  transition: filter 0.3s ease-out;
 }
 
 .custom-md .image-grid img {
