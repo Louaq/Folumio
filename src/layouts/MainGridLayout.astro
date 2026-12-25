@@ -2,7 +2,7 @@
 import Footer from "@components/layout/Footer.astro";
 import LeftSideBar from "@components/layout/LeftSideBar.astro";
 import Navbar from "@components/layout/Navbar.astro";
-import HomeBanner from "@components/layout/HomeBanner.astro";
+import HeaderYiyan from "@components/layout/HeaderYiyan.astro";
 import type { MarkdownHeading } from "astro";
 import { showSidebarOnMobile } from "@/utils/widget-manager";
 import { isHomePage } from "@/utils/navigation";
@@ -88,7 +88,7 @@ const bannerMetadata = await Astro.slots.render("banner-metadata");
         >
             <div id="home-banner-wrapper" hidden={!showBanner} class:list={["min-w-0 lg:col-start-2 lg:row-start-1", showBanner && "transition-swup-fade transition-main"]}>
                 {showBanner && (
-                    <HomeBanner
+                    <HeaderYiyan
                         title={title}
                         description={description}
                         metadata={bannerMetadata}
