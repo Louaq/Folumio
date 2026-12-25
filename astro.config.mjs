@@ -116,6 +116,7 @@ export default defineConfig({
 			},
 			updateBodyClass: false,
 			globalInstance: true,
+			loadOnIdle: false,
 			reloadScripts: false,
 			// @swup/astro 仅合并 data-no-swup 与其「ignore」选项到 ignoreVisit，单独的 ignoreVisit 配置不会生效
 			ignore: (url) => {
