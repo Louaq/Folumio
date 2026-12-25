@@ -49,7 +49,17 @@ const bannerMetadata = await Astro.slots.render("banner-metadata");
           const blockCount = blocks.findLastIndex((block) => block.getClientRects().length && block.getBoundingClientRect().top < innerHeight) + 1;
           const comments = document.getElementById("tcomment");
           const commentHeight = comments && comments.getBoundingClientRect().top < innerHeight ? comments.offsetHeight : 0;
-          sessionStorage.setItem(scrollKey, JSON.stringify({ url: location.href, top: scrollY, blockCount, commentHeight }));
+          const article = document.querySelector("#post-container article .custom-md");
+          let anchor;
+          if (article && article.getBoundingClientRect().bottom > 32) {
+            const contentBlocks = Array.from(article.querySelectorAll(":scope > :not(section), section > :not(section)"));
+            const index = contentBlocks.findLastIndex((block) => block.getClientRects().length && block.getBoundingClientRect().top <= 32);
+            if (index >= 0) {
+              const element = contentBlocks[index];
+              anchor = { index, tag: element.tagName, id: element.id, offset: element.getBoundingClientRect().top };
+            }
+          }
+          sessionStorage.setItem(scrollKey, JSON.stringify({ url: location.href, top: scrollY, blockCount, commentHeight, anchor }));
         });
         history.scrollRestoration = "auto";
         if (performance.getEntriesByType("navigation")[0].type === "reload") {
@@ -61,6 +71,7 @@ const bannerMetadata = await Astro.slots.render("banner-metadata");
             root.dataset.reloadScroll = String(saved.top);
             if (saved.blockCount !== undefined) root.dataset.reloadBlockCount = String(saved.blockCount);
             if (saved.commentHeight) root.dataset.reloadCommentHeight = String(saved.commentHeight);
+            if (saved.anchor) root.dataset.reloadAnchor = JSON.stringify(saved.anchor);
             root.classList.add("is-restoring-scroll");
           }
         }
@@ -133,17 +144,50 @@ const bannerMetadata = await Astro.slots.render("banner-metadata");
             ? blocks.filter((block) => block.getBoundingClientRect().top + scrollY < top + innerHeight)
             : blocks.slice(0, Number(root.dataset.reloadBlockCount));
           for (const block of preceding) block.style.contentVisibility = "visible";
-          window.scrollTo({ top, behavior: "instant" });
-          const restoredTop = scrollY;
           const content = document.getElementById("swup-container");
+          const grid = document.getElementById("main-grid");
+          const article = content.querySelector("#post-container article .custom-md");
+          const savedAnchor = JSON.parse(root.dataset.reloadAnchor || "null");
+          const anchor = savedAnchor?.id
+            ? article?.querySelector(`#${CSS.escape(savedAnchor.id)}`)
+            : article?.querySelectorAll(":scope > :not(section), section > :not(section)")[savedAnchor?.index];
+          const restoreAnchor = anchor && anchor.tagName === savedAnchor.tag ? () => {
+            // The entry animation translates the grid without changing the reading position.
+            const transform = getComputedStyle(grid).transform;
+            const animationOffset = transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42;
+            const delta = anchor.getBoundingClientRect().top - animationOffset - savedAnchor.offset;
+            if (Math.abs(delta) >= 1) window.scrollTo({ top: scrollY + delta, behavior: "instant" });
+          } : null;
+          if (restoreAnchor) restoreAnchor();
+          else window.scrollTo({ top, behavior: "instant" });
+          const restoredTop = scrollY;
           delete root.dataset.reloadScroll;
           delete root.dataset.reloadBlockCount;
           delete root.dataset.reloadCommentHeight;
+          delete root.dataset.reloadAnchor;
           requestAnimationFrame(() => requestAnimationFrame(() => {
             for (const block of preceding) block.style.contentVisibility = "";
           }));
-          // 字体加载后仅补偿初次滚动被页面高度截断的情况，且不打断用户继续阅读。
-          if (restoredTop < top) {
+          if (restoreAnchor) {
+            // Keep the same block in view as images, fonts and deferred blocks settle.
+            const controller = new AbortController();
+            const observer = new ResizeObserver(restoreAnchor);
+            observer.observe(article);
+            observer.observe(grid);
+            const stop = () => {
+              observer.disconnect();
+              controller.abort();
+            };
+            const options = { signal: controller.signal, passive: true, capture: true };
+            for (const event of ["wheel", "pointerdown", "keydown", "pagehide"]) {
+              window.addEventListener(event, stop, options);
+            }
+            document.addEventListener("astro:before-swap", stop, options);
+            document.fonts.ready.then(() => {
+              if (!controller.signal.aborted) restoreAnchor();
+            });
+          } else if (restoredTop < top) {
+            // For positions outside the article, retain the existing pixel-based restore.
             document.fonts.ready.then(() => {
               if (content.isConnected && scrollY === restoredTop) {
                 window.scrollTo({ top, behavior: "instant" });
