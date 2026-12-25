@@ -89,6 +89,15 @@
   color: var(--tk-text);
 }
 
+/* 表情面板展开时允许它越过评论区底部，避免分类栏被裁切。 */
+@media (max-width: 767px) {
+  #swup-container:has(#post-comments .OwO-open),
+  #post-comments:has(.OwO-open) {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+}
+
 /* 自定义表单：无描边的圆角填充块，标签内嵌为弱化文字，聚焦时整块出现主题色描边 */
 .twikoo .tk-submit .tk-input {
   background-color: var(--btn-regular-bg);
@@ -145,7 +154,7 @@
 }
 
 /* 头像改圆形，与站点其它头像保持一致 */
-.twikoo .tk-avatar {
+#twikoo .tk-avatar {
   border-radius: 50%;
 }
 
@@ -159,11 +168,6 @@
   padding: 0.5rem 1.25rem;
 }
 
-/* 隐藏 Markdown 教程链接和预览按钮 */
-.twikoo .tk-submit .tk-submit-action-icon.__markdown,
-.twikoo .tk-submit .tk-preview {
-  display: none;
-}
 
 /* 排序下拉：沿用主题色 hover / focus 边框 */
 .twikoo .tk-sort-select:hover {
