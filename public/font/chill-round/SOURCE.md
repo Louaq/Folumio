@@ -1,28 +1,15 @@
-Fonts: ChillRoundF Regular and Bold
+# Folumio Round
 
-Original: https://github.com/Warren2060/ChillRound
+Derived from the Regular and Bold TrueType fonts in the [ChillRoundF v3.200 release](https://github.com/Warren2060/ChillRound/releases/tag/v3.200).
+The original copyright and SIL Open Font License 1.1 are retained in [LICENSE](LICENSE).
 
-Web font subsets: https://github.com/cosZone/astro-koharu/tree/329ce55513a8057708c93c11c5b8c096680ad83c/public/fonts
+The WOFF2 subsets are generated offline from the original TTFs. FontTools 4.58.5
+renames the internal family, full, unique and PostScript names before
+cn-font-split 8.0.0 splits each weight with its default character grouping.
+Both weights use the family `Folumio Round`. The subset filenames use
+`[hash:16].[ext]`, and `result.css` uses relative paths to `subsets/400/` and
+`subsets/700/`, with `unicode-range` and `font-display: swap`.
 
-License: SIL Open Font License 1.1 (see LICENSE).
-
-The stylesheets are combined into result.css, with relative URLs adjusted and the Bold face mapped to the same CSS family at weight 700. Font binaries are unchanged.
-
-Production builds run `scripts/build-font-subsets.py` after Astro renders the site.
-Install its build dependencies with `python -m pip install -r scripts/font-requirements.txt`
-before running `pnpm build` (Python 3.12 is used in CI).
-
-The original fonts in this directory remain the input for development and rebuilding.
-Python merges the bundled WOFF2 files into temporary TTF inputs and renames them.
-`scripts/split-fonts.js` uses `cn-font-split@7.4.3` to split those inputs and generate
-CSS using its WASM implementation. The WASM library is downloaded by the project's
-postinstall script, which requires access to the upstream GitHub releases. Temporary
-TTF files are removed afterwards.
-
-The generated stylesheet replaces `dist/font/chill-round/result.css`; WOFF2 files
-live in `dist/font/chill-round/subsets/400` and `subsets/700`, with content hashes
-in their filenames. Both weights use the CSS family "寒蝉全圆体". Splitting uses
-cn-font-split's default grouping and preserves the original character coverage,
-with `unicode-range` declarations and `font-display: swap`; none are preloaded.
-Derived fonts use the internal name "Folumio Round" to respect the original font's
-reserved names. The original copyright and license are retained.
+Astro serves these same files in development and copies them from `public` for
+deployment. To update the font, regenerate both weights and replace the WOFF2
+subsets and `result.css` together.

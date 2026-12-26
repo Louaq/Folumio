@@ -24,15 +24,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prod=false
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      # Python 负责合并源字体，切片由 cn-font-split 完成
-      - name: Install font merge dependencies
-        run: python -m pip install -r scripts/font-requirements.txt
-
-      - name: Build site and font subsets
+      - name: Build site
         run: pnpm build
         env:
           MEILISEARCH_ADMIN_KEY: ${{ secrets.MEILISEARCH_ADMIN_KEY }}

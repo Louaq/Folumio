@@ -4,8 +4,6 @@ overrides:
   'rollup-plugin-terser@7.0.2>serialize-javascript': 7.1.4
  
 allowBuilds:
-  cn-font-split: false
   esbuild: true
-  koffi: false
   protobufjs: true
 

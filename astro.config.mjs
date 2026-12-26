@@ -89,7 +89,7 @@ export default defineConfig({
 	site: siteConfig.site_url,
 
 	trailingSlash: "always",
-	// 代码字体通过 Astro Font API 自托管 + 子集化；正文字体（CJK）保留 CDN，见 FontSetup.astro
+	// Astro Font API 处理代码字体，正文字体使用 public 中的预生成切片。
 	fonts: fontConfig.enable
 		? [
 				{

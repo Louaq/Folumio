@@ -52,7 +52,7 @@
 **性能**
 - ⚡ Swup 页面过渡；KaTeX、评论、PDF / 视频播放器等按需懒加载
 - 🖼️ 本地封面由 Astro 生成响应式 AVIF / WebP，远程封面直接加载
-- 🔤 正文中文字体使用 [cn-font-split](https://github.com/KonghaYao/cn-font-split) 生成切片，按 unicode-range 加载
+- 🔤 正文中文字体使用离线生成的本地切片，按 unicode-range 加载。字体来源见 [SOURCE.md](public/font/chill-round/SOURCE.md)
 
 ## 技术栈
 

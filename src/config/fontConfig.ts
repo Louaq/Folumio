@@ -3,7 +3,7 @@ export const fontConfig = {
 	// 是否预加载代码字体（正文字体已切片，整包预加载无意义，见 body）
 	preload: false,
 	body: {
-		family: "寒蝉全圆体",
+		family: "Folumio Round",
 		css: "/font/chill-round/result.css",
 	},
 
