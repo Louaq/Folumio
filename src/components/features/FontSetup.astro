@@ -33,8 +33,21 @@ const codeCssVariable = fontConfig.code
 	<Font cssVariable={codeCssVariable} preload={fontConfig.preload ?? true} />
 )}
 
-{/* Regular / Bold 切片共用字体族，浏览器按字重和页面用字加载。 */}
-{fontConfig.enable && body.css && <link rel="stylesheet" href={body.css} />}
+{/* Regular / Bold 切片共用字体族，异步加载样式表避免阻塞 FCP，浏览器按字重和页面用字加载。 */}
+{fontConfig.enable && body.css && (
+	<>
+		<link
+			id="body-font-css"
+			rel="stylesheet"
+			href={body.css}
+			media="print"
+			onload="this.media='all'"
+		/>
+		<noscript>
+			<link rel="stylesheet" href={body.css} />
+		</noscript>
+	</>
+)}
 
 {
 	/*

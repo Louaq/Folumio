@@ -1,6 +1,5 @@
 ---
 import "@/styles/toc.css";
-import { Icon } from "astro-icon/components";
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
@@ -20,63 +19,13 @@ const { class: className, style, headings = [] } = Astro.props;
 
 <aside class:list={["koharu-toc-wrap koharu-toc", className]} style={style} aria-label={title} data-no-swup>
   <WidgetLayout name={title} id="post-toc" class="block">
-    <div slot="title-icon" class="toc-actions">
-      <a href="#post-comments" class="toc-comment-link" title={i18n(I18nKey.commentSection)} aria-label={i18n(I18nKey.commentSection)}>
-        <Icon name="lucide:message-circle" aria-hidden="true" />
-      </a>
-    </div>
     <KoharuPostTOC client:load headings={headings} />
   </WidgetLayout>
 </aside>
 
-<script>
-  import { lockHeadingTo } from "@/utils/post/heading-scroll-lock";
-  import { getScrollBehavior } from "@/utils/post/motion-level";
-
-  document.addEventListener("click", (event) => {
-    const link = (event.target as Element).closest<HTMLAnchorElement>(".koharu-toc .toc-actions a");
-    if (!link) return;
-
-    const target = document.getElementById(link.hash.slice(1));
-    if (!target) return;
-
-    event.preventDefault();
-    lockHeadingTo(target);
-    const top = window.scrollY + target.getBoundingClientRect().top;
-    window.scrollTo({ top, behavior: getScrollBehavior() });
-  });
-</script>
-
 <style>
 .koharu-toc :global(.text-muted-foreground) {
   color: var(--content-meta);
-}
-
-.toc-actions {
-  display: flex;
-  align-items: center;
-  gap: .25rem;
-}
-
-.toc-actions a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.35rem;
-  height: 1.35rem;
-  border-radius: 5px;
-  color: var(--content-meta);
-  font-size: .9rem;
-}
-
-.toc-actions a:hover,
-.toc-actions a:focus-visible {
-  color: var(--primary);
-  background: var(--btn-regular-bg);
-}
-
-:global(body:not(:has(#post-comments))) .toc-comment-link {
-  display: none;
 }
 
 .koharu-toc :global(.toc-container) {

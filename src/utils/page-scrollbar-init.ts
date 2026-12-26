@@ -13,28 +13,56 @@ rail.appendChild(thumb);
 document.body.appendChild(rail);
 
 let hideTimer: ReturnType<typeof setTimeout>;
+let frame = 0;
+let scrolling = false;
+let viewportHeight = 0;
 let scrollRange = 0;
 let thumbHeight = 0;
+let trackRange = 0;
+let lastPercent = -1;
 
-function updateScrollbar(): void {
-	const height = root.clientHeight;
-	scrollRange = root.scrollHeight - height;
+function updateThumb(): void {
+	if (scrollRange <= 0) return;
+	const progress = Math.min(1, Math.max(0, window.scrollY / scrollRange));
+	thumb.style.transform = `translateY(${progress * trackRange}px)`;
+	const percent = Math.round(progress * 100);
+	if (percent !== lastPercent) {
+		lastPercent = percent;
+		rail.setAttribute("aria-valuenow", String(percent));
+	}
+}
+
+function updateMetrics(): void {
+	viewportHeight = root.clientHeight;
+	const scrollHeight = root.scrollHeight;
+	scrollRange = scrollHeight - viewportHeight;
 	rail.hidden = scrollRange <= 0;
 	if (rail.hidden) return;
-	thumbHeight = Math.max(32, (height * height) / root.scrollHeight);
-	const progress = Math.min(1, Math.max(0, window.scrollY / scrollRange));
+	thumbHeight = Math.max(32, (viewportHeight * viewportHeight) / scrollHeight);
+	trackRange = viewportHeight - thumbHeight;
 	thumb.style.height = `${thumbHeight}px`;
-	thumb.style.transform = `translateY(${progress * (height - thumbHeight)}px)`;
-	rail.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+	updateThumb();
+}
+
+function scheduleThumb(): void {
+	if (frame) return;
+	frame = requestAnimationFrame(() => {
+		frame = 0;
+		updateThumb();
+	});
 }
 
 window.addEventListener(
 	"scroll",
 	() => {
-		updateScrollbar();
-		root.classList.add("is-page-scrolling");
+		scheduleThumb();
+		if (!scrolling) {
+			scrolling = true;
+			root.classList.add("is-page-scrolling");
+		}
 		clearTimeout(hideTimer);
 		hideTimer = setTimeout(() => {
+			scrolling = false;
 			root.classList.remove("is-page-scrolling");
 		}, 800);
 	},
@@ -54,7 +82,7 @@ rail.onpointerdown = (event) => {
 	const move = (clientY: number) => {
 		const progress = Math.min(
 			1,
-			Math.max(0, (clientY - offset) / (root.clientHeight - thumbHeight)),
+			Math.max(0, (clientY - offset) / trackRange),
 		);
 		window.scrollTo({ top: progress * scrollRange, behavior: "instant" });
 	};
@@ -71,8 +99,8 @@ rail.onkeydown = (event) => {
 	const targets: Record<string, number> = {
 		ArrowUp: window.scrollY - 40,
 		ArrowDown: window.scrollY + 40,
-		PageUp: window.scrollY - root.clientHeight,
-		PageDown: window.scrollY + root.clientHeight,
+		PageUp: window.scrollY - viewportHeight,
+		PageDown: window.scrollY + viewportHeight,
 		Home: 0,
 		End: scrollRange,
 	};
@@ -80,6 +108,6 @@ rail.onkeydown = (event) => {
 	event.preventDefault();
 	window.scrollTo({ top: targets[event.key], behavior: "instant" });
 };
-window.addEventListener("resize", updateScrollbar);
-new ResizeObserver(updateScrollbar).observe(document.body);
-updateScrollbar();
+window.addEventListener("resize", updateMetrics);
+new ResizeObserver(updateMetrics).observe(document.body);
+updateMetrics();

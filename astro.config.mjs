@@ -112,7 +112,7 @@ export default defineConfig({
 			updateHead: {
 				awaitAssets: true,
 				// Keep client-injected styles that are absent from fetched page HTML.
-				persistTags: "#katex-css, #twikoo-css, #twikoo-script, style[data-twikoo], style[data-vite-dev-id]",
+				persistTags: "#body-font-css, #katex-css, #twikoo-css, #twikoo-script, style[data-twikoo], style[data-vite-dev-id]",
 			},
 			updateBodyClass: false,
 			globalInstance: true,
@@ -134,7 +134,7 @@ export default defineConfig({
 				"fa6-brands": ["creative-commons"],
 				"line-md": ["document-delete-twotone"],
 				"lucide": [
-					"check", "copy", "eye", "map", "message-circle", "monitor", "moon", "panel-left", "pencil-line", "pilcrow", "rotate-ccw-clock", "rss", "sun", "tag",
+					"check", "copy", "eye", "map", "monitor", "moon", "panel-left", "pencil-line", "pilcrow", "rotate-ccw-clock", "rss", "sun", "tag",
 					...Object.values(categoryConfig).map(({ icon }) => icon.slice("lucide:".length)),
 				],
 				"ph": ["planet-duotone"],
