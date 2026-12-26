@@ -1,14 +1,10 @@
 <script lang="ts">
 import { navigateToPage } from "@utils/navigation";
-import { onDestroy, onMount, tick } from "svelte";
+import { onMount, tick } from "svelte";
 import { cubicInOut } from "svelte/easing";
 import { fade } from "svelte/transition";
 
-/**
- * 文案由 SearchLazy.astro 在服务端解析好后传进来，而不是在组件里 import
- * `@i18n/translation`：那个模块静态引用了全部 5 种语言（打包后 ~44KB），
- * 而本组件每页都会水合，等于让每个页面都白背这 44KB。
- */
+/** 搜索文案由 SearchLazy.astro 在服务端传入。 */
 export interface SearchLabels {
 	search: string;
 	searchLoading: string;
@@ -16,12 +12,10 @@ export interface SearchLabels {
 }
 
 interface Props {
-	/** 首次挂载时是否直接打开搜索弹窗（用于懒加载入口） */
-	initialOpen?: boolean;
 	labels: SearchLabels;
 }
 
-let { initialOpen = false, labels }: Props = $props();
+let { labels }: Props = $props();
 
 const MEILISEARCH_HOST =
 	import.meta.env.PUBLIC_MEILISEARCH_HOST || "https://search.louaq.com";
@@ -39,18 +33,14 @@ interface SearchHit {
 	category: string;
 }
 
-let initialized = $state(false);
-
 let isOpen = $state(false);
 let query = $state("");
 let results: SearchHit[] = $state([]);
 let isSearching = $state(false);
-let debounceTimer: NodeJS.Timeout;
 let activeIndex = $state(-1);
 let prevScrollLock: {
 	bodyPaddingRight: string;
 	htmlOverflow: string;
-	htmlPaddingRight: string;
 } | null = null;
 const hitsPerPage = 20;
 let page = $state(0);
@@ -72,7 +62,6 @@ function lockScroll() {
 	prevScrollLock = {
 		bodyPaddingRight: body.style.paddingRight,
 		htmlOverflow: html.style.overflow,
-		htmlPaddingRight: html.style.paddingRight,
 	};
 
 	// 先计算滚动条宽度（必须在 overflow hidden 之前）
@@ -102,7 +91,6 @@ function unlockScroll() {
 
 	body.style.paddingRight = prevScrollLock.bodyPaddingRight;
 	html.style.overflow = prevScrollLock.htmlOverflow;
-	html.style.paddingRight = prevScrollLock.htmlPaddingRight;
 	prevScrollLock = null;
 }
 
@@ -124,27 +112,27 @@ const openModal = async () => {
 	lockScroll();
 	await tick();
 	modalInputEl?.focus();
+};
+
+const closeModal = () => {
+	requestSeq++;
+	isOpen = false;
+};
+
+const resetResults = () => {
 	results = [];
 	activeIndex = -1;
+	lastScrolledIndex = -1;
 	page = 0;
 	nbHits = 0;
 	hasMore = false;
 	isLoadingMore = false;
-};
-
-const closeModal = () => {
-	isOpen = false;
 };
 
 const finishCloseModal = () => {
 	query = "";
-	results = [];
+	resetResults();
 	isSearching = false;
-	activeIndex = -1;
-	page = 0;
-	nbHits = 0;
-	hasMore = false;
-	isLoadingMore = false;
 	unlockScroll();
 };
 
@@ -232,59 +220,31 @@ const queryMeilisearch = async (
 	return { hits, total: data?.estimatedTotalHits ?? 0 };
 };
 
-const doSearch = async (keyword: string, opts?: { reset?: boolean }) => {
-	if (!initialized) return;
-
-	const trimmed = keyword.trim();
-	if (!trimmed) {
-		requestSeq++;
-		results = [];
-		activeIndex = -1;
-		isSearching = false;
-		page = 0;
-		nbHits = 0;
-		hasMore = false;
-		isLoadingMore = false;
-		return;
-	}
-
-	if (opts?.reset) {
-		page = 0;
-		results = [];
-		activeIndex = -1;
-		nbHits = 0;
-		hasMore = false;
-		isLoadingMore = false;
-	}
-
-	isSearching = true;
+const doSearch = async (keyword: string) => {
 	const currentReq = ++requestSeq;
+	resetResults();
+	isSearching = Boolean(keyword);
+	if (!keyword) return;
+
 	try {
-		const { hits, total } = await queryMeilisearch(trimmed, page);
+		const { hits, total } = await queryMeilisearch(keyword, 0);
 
 		// 如果期间发起了新的请求，丢弃旧结果
 		if (currentReq !== requestSeq) return;
 
 		nbHits = total;
-		hasMore = (page + 1) * hitsPerPage < nbHits;
+		hasMore = total > hitsPerPage;
 
 		results = hits;
 		activeIndex = results.length > 0 ? 0 : -1;
 	} catch (error) {
-		// 保持静默失败，避免刷屏；必要时可打开 console
-		console.error("Search error:", error);
-		results = [];
-		activeIndex = -1;
-		page = 0;
-		nbHits = 0;
-		hasMore = false;
+		if (currentReq === requestSeq) console.error("Search error:", error);
 	} finally {
 		if (currentReq === requestSeq) isSearching = false;
 	}
 };
 
 const loadMore = async () => {
-	if (!initialized) return;
 	const trimmed = query.trim();
 	if (!trimmed) return;
 	if (!hasMore || isLoadingMore) return;
@@ -353,16 +313,14 @@ const handleInputKeydown = (e: KeyboardEvent) => {
 
 // 输入防抖
 $effect(() => {
-	if (isOpen) {
-		// 读取 query 以建立依赖
-		const _q = query;
-		clearTimeout(debounceTimer);
-		if (!_q.trim()) {
-			void doSearch(_q, { reset: true });
-			return;
-		}
-		debounceTimer = setTimeout(() => void doSearch(_q, { reset: true }), 250);
+	if (!isOpen) return;
+	const keyword = query.trim();
+	if (!keyword) {
+		void doSearch("");
+		return;
 	}
+	const timer = setTimeout(() => void doSearch(keyword), 250);
+	return () => clearTimeout(timer);
 });
 
 // 键盘上下选择时，让高亮项随之滚动到可视区域
@@ -386,42 +344,19 @@ $effect(() => {
 
 // 放在依赖的函数与 $effect 之后注册，避免 Svelte 5 + Astro 岛水合时 lifecycle_outside_component
 onMount(() => {
-	let disposed = false;
-	let keydownHandler: ((e: KeyboardEvent) => void) | undefined;
-
-	void (async () => {
-		initialized = !!MEILISEARCH_HOST && !!MEILISEARCH_INDEX_NAME;
-
-		if (disposed) return;
-
-		const onKeydown = (e: KeyboardEvent) => {
-			if (e.key === "Escape" && isOpen) closeModal();
-			if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
-				e.preventDefault();
-				openModal();
-			}
-		};
-		keydownHandler = onKeydown;
-		document.addEventListener("keydown", onKeydown);
-
-		if (initialOpen) {
-			await tick();
-			if (disposed) return;
-			await openModal();
-		}
-	})();
-
-	return () => {
-		disposed = true;
-		if (keydownHandler) {
-			document.removeEventListener("keydown", keydownHandler);
+	const onKeydown = (event: KeyboardEvent) => {
+		if (event.key === "Escape" && isOpen) closeModal();
+		if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+			event.preventDefault();
+			void openModal();
 		}
 	};
-});
-
-onDestroy(() => clearTimeout(debounceTimer));
-onDestroy(() => {
-	unlockScroll();
+	document.addEventListener("keydown", onKeydown);
+	return () => {
+		requestSeq++;
+		document.removeEventListener("keydown", onKeydown);
+		unlockScroll();
+	};
 });
 </script>
 
@@ -449,7 +384,6 @@ onDestroy(() => {
 			transition:fade={{ duration: transitionDuration(), easing: cubicInOut }}
 			role="presentation"
 			onclick={(e) => { e.stopPropagation(); e.preventDefault(); closeModal(); }}
-			onmousedown={(e) => { e.stopPropagation(); e.preventDefault(); closeModal(); }}
 		></div>
 
 		<!-- 弹窗（portal 到 body，始终在视口顶层） -->
@@ -482,8 +416,6 @@ onDestroy(() => {
 		<div class="search-body">
 			{#if !query.trim()}
 				<div class="search-empty">输入关键字搜索文章</div>
-			{:else if !initialized}
-				<div class="search-empty">搜索服务未配置</div>
 			{:else if isSearching}
 				<div class="search-empty">{labels.searchLoading}</div>
 			{:else if results.length === 0}
@@ -511,7 +443,6 @@ onDestroy(() => {
 					{/each}
 				</div>
 
-				{#if query.trim()}
 				<div class="search-more">
 					<div class="search-more-meta">
 						已显示 {results.length}{nbHits ? ` / ${nbHits}` : ""}{nbHits ? " 条" : ""}
@@ -527,7 +458,6 @@ onDestroy(() => {
 						</button>
 					{/if}
 				</div>
-				{/if}
 			{/if}
 		</div>
 	</div>

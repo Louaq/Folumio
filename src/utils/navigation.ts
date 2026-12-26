@@ -1,11 +1,3 @@
-/**
- * 移除文件扩展名（.md, .mdx, .markdown）
- * 用于将 Astro v5 Content Layer API 的 id 转换为 URL 友好的 slug
- */
-function removeFileExtension(id: string): string {
-	return id.replace(/\.(md|mdx|markdown)$/i, "");
-}
-
 /** frontmatter 可能影响路径的字段 */
 type PostPathSource = {
 	slug?: string | null;
@@ -79,8 +71,7 @@ function joinUrl(...parts: string[]): string {
 }
 
 export function getPostUrlBySlug(slug: string): string {
-	const slugWithoutExt = removeFileExtension(slug);
-	return url(`/posts/${slugWithoutExt}/`);
+	return url(`/posts/${slug}/`);
 }
 
 export function getPostUrlForEntry(entry: {
@@ -104,7 +95,7 @@ export function url(path: string) {
 }
 
 export const isHomePage = (pathname: string): boolean => {
-	const baseUrl = import.meta.env.BASE_URL || "/";
+	const baseUrl = import.meta.env.BASE_URL;
 	const baseUrlNoSlash = baseUrl.endsWith("/") ? baseUrl.slice(0, -1) : baseUrl;
 
 	if (pathname === baseUrl) return true;
@@ -117,34 +108,9 @@ export const isHomePage = (pathname: string): boolean => {
 };
 
 export function navigateToPage(url: string): void {
-	if (!url || typeof url !== "string") {
-		return;
+	if (window.swup) {
+		void window.swup.navigate(url);
+	} else {
+		window.location.href = url;
 	}
-
-	if (
-		url.startsWith("http://") ||
-		url.startsWith("https://") ||
-		url.startsWith("//")
-	) {
-		window.open(url, "_blank");
-		return;
-	}
-
-	if (url.startsWith("#")) {
-		const element = document.getElementById(url.slice(1));
-		if (element) {
-			element.scrollIntoView({ behavior: "smooth" });
-		}
-		return;
-	}
-
-	if (typeof window !== "undefined" && window.swup) {
-		try {
-			window.swup.navigate(url);
-			return;
-		} catch {
-			// Swup 导航失败时使用浏览器导航。
-		}
-	}
-	window.location.href = url;
 }

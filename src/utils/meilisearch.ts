@@ -5,56 +5,6 @@ function normalizeHost(host: string) {
 	return host.replace(/\/$/, "");
 }
 
-async function waitForTask(options: {
-	host: string;
-	adminKey: string;
-	taskUid: string | number;
-	timeoutMs?: number;
-}) {
-	const { host, adminKey, taskUid } = options;
-	const timeoutMs = options.timeoutMs ?? 60_000;
-	const start = Date.now();
-
-	const formatTaskError = (data: any) => {
-		// Meilisearch 的失败任务有时会把 error 返回为对象
-		if (!data) return "unknown error";
-		const err = data.error ?? data;
-		if (typeof err === "string") return err;
-		if (typeof err === "object") {
-			if (typeof err.message === "string") return err.message;
-			// 兜底：完整序列化，避免 [object Object]
-			try {
-				return JSON.stringify(err);
-			} catch {
-				return String(err);
-			}
-		}
-		return String(err);
-	};
-
-	while (Date.now() - start < timeoutMs) {
-		const res = await fetch(`${host}/tasks/${taskUid}`, {
-			headers: {
-				Authorization: `Bearer ${adminKey}`,
-			},
-		});
-		const data = await res.json().catch(() => ({}));
-		const status = data?.status;
-
-		if (status === "succeeded") return data;
-		if (status === "failed") {
-			throw new Error(
-				`Meilisearch task failed (uid=${taskUid}): ${formatTaskError(data)}`,
-			);
-		}
-
-		// enqueued | processing
-		await new Promise((r) => setTimeout(r, 1000));
-	}
-
-	throw new Error(`Timed out waiting Meilisearch task: ${taskUid}`);
-}
-
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -102,49 +52,36 @@ async function meiliRequest(options: {
 	return res;
 }
 
-type MeiliLogger = {
-	warn: (msg: string) => void;
-};
-
-async function meiliRequestJson(options: Parameters<typeof meiliRequest>[0]) {
-	const res = await meiliRequest(options);
-	const json = await res.json().catch(() => ({}));
-	return { res, json };
-}
-
-async function addDocumentsWithFallback(options: {
+async function waitForTask(options: {
 	host: string;
-	indexUid: string;
 	adminKey: string;
-	documents: unknown[];
-	logger: MeiliLogger;
+	taskUid: number;
+	timeoutMs: number;
+	logger: { warn: (message: string) => void };
 }) {
-	const { host, indexUid, adminKey, documents, logger } = options;
+	const { host, adminKey, taskUid, timeoutMs, logger } = options;
+	const deadline = Date.now() + timeoutMs;
 
-	// 兼容：不同 Meilisearch 版本对 /documents 的入参可能要求不同
-	// - 某些版本接受数组：POST /documents { ... body: documents[] }
-	// - 某些版本接受包装：POST /documents { documents: [...] }
-	const endpoint = `${host}/indexes/${indexUid}/documents`;
-
-	const tryAdd = (body: unknown) =>
-		meiliRequestJson({
-			url: endpoint,
-			method: "POST",
+	while (Date.now() < deadline) {
+		const res = await meiliRequest({
+			url: `${host}/tasks/${taskUid}`,
+			method: "GET",
 			adminKey,
-			body,
 			logger,
 		});
-
-	// 1) 优先：数组形式
-	let { res, json } = await tryAdd(documents);
-	if (res.ok && json?.taskUid) return { res, json };
-
-	// 2) 回退：包装形式
-	logger.warn(
-		`Meilisearch addDocuments fallback triggered (status=${res.status}). Retrying with { documents: [...] } ...`,
-	);
-	({ res, json } = await tryAdd({ documents }));
-	return { res, json };
+		if (!res.ok) {
+			throw new Error(`Could not read Meilisearch task ${taskUid}: status=${res.status}`);
+		}
+		const task = await res.json();
+		if (task.status === "succeeded") return;
+		if (task.status === "failed" || task.status === "canceled") {
+			throw new Error(
+				`Meilisearch task ${taskUid} ${task.status}: ${task.error?.message ?? task.status}`,
+			);
+		}
+		await sleep(1000);
+	}
+	throw new Error(`Timed out waiting Meilisearch task: ${taskUid}`);
 }
 
 async function listRemoteIds(options: {
@@ -220,268 +157,86 @@ export default function meilisearch(): AstroIntegration {
 				}
 
 				const host = normalizeHost(MEILISEARCH_HOST);
-				const waitForIndexTask = (
-					taskUid: string | number,
+				const indexUrl = `${host}/indexes/${MEILISEARCH_INDEX_NAME}`;
+
+				const runIndexTask = async (
+					path: string,
+					method: "POST" | "PATCH",
+					body: unknown,
 					timeoutMs = 60_000,
-				) => waitForTask({
-					host,
-					adminKey: MEILISEARCH_ADMIN_KEY,
-					taskUid,
-					timeoutMs,
-				});
+				) => {
+					const res = await meiliRequest({
+						url: `${indexUrl}/${path}`,
+						method,
+						adminKey: MEILISEARCH_ADMIN_KEY,
+						body,
+						logger,
+					});
+					if (!res.ok) {
+						const detail = (await res.text()).slice(0, 500);
+						throw new Error(`${method} ${path} failed: status=${res.status} body=${detail}`);
+					}
+					const { taskUid } = await res.json();
+					if (typeof taskUid !== "number") {
+						throw new Error(`${method} ${path} returned no taskUid`);
+					}
+					await waitForTask({ host, adminKey: MEILISEARCH_ADMIN_KEY, taskUid, timeoutMs, logger });
+				};
 
 				try {
 					logger.info(`Reading data from: ${indexFile.pathname}`);
+					const records: { id: string }[] = JSON.parse(await readFile(indexFile, "utf-8"));
+					if (!Array.isArray(records)) throw new Error("Invalid data format: expected an array");
 
-					const data = await readFile(indexFile, "utf-8");
-					if (!data) throw new Error("No data found in meilisearch.json");
-
-					const records = JSON.parse(data);
-					if (!Array.isArray(records))
-						throw new Error("Invalid data format: expected an array");
-
-					logger.info(
-						`Found ${records.length} records to upload to Meilisearch index: ${MEILISEARCH_INDEX_NAME}`,
-					);
-
-					let uploadSucceeded = true;
-
-					// 1) 尝试创建索引（如已存在会失败，这里忽略）
+					const attributes = ["title", "description", "content", "tags", "category"];
+					let settingsApplied = true;
 					try {
-						const { res: createRes, json } = await meiliRequestJson({
-							url: `${host}/indexes`,
-							method: "POST",
-							adminKey: MEILISEARCH_ADMIN_KEY,
-							body: {
-								uid: MEILISEARCH_INDEX_NAME,
-								primaryKey: "id",
-							},
-						});
-
-						// 已存在索引时一般会返回 4xx，这里不致命
-						if (!createRes.ok) {
-							logger.info(
-								`Meilisearch index may already exist: ${MEILISEARCH_INDEX_NAME}`,
-							);
-						} else {
-							if (json?.taskUid) {
-								logger.info(
-									`Waiting Meilisearch create-index task: ${json.taskUid}`,
-								);
-								await waitForIndexTask(json.taskUid).catch((e) => {
-									// 索引已存在是常态；且 addDocuments 会自动建索引，这里失败不影响上传结果
-									logger.info(
-										`Meilisearch create-index task not applied (ignored): ${e instanceof Error ? e.message : String(e)}`,
-									);
-								});
-							}
-						}
-					} catch (e) {
-						logger.warn(
-							`Meilisearch create-index failed (ignored): ${e instanceof Error ? e.message : String(e)}`,
-						);
+						await runIndexTask("settings", "PATCH", {
+							searchableAttributes: attributes,
+							displayedAttributes: [...attributes, "url"],
+							filterableAttributes: [],
+						}, 30_000);
+					} catch (error) {
+						settingsApplied = false;
+						logger.warn(`Meilisearch settings failed: ${error instanceof Error ? error.message : String(error)}`);
 					}
 
-					// 2) 更新索引设置
-					// displayedAttributes 用于确保前端能拿到 content/title 等字段（避免默认不返回）
-					const searchableAttributes = [
-						"title",
-						"description",
-						"content",
-						"tags",
-						"category",
-						"type",
-					];
-					const displayedAttributes = [
-						"type",
-						"image",
-						"author",
-						"published",
-						"title",
-						"description",
-						"content",
-						"url",
-						"tags",
-						"category",
-					];
-					const filterableAttributes = ["type", "objectID"];
+					// Leave time between requests to avoid triggering the upstream WAF.
+					const chunkSize = Number(process.env.MEILISEARCH_UPLOAD_CHUNK_SIZE || 40);
+					const pauseMs = Number(process.env.MEILISEARCH_UPLOAD_PAUSE_MS || 1500);
+					const batchCount = Math.ceil(records.length / chunkSize);
+					let failedBatches = 0;
 
-					try {
-						const { res: settingsRes, json } = await meiliRequestJson({
-							url: `${host}/indexes/${MEILISEARCH_INDEX_NAME}/settings`,
-							method: "PATCH",
-							adminKey: MEILISEARCH_ADMIN_KEY,
-							body: {
-								searchableAttributes,
-								displayedAttributes,
-								filterableAttributes,
-							},
-						});
-						if (settingsRes.ok && json?.taskUid) {
-							logger.info(`Waiting Meilisearch settings task: ${json.taskUid}`);
-							await waitForIndexTask(json.taskUid, 30_000).catch((e) => {
-								uploadSucceeded = false;
-								logger.warn(
-									`Meilisearch settings task failed (ignored): ${e instanceof Error ? e.message : String(e)}`,
-								);
-							});
-						}
-					} catch (e) {
-						uploadSucceeded = false;
-						logger.warn(
-							`Meilisearch setSettings failed (ignored): ${e instanceof Error ? e.message : String(e)}`,
-						);
-					}
-
-					// 2.6) 清理已下线的观影索引（避免旧数据继续出现在搜索结果中）
-					try {
-						const { res: deleteRes, json: deleteJson } = await meiliRequestJson({
-							url: `${host}/indexes/${MEILISEARCH_INDEX_NAME}/documents/delete`,
-							method: "POST",
-							adminKey: MEILISEARCH_ADMIN_KEY,
-							body: {
-								filter: 'type = "watchlist" OR objectID = "page:watchlist"',
-							},
-						});
-						if (deleteRes.ok && deleteJson?.taskUid) {
-							logger.info(
-								`Waiting Meilisearch delete-watchlist task: ${deleteJson.taskUid}`,
-							);
-							await waitForIndexTask(deleteJson.taskUid, 30_000).catch((e) => {
-								logger.warn(
-									`Meilisearch delete-watchlist task failed (ignored): ${e instanceof Error ? e.message : String(e)}`,
-								);
-							});
-						}
-					} catch (e) {
-						logger.warn(
-							`Meilisearch delete-watchlist failed (ignored): ${e instanceof Error ? e.message : String(e)}`,
-						);
-					}
-
-					// 3) 上传文档（按块，避免单次请求过大）
-					// 块之间留出间隔：上游反代的 CC 防护会把连续请求判定为攻击并返回 403
-					const chunkSize = Number(
-						process.env.MEILISEARCH_UPLOAD_CHUNK_SIZE || 40,
-					);
-					const pauseMs = Number(
-						process.env.MEILISEARCH_UPLOAD_PAUSE_MS || 1500,
-					);
-					let uploadedBatchCount = 0;
-					let taskSucceededBatchCount = 0;
 					for (let i = 0; i < records.length; i += chunkSize) {
-						const batch = records.slice(i, i + chunkSize);
-						uploadedBatchCount += 1;
 						if (i > 0) await sleep(pauseMs);
-						logger.info(
-							`Uploading batch ${i / chunkSize + 1} / ${Math.ceil(records.length / chunkSize)} ...`,
-						);
-
-						const { res: addRes, json: addJson } =
-							await addDocumentsWithFallback({
-								host,
-								indexUid: MEILISEARCH_INDEX_NAME,
-								adminKey: MEILISEARCH_ADMIN_KEY,
-								documents: batch,
-								logger: {
-									warn: logger.warn.bind(logger),
-								},
-							});
-
-						if (!addRes.ok) {
-							uploadSucceeded = false;
-							logger.warn(
-								`Meilisearch addDocuments failed: status=${addRes.status} body=${JSON.stringify(addJson).slice(0, 500)}`,
-							);
-							continue;
-						}
-
-						if (!addJson?.taskUid) {
-							uploadSucceeded = false;
-							logger.warn(
-								`Meilisearch addDocuments returned no taskUid (status=${addRes.status}). body=${JSON.stringify(addJson).slice(0, 500)}`,
-							);
-							continue;
-						}
-
-						await waitForIndexTask(addJson.taskUid, 60_000)
-							.then(() => {
-								taskSucceededBatchCount += 1;
-							})
-							.catch((e) => {
-								uploadSucceeded = false;
-								logger.warn(
-									`Meilisearch upload wait failed (ignored): ${e instanceof Error ? e.message : String(e)}`,
-								);
-							});
-					}
-
-					// 4) 清理残留：本地已不存在的文档（文章改名/移动目录会生成新 id，旧文档会留在索引里指向死链）
-					// 只在全部批次都成功时执行，避免因部分上传失败而误删仍然有效的文档
-					const allBatchesSucceeded =
-						uploadSucceeded &&
-						uploadedBatchCount > 0 &&
-						taskSucceededBatchCount === uploadedBatchCount;
-
-					if (allBatchesSucceeded) {
+						const batchNumber = i / chunkSize + 1;
+						logger.info(`Uploading batch ${batchNumber} / ${batchCount} ...`);
 						try {
-							const localIds = new Set(
-								records
-									.map((r: any) => r?.id)
-									.filter(
-										(id: unknown): id is string => typeof id === "string",
-									),
-							);
-							const remoteIds = await listRemoteIds({
-								host,
-								indexUid: MEILISEARCH_INDEX_NAME,
-								adminKey: MEILISEARCH_ADMIN_KEY,
-							});
-							const staleIds = remoteIds.filter((id) => !localIds.has(id));
-
-							if (staleIds.length === 0) {
-								logger.info("Meilisearch index has no stale documents.");
-							} else {
-								logger.info(
-									`Deleting ${staleIds.length} stale Meilisearch document(s) ...`,
-								);
-								const { res: delRes, json: delJson } = await meiliRequestJson({
-									url: `${host}/indexes/${MEILISEARCH_INDEX_NAME}/documents/delete-batch`,
-									method: "POST",
-									adminKey: MEILISEARCH_ADMIN_KEY,
-									body: staleIds,
-								});
-								if (delRes.ok && delJson?.taskUid) {
-									await waitForIndexTask(delJson.taskUid, 60_000);
-									logger.info(
-										`✓ Deleted ${staleIds.length} stale Meilisearch document(s).`,
-									);
-								} else {
-									logger.warn(
-										`Meilisearch delete-stale failed: status=${delRes.status} body=${JSON.stringify(delJson).slice(0, 500)}`,
-									);
-								}
-							}
-						} catch (e) {
-							logger.warn(
-								`Meilisearch delete-stale failed (ignored): ${e instanceof Error ? e.message : String(e)}`,
-							);
+							await runIndexTask("documents?primaryKey=id", "POST", records.slice(i, i + chunkSize));
+						} catch (error) {
+							failedBatches++;
+							logger.warn(`Meilisearch batch ${batchNumber} failed: ${error instanceof Error ? error.message : String(error)}`);
 						}
-					} else {
-						logger.warn(
-							"Skipping stale-document cleanup because some uploads failed.",
-						);
 					}
 
-					if (uploadSucceeded && taskSucceededBatchCount > 0) {
-						logger.info(
-							`✓ Successfully uploaded records to Meilisearch: ${MEILISEARCH_INDEX_NAME} (batches=${taskSucceededBatchCount}/${uploadedBatchCount})`,
-						);
-					} else {
-						logger.warn(
-							`Meilisearch upload finished with failures: index=${MEILISEARCH_INDEX_NAME}, batches=${taskSucceededBatchCount}/${uploadedBatchCount}. Check logs above.`,
-						);
+					if (!settingsApplied || failedBatches > 0 || records.length === 0) {
+						logger.warn("Skipping stale-document cleanup because index sync was incomplete or empty.");
+						return;
 					}
+
+					const localIds = new Set(records.map(({ id }) => id));
+					const remoteIds = await listRemoteIds({
+						host,
+						indexUid: MEILISEARCH_INDEX_NAME,
+						adminKey: MEILISEARCH_ADMIN_KEY,
+					});
+					const staleIds = remoteIds.filter((id) => !localIds.has(id));
+					if (staleIds.length > 0) {
+						await runIndexTask("documents/delete-batch", "POST", staleIds);
+						logger.info(`Deleted ${staleIds.length} stale Meilisearch document(s).`);
+					}
+
+					logger.info(`Uploaded ${records.length} records to Meilisearch: ${MEILISEARCH_INDEX_NAME}`);
 				} catch (error) {
 					logger.error(
 						`✗ Meilisearch upload error: ${error instanceof Error ? error.message : String(error)}`,
