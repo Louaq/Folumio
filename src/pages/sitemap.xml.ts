@@ -1,6 +1,5 @@
 import type { APIRoute } from "astro";
 import { siteConfig } from "@/config";
-import { getEnabledWatchlistItems, watchlistConfig } from "@/config/watchlist";
 import {
 	getCategoryList,
 	getSortedPosts,
@@ -17,15 +16,7 @@ export const GET: APIRoute = async ({ site }) => {
 	const paths = ["/", "/about/", "/archive/", "/categories/", "/tags/"];
 	if (siteConfig.pages.friends) paths.push("/friends/");
 	if (siteConfig.pages.essays) paths.push("/essays/");
-	if (siteConfig.pages.watchlist) {
-		paths.push("/watchlist/");
-		const watchlistPages = Math.ceil(
-			getEnabledWatchlistItems().length / watchlistConfig.display.itemsPerPage,
-		);
-		for (let page = 2; page <= watchlistPages; page++) {
-			paths.push(`/watchlist/${page}/`);
-		}
-	}
+	if (siteConfig.pages.watchlist) paths.push("/watchlist/");
 
 	const pageSize = siteConfig.pagination.postsPerPage;
 	for (let page = 2; page <= Math.ceil(posts.length / pageSize); page++) {

@@ -16,7 +16,6 @@ export type WatchlistConfig = {
 	items: WatchlistItem[];
 	// 显示设置
 	display: {
-		itemsPerPage: number; // 每页显示数量
 		sortBy: "date" | "rating" | "title"; // 排序方式
 		sortOrder: "asc" | "desc"; // 排序顺序
 		showRating: boolean; // 是否显示评分

@@ -24,9 +24,13 @@ export function useHeadingClickHandler(): (id: string) => void {
       const article = element?.closest('article');
       if (!element || !article) return;
 
-      const scrollToHeading = (behavior: ScrollBehavior) => {
+      const behavior = getScrollBehavior();
+      let lastTop: number | undefined;
+      const scrollToHeading = () => {
         const offset = Number.parseFloat(getComputedStyle(element).scrollMarginTop);
-        const top = window.scrollY + element.getBoundingClientRect().top - offset;
+        const top = Math.round(window.scrollY + element.getBoundingClientRect().top - offset);
+        if (top === lastTop) return;
+        lastTop = top;
         window.scrollTo({ top, behavior });
       };
       const pendingImages = Array.from(article.querySelectorAll('img')).filter((image) =>
@@ -36,15 +40,13 @@ export function useHeadingClickHandler(): (id: string) => void {
       );
 
       lockHeadingTo(element);
-      if (!pendingImages.length) {
-        scrollToHeading(getScrollBehavior());
-        return;
-      }
+      scrollToHeading();
+      if (!pendingImages.length) return;
 
       // Unsized images can move the heading as their intrinsic dimensions arrive.
       const controller = new AbortController();
       const observer = new ResizeObserver(() => {
-        scrollToHeading('instant');
+        scrollToHeading();
         if (pendingImages.every((image) => image.complete)) stop();
       });
       const stop = () => {
@@ -62,7 +64,6 @@ export function useHeadingClickHandler(): (id: string) => void {
         observer.observe(image);
         image.loading = 'eager';
       }
-      scrollToHeading('instant');
     },
     [],
   );
