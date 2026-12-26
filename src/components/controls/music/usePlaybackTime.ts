@@ -9,7 +9,6 @@
  */
 
 import type { LrcLine } from "./LrcParser";
-import { formatTime } from "./format-time";
 import type { PlaybackTimeStore } from "./playback-time-store";
 import { type RefObject, useEffect, useRef, useSyncExternalStore } from "react";
 
@@ -75,6 +74,13 @@ export function usePlaybackLrcIndex(
 		() => findCurrentLrcIndex(lrcLines, timeStore.getCurrentTime()),
 		() => -1,
 	);
+}
+
+function formatTime(seconds: number): string {
+	if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
+	const m = Math.floor(seconds / 60);
+	const s = Math.floor(seconds % 60);
+	return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 }
 
 /**

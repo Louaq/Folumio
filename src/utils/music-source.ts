@@ -8,7 +8,7 @@ type LocalSong = {
 	cover: string;
 	lyrics?: string;
 };
-export type LocalMusicTrack = MetingSong & { id?: number };
+export type LocalMusicTrack = MetingSong;
 
 export async function resolveLocalPlaylist(
 	source: string,
@@ -25,7 +25,6 @@ export async function resolveLocalPlaylist(
 	if (!response.ok) throw new Error(`歌单加载失败 (${response.status})`);
 	const songs: LocalSong[] = await response.json();
 	return songs.map((song) => ({
-		id: song.id,
 		name: song.name,
 		artist: song.artist,
 		pic: song.cover ? new URL(song.cover, musicConfig.apiBase).href : "",
@@ -38,10 +37,7 @@ export async function resolveLocalAudio(
 	track: LocalMusicTrack,
 ): Promise<string | null> {
 	if (musicConfig.source === "netease") return track.url;
-	const response = await fetch(
-		`${musicConfig.apiBase}/song/url/v1?id=${track.id}&level=${musicConfig.audioQuality}`,
-		{ cache: "no-store" },
-	);
+	const response = await fetch(track.url, { cache: "no-store" });
 	if (!response.ok) throw new Error(`音频接口请求失败 (${response.status})`);
 	const { data } = await response.json();
 	return data[0].url === null ? null : data[0].url.replace(/^http:/, "https:");

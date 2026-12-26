@@ -1,63 +1,37 @@
 // Upstream: cosZone/astro-koharu, 329ce55513a8057708c93c11c5b8c096680ad83c.
 // AGPL-3.0; modified 2026-11-07: imports adapted to Folumio.
-/**
- * Global media player state management (audio + video).
- *
- * Each player instance (AudioPlayer or VideoPlayer) has a unique ID.
- * Only one player may be actively playing at any time — starting playback
- * on one player pauses all others. Volume and playback mode preferences
- * persist in localStorage and are shared across audio and video players.
- */
-
-import { atom } from "nanostores";
-
 export type PlayMode = "order" | "random" | "loop";
-
-/** The ID of the currently playing player instance (audio or video), or null if none. */
-export const $activePlayerId = atom<string | null>(null);
 
 const STORAGE_KEY_MODE = "audio-player-mode";
 const STORAGE_KEY_VOLUME = "audio-player-volume";
 
-/** Read persisted play mode from localStorage. */
-export function getStoredMode(): PlayMode {
+export const defaultPreferences = { mode: "order" as PlayMode, volume: 0.7 };
+
+export function readPlayerPreferences() {
 	try {
-		const v = localStorage.getItem(STORAGE_KEY_MODE);
-		if (v === "order" || v === "random" || v === "loop") return v;
+		const mode = localStorage.getItem(STORAGE_KEY_MODE);
+		const volume = Number.parseFloat(localStorage.getItem(STORAGE_KEY_VOLUME) ?? "");
+		return {
+			mode: mode === "order" || mode === "random" || mode === "loop" ? mode : defaultPreferences.mode,
+			volume: volume >= 0 && volume <= 1 ? volume : defaultPreferences.volume,
+		};
 	} catch {
-		// SSR or unavailable
+		return defaultPreferences;
 	}
-	return "order";
 }
 
-/** Persist play mode to localStorage. */
+function storePreference(key: string, value: string) {
+	try {
+		localStorage.setItem(key, value);
+	} catch {
+		// Playback continues if the browser blocks storage.
+	}
+}
+
 export function setStoredMode(mode: PlayMode): void {
-	try {
-		localStorage.setItem(STORAGE_KEY_MODE, mode);
-	} catch {
-		// skip
-	}
+	storePreference(STORAGE_KEY_MODE, mode);
 }
 
-/** Read persisted volume (0-1) from localStorage. */
-export function getStoredVolume(): number {
-	try {
-		const v = localStorage.getItem(STORAGE_KEY_VOLUME);
-		if (v != null) {
-			const n = Number.parseFloat(v);
-			if (Number.isFinite(n) && n >= 0 && n <= 1) return n;
-		}
-	} catch {
-		// skip
-	}
-	return 0.7;
-}
-
-/** Persist volume to localStorage. */
 export function setStoredVolume(volume: number): void {
-	try {
-		localStorage.setItem(STORAGE_KEY_VOLUME, String(volume));
-	} catch {
-		// skip
-	}
+	storePreference(STORAGE_KEY_VOLUME, String(volume));
 }

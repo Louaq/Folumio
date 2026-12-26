@@ -95,7 +95,7 @@ export async function fetchMeting(
 	const url = new URL(apiUrl || DEFAULT_API);
 	const cacheKey = getCacheKey(server, type, id);
 	const cached = getFromCache(cacheKey);
-	if (cached) return normalizeMediaUrls(cached, url);
+	if (cached) return cached;
 
 	const params = new URLSearchParams({ server, type, id });
 	url.search = params.toString();

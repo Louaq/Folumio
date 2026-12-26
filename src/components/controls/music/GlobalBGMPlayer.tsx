@@ -22,8 +22,7 @@ import {
 	useRole,
 } from "@floating-ui/react";
 import { useAudioPlayer } from "./useAudioPlayer";
-import { useIsMounted } from "./useIsMounted";
-import { useMotionLevel } from "./useMotionLevel";
+import { useMediaQuery } from "@/utils/useMediaQuery";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { Icon } from "@iconify/react";
@@ -39,9 +38,8 @@ interface GlobalBGMPlayerProps {
 }
 
 export default function GlobalBGMPlayer({ songsUrl }: GlobalBGMPlayerProps) {
-	const isMounted = useIsMounted();
 	const panelOpen = useStore($bgmPanelOpen);
-	const motionDisabled = useMotionLevel() === "reduced";
+	const motionDisabled = useMediaQuery("(prefers-reduced-motion: reduce)");
 
 	const [tracks, setTracks] = useState<LocalMusicTrack[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -206,7 +204,7 @@ export default function GlobalBGMPlayer({ songsUrl }: GlobalBGMPlayerProps) {
 	return (
 		<LazyMotion features={domAnimation}>
 			<AnimatePresence>
-				{isMounted && panelOpen && (
+				{panelOpen && (
 					<FloatingFocusManager key="bgm-panel" context={context} modal={false}>
 						<m.div
 							ref={refs.setFloating}
