@@ -51,10 +51,7 @@ if (!lang) {
 const siteLang = lang.replace("_", "-");
 
 
-const collapsibleEnabled =
-	expressiveCodeConfig.pluginCollapsible?.enable === true;
-const collapsiblePreviewLines =
-	expressiveCodeConfig.pluginCollapsible?.previewLines ?? 8;
+const collapsible = expressiveCodeConfig.pluginCollapsible;
 ---
 
 <!doctype html>
@@ -150,8 +147,8 @@ const collapsiblePreviewLines =
         "page-width": "86rem",
       }}
     ></style>
-    {collapsibleEnabled && (
-      <style is:global set:html={`.ec-collapse{--ec-collapse-preview-height:calc(${collapsiblePreviewLines} * 1.5rem + 2rem);}`} />
+    {collapsible?.enable && (
+      <style is:global set:html={`.ec-collapse{--ec-collapse-preview-height:calc(${collapsible.previewLines} * 1.5rem + 2rem);}`} />
     )}
 
     <slot name="head" />

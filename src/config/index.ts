@@ -13,5 +13,4 @@ export { navBarConfig } from "./navBarConfig";
 export { profileConfig } from "./profileConfig"; 
 export { quickLinksConfig } from "./quickLinksConfig";
 
-export { sidebarLayoutConfig } from "./sidebarConfig"; 
 export { siteConfig } from "./siteConfig";

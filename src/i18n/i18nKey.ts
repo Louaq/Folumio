@@ -2,7 +2,6 @@ enum I18nKey {
 	home = "home",
 	about = "about",
 	archive = "archive",
-	articles = "articles",
 	search = "search",
 	searchNoResults = "searchNoResults",
 	searchLoading = "searchLoading",
@@ -11,11 +10,9 @@ enum I18nKey {
 	categories = "categories",
 	tableOfContents = "tableOfContents",
 	tocEmpty = "tocEmpty",
-	tocSectionProgress = "tocSectionProgress",
 
 	// 公告栏
 	announcement = "announcement",
-	announcementClose = "announcementClose",
 
 	commentSection = "commentSection",
 	commentSubtitle = "commentSubtitle",
@@ -24,7 +21,6 @@ enum I18nKey {
 	noTags = "noTags",
 
 	wordCount = "wordCount",
-	wordsCount = "wordsCount",
 	postCount = "postCount",
 	postsCount = "postsCount",
 
@@ -51,9 +47,7 @@ enum I18nKey {
 	notFound = "notFound",
 	notFoundTitle = "notFoundTitle",
 	notFoundDescription = "notFoundDescription",
-	backToHome = "backToHome",
 
-	rssCopyLink = "rssCopyLink",
 
 	//最后编辑时间卡片
 	lastModifiedDaysAgo = "lastModifiedDaysAgo",

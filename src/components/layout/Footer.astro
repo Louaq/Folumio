@@ -1,6 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
-import { footerConfig } from "@/config";
+import { footerConfig, visitorApiUrl } from "@/config/footerConfig";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { url } from "@/utils/navigation";
@@ -12,8 +12,6 @@ const visitorCount = information.visitorCount;
 const showSitePv = Boolean(visitorCount?.enable && visitorCount.showSitePv);
 const showSiteUv = Boolean(visitorCount?.enable && visitorCount.showSiteUv);
 const showVisitorCount = showSitePv || showSiteUv;
-const visitorApiUrl =
-	visitorCount?.apiUrl || "https://events.vercount.one/api/v2/log";
 
 ---
 
@@ -203,7 +201,6 @@ const visitorApiUrl =
   showRandomFriends();
   document.addEventListener("astro:page-load", showRandomFriends);
 
-  const API_FALLBACK = "https://events.vercount.one/api/v2/log";
   const STORAGE_KEY = "visitorCountData";
   const UV_COOKIE_PREFIX = "vercount_uv_";
   const REQUEST_TIMEOUT = 5000;
@@ -250,18 +247,6 @@ const visitorApiUrl =
       // localStorage 不可用（隐私模式等）时忽略，下次访问重新拉取
     }
   };
-
-  // Migrate the count for the current URL and remove the old per-URL cache.
-  try {
-    const legacyKey = `${STORAGE_KEY}:${window.location.pathname}${window.location.search}`;
-    const legacy = localStorage.getItem(legacyKey);
-    if (!localStorage.getItem(STORAGE_KEY) && legacy) writeCache(normalize(JSON.parse(legacy)));
-    for (const key of Object.keys(localStorage)) {
-      if (key.startsWith(`${STORAGE_KEY}:`)) localStorage.removeItem(key);
-    }
-  } catch {
-    // localStorage may be unavailable.
-  }
 
   // 统一更新正文与页脚中的访问统计
   const render = (counts: Counts, includePageViews = true) => {
@@ -316,7 +301,7 @@ const visitorApiUrl =
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
     try {
-      const response = await fetch(root.dataset.apiUrl || API_FALLBACK, {
+      const response = await fetch(root.dataset.apiUrl!, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: window.location.href, isNewUv }),

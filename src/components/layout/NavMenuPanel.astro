@@ -49,7 +49,7 @@ const currentPath = Astro.url.pathname;
                               class="transition-transform text-[1.25rem] text-(--primary) mobile-dropdown-arrow duration-200"
                         />
                     </button>
-                    <div class="mobile-submenu" data-mobile-submenu>
+                    <div class="mobile-submenu">
                         {link.children?.map((child) => {
                             const isChildCurrent =
                                 active && !child.external && isNavPathActive(currentPath, child.url);
@@ -221,59 +221,59 @@ const currentPath = Astro.url.pathname;
 </style>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const mobileDropdowns = document.querySelectorAll('[data-mobile-dropdown]');
-        
-        mobileDropdowns.forEach(dropdown => {
-            const trigger = dropdown.querySelector('[data-mobile-dropdown-trigger]');
-            const submenu = dropdown.querySelector('[data-mobile-submenu]');
-            
-            if (!trigger || !submenu) return;
-            
-            trigger.addEventListener('click', function(e) {
-                e.preventDefault();
-                const isExpanded = dropdown.getAttribute('data-expanded') === 'true';
-                
-                mobileDropdowns.forEach(otherDropdown => {
-                    if (otherDropdown !== dropdown) {
-                        otherDropdown.setAttribute('data-expanded', 'false');
-                        const otherTrigger = otherDropdown.querySelector('[data-mobile-dropdown-trigger]');
-                        if (otherTrigger) {
-                            otherTrigger.setAttribute('aria-expanded', 'false');
-                        }
-                    }
-                });
-                
-                const newState = !isExpanded;
-                dropdown.setAttribute('data-expanded', newState.toString());
-                trigger.setAttribute('aria-expanded', newState.toString());
-            });
-        });
+    const panel = document.getElementById("nav-menu-panel")!;
+    const menuButton = document.getElementById("nav-menu-switch")!;
+    const navbar = document.getElementById("navbar")!;
+    const dropdowns = panel.querySelectorAll<HTMLElement>("[data-mobile-dropdown]");
 
-        // 导航栏不会随 Swup 切换内容而重建，选择导航项后主动关闭菜单。
-        const panel = document.getElementById('nav-menu-panel');
-        const menuButton = document.getElementById('nav-menu-switch');
-        const syncMenuState = () => {
-            const closed = panel!.classList.contains('mobile-menu-closed');
-            panel!.inert = closed;
-            panel!.setAttribute('aria-hidden', String(closed));
-            menuButton!.setAttribute('aria-expanded', String(!closed));
-        };
-        new MutationObserver(syncMenuState).observe(panel!, { attributes: true, attributeFilter: ['class'] });
-        syncMenuState();
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && !panel!.classList.contains('mobile-menu-closed')) {
-                panel!.classList.add('mobile-menu-closed');
-                menuButton!.focus();
+    function setMenuOpen(open: boolean) {
+        panel.classList.toggle("mobile-menu-closed", !open);
+        panel.inert = !open;
+        panel.setAttribute("aria-hidden", String(!open));
+        menuButton.setAttribute("aria-expanded", String(open));
+    }
+
+    document.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+
+        if (menuButton.contains(target)) {
+            navbar.classList.add("mobile-nav-animated");
+            setMenuOpen(panel.inert);
+            return;
+        }
+
+        if (panel.inert) return;
+        if (panel.contains(target)) {
+            const trigger = target.closest("[data-mobile-dropdown-trigger]");
+            if (trigger) {
+                const current = trigger.closest("[data-mobile-dropdown]");
+                const expand = trigger.getAttribute("aria-expanded") !== "true";
+                for (const dropdown of dropdowns) {
+                    const expanded = String(dropdown === current && expand);
+                    dropdown.dataset.expanded = expanded;
+                    dropdown.querySelector("[data-mobile-dropdown-trigger]")!
+                        .setAttribute("aria-expanded", expanded);
+                }
+                return;
             }
-        });
-        panel?.addEventListener('click', function(e) {
-            const target = e.target;
-            if (!(target instanceof Element)) return;
-            const link = target.closest('a[href]');
-            if (link) {
-                panel.classList.add('mobile-menu-closed');
-            }
-        });
+            if (!target.closest("a[href]")) return;
+        } else if (target.closest("#scheme-switch")) {
+            return;
+        }
+
+        setMenuOpen(false);
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !panel.inert) {
+            setMenuOpen(false);
+            menuButton.focus();
+        }
+    });
+    document.addEventListener("swup:visit:start", () => setMenuOpen(false));
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", () => {
+        navbar.classList.remove("mobile-nav-animated");
+        setMenuOpen(false);
     });
 </script>

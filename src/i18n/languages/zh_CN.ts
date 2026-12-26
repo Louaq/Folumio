@@ -5,7 +5,6 @@ export const zh_CN: Translation = {
 	[Key.home]: "主页",
 	[Key.about]: "关于",
 	[Key.archive]: "归档",
-	[Key.articles]: "文章",
 	[Key.search]: "搜索",
 	[Key.searchNoResults]: "找不到相关结果。",
 	[Key.searchLoading]: "正在搜索...",
@@ -14,11 +13,9 @@ export const zh_CN: Translation = {
 	[Key.categories]: "分类",
 	[Key.tableOfContents]: "文章目录",
 	[Key.tocEmpty]: "当前页面没有目录",
-	[Key.tocSectionProgress]: "章节阅读进度",
 
 	// 公告栏
 	[Key.announcement]: "公告",
-	[Key.announcementClose]: "关闭",
 
 	[Key.commentSection]: "评论区",
 	[Key.commentSubtitle]: "分享你的想法，与大家交流讨论",
@@ -29,7 +26,6 @@ export const zh_CN: Translation = {
 	[Key.noTags]: "无标签",
 
 	[Key.wordCount]: "字",
-	[Key.wordsCount]: "字",
 	[Key.postCount]: "篇文章",
 	[Key.postsCount]: "篇文章",
 
@@ -53,9 +49,7 @@ export const zh_CN: Translation = {
 	[Key.notFound]: "404",
 	[Key.notFoundTitle]: "内容为空或页面不存在",
 	[Key.notFoundDescription]: "抱歉，您访问的页面不存在或已被移动。",
-	[Key.backToHome]: "返回首页",
 
-	[Key.rssCopyLink]: "复制链接",
 
 	//最后编辑时间卡片
 	[Key.lastModifiedDaysAgo]: "本文距今已过 {days} 天, ",

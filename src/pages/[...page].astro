@@ -4,7 +4,7 @@ import { Icon } from "astro-icon/components";
 import CoverImage from "@/components/common/CoverImage.astro";
 import { getFileDirFromPath, getPostUrlForEntry, url } from "@/utils/navigation";
 import Pagination from "@/components/common/Pagination.astro";
-import PostPage from "@/components/layout/PostPage.astro";
+import PostCard from "@/components/layout/PostCard.astro";
 import { siteConfig } from "@/config";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@/utils/content-utils";
@@ -64,7 +64,27 @@ const featuredPosts = page.currentPage === 1 ? page.data.filter((entry) => entry
     <a href={url("/categories/")}><Icon name="tabler:folder-open" /> 分类</a>
     <a href={url("/tags/")}><Icon name="tabler:tag" /> 标签</a>
   </div>
-  <PostPage page={page} />
+  <div
+    id="post-list-container"
+    class="mb-4 flex flex-col gap-4 md:gap-4 list-mode"
+  >
+    {
+      page.data.map((entry) => (
+        <PostCard
+          entry={entry}
+          title={entry.data.title}
+          category={entry.data.category}
+          published={entry.data.published}
+          updated={entry.data.updated}
+          url={getPostUrlForEntry(entry)}
+          image={entry.data.image}
+          description={entry.data.description}
+          pinned={entry.data.pinned}
+          class="post-card-item"
+        />
+      ))
+    }
+  </div>
   {
     page.total > page.size && (
       <Pagination

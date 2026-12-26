@@ -1,5 +1,6 @@
 ---
-import type { GetStaticPaths } from "astro";
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import Pagination from "@/components/common/Pagination.astro";
 import PageCover from "@/components/common/PageCover.astro";
 import { Icon } from "astro-icon/components";
 import { siteConfig } from "@/config";
@@ -12,58 +13,47 @@ import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 
-export const getStaticPaths = (() => {
-	const paths: { params: { page: string | undefined }; props: Props }[] = [
-		{ params: { page: undefined }, props: { start: 0 } },
-	];
-	if (!siteConfig.pages.watchlist) return paths;
-
-	// Preserve links to pages generated before the switch to responsive pagination.
-	const legacyPageSize = 16;
-	const itemCount = getEnabledWatchlistItems().length;
-	for (let start = legacyPageSize; start < itemCount; start += legacyPageSize) {
-		paths.push({ params: { page: String(start / legacyPageSize + 1) }, props: { start } });
+export const getStaticPaths = (({ paginate }) => {
+	const { sortBy, sortOrder } = watchlistConfig.display;
+	function sortKey(item: WatchlistItem) {
+		switch (sortBy) {
+			case "rating":
+				return item.rating ?? 0;
+			case "title":
+				return item.title;
+			default:
+				return item.startDate || item.endDate || "";
+		}
 	}
-	return paths;
+
+	const items = siteConfig.pages.watchlist ? getEnabledWatchlistItems() : [];
+	items.sort((a, b) => {
+		if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+		const keyA = sortKey(a);
+		const keyB = sortKey(b);
+		const diff =
+			typeof keyA === "number" && typeof keyB === "number"
+				? keyA - keyB
+				: String(keyA).localeCompare(String(keyB));
+		return sortOrder === "asc" ? diff : -diff;
+	});
+
+	return paginate(items, { pageSize: 16 });
 }) satisfies GetStaticPaths;
 
-interface Props {
-	start: number;
-}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 if (!siteConfig.pages.watchlist) {
 	return Astro.redirect("/404/");
 }
 
-const { start } = Astro.props;
-const { sortBy, sortOrder } = watchlistConfig.display;
-function sortKey(item: WatchlistItem) {
-	switch (sortBy) {
-		case "rating":
-			return item.rating ?? 0;
-		case "title":
-			return item.title;
-		default:
-			return item.startDate || item.endDate || "";
-	}
-}
-
-const items = getEnabledWatchlistItems().sort((a, b) => {
-	if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
-	const keyA = sortKey(a);
-	const keyB = sortKey(b);
-	const diff =
-		typeof keyA === "number" && typeof keyB === "number"
-			? keyA - keyB
-			: String(keyA).localeCompare(String(keyB));
-	return sortOrder === "asc" ? diff : -diff;
-});
+const { page } = Astro.props;
 
 const makeWatchAnchorId = (item: WatchlistItem) => {
 	const raw = `anime ${item.title}`.trim();
 	const base = encodeURIComponent(raw).replace(/%/g, "").replace(/[()]/g, "");
 	const short = base.length > 80 ? base.slice(0, 80) : base;
-	return `watch-${short}` || "watch";
+	return `watch-${short}`;
 };
 
 const statusText = {
@@ -91,10 +81,10 @@ const statusColor = {
 			{watchlistConfig.display.showRating && (
 				<p class="mb-4 text-sm text-(--juejin-text-secondary)">{i18n(I18nKey.watchlistRatingNote)}</p>
 			)}
-			{items.length > 0 ? (
-				<watchlist-pagination class="block" data-start={start} data-page-label={i18n(I18nKey.paginationPage)}>
+			{page.data.length > 0 ? (
+				<>
 					<div class="watchlist-grid">
-						{items.map((item, itemIndex) => (
+						{page.data.map((item, itemIndex) => (
 							<article
 								class="watchlist-card"
 								id={makeWatchAnchorId(item)}
@@ -138,12 +128,8 @@ const statusColor = {
 							</article>
 						))}
 					</div>
-					<nav class="watchlist-pagination mt-6" aria-label="Pagination" hidden>
-						<a data-prev role="link" aria-label={i18n(I18nKey.paginationPrev)}><Icon name="tabler:arrow-left" /></a>
-						<div data-pages class="flex flex-wrap justify-center"></div>
-						<a data-next role="link" aria-label={i18n(I18nKey.paginationNext)}><Icon name="tabler:arrow-right" /></a>
-					</nav>
-				</watchlist-pagination>
+					<Pagination class="mt-6" page={page} pageUrlRoot="watchlist" />
+				</>
 			) : (
 				<div class="text-center py-16">
 					<div class="inline-flex items-center justify-center w-16 h-16 bg-(--btn-regular-bg) rounded-full mb-6 border border-(--line-divider)">
@@ -164,81 +150,6 @@ const statusColor = {
 	</div>
 </MainGridLayout>
 
-<script>
-	import { url } from "@/utils/navigation";
-	import { buildPageItems } from "@/utils/pagination";
-
-	class WatchlistPagination extends HTMLElement {
-		private observer?: ResizeObserver;
-		private update!: () => void;
-
-		connectedCallback() {
-			const grid = this.querySelector<HTMLElement>(".watchlist-grid")!;
-			const cards = Array.from(grid.querySelectorAll<HTMLElement>(".watchlist-card"));
-			const nav = this.querySelector<HTMLElement>("nav")!;
-			const pages = nav.querySelector<HTMLElement>("[data-pages]")!;
-			const prev = nav.querySelector<HTMLAnchorElement>("[data-prev]")!;
-			const next = nav.querySelector<HTMLAnchorElement>("[data-next]")!;
-			const path = url("/watchlist/");
-			let pageSize = 0;
-			let currentPage = 0;
-
-			const pageUrl = (page: number) => page === 1 ? path : `${path}?start=${(page - 1) * pageSize}`;
-			const setArrow = (link: HTMLAnchorElement, page: number, enabled: boolean) => {
-				link.setAttribute("aria-disabled", String(!enabled));
-				if (enabled) link.href = pageUrl(page);
-				else link.removeAttribute("href");
-			};
-
-			const update = () => {
-				const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
-				const size = columns * 4;
-				const offset = Number(new URLSearchParams(location.search).get("start") ?? this.dataset.start);
-				const anchor = cards.findIndex((card) => `#${card.id}` === location.hash);
-				const start = anchor >= 0 ? anchor : Number.isSafeInteger(offset) ? offset : 0;
-				const lastPage = Math.ceil(cards.length / size);
-				const page = Math.min(lastPage, Math.max(1, Math.floor(start / size) + 1));
-				if (size === pageSize && page === currentPage) return;
-				pageSize = size;
-				currentPage = page;
-				for (const [index, card] of cards.entries()) {
-					card.hidden = index < (page - 1) * size || index >= page * size;
-				}
-				nav.hidden = lastPage <= 1;
-				setArrow(prev, page - 1, page > 1);
-				setArrow(next, page + 1, page < lastPage);
-				pages.replaceChildren(...buildPageItems(page, lastPage).map((item) => {
-					if (item.kind === "ellipsis") {
-						const ellipsis = document.createElement("span");
-						ellipsis.textContent = "…";
-						ellipsis.setAttribute("aria-hidden", "true");
-						return ellipsis;
-					}
-					const control = document.createElement(item.num === page ? "span" : "a");
-					control.textContent = String(item.num);
-					control.setAttribute("aria-label", `${this.dataset.pageLabel} ${item.num}`);
-					if (control instanceof HTMLAnchorElement) control.href = pageUrl(item.num);
-					else control.setAttribute("aria-current", "page");
-					return control;
-				}));
-			};
-
-			this.update = update;
-			this.observer = new ResizeObserver(update);
-			this.observer.observe(grid);
-			document.addEventListener("astro:page-load", update);
-			update();
-		}
-
-		disconnectedCallback() {
-			this.observer?.disconnect();
-			document.removeEventListener("astro:page-load", this.update);
-		}
-	}
-
-	customElements.define("watchlist-pagination", WatchlistPagination);
-</script>
-
 <style>
 	.watchlist-page {
 		width: 100%;
@@ -257,40 +168,6 @@ const statusColor = {
 	.watchlist-card {
 		min-width: 0;
 		color: var(--juejin-text-primary);
-	}
-
-	.watchlist-pagination:not([hidden]) {
-		display: grid;
-		grid-template-columns: 2.375rem minmax(0, 1fr) 2.375rem;
-		border: 1px solid var(--juejin-border);
-		border-radius: 0.5rem;
-		background: var(--card-bg);
-		color: var(--deep-text);
-	}
-
-	.watchlist-pagination :global(a),
-	.watchlist-pagination :global(span) {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-height: 2rem;
-	}
-
-	.watchlist-pagination [data-pages] > :global(*) {
-		min-width: clamp(1.75rem, 5vw, 3rem);
-	}
-
-	.watchlist-pagination :global(a[aria-disabled="true"]) {
-		color: var(--juejin-text-tertiary);
-	}
-
-	.watchlist-pagination :global([aria-current="page"]) {
-		background: var(--btn-plain-bg-active);
-		color: var(--primary);
-	}
-
-	.watchlist-pagination :global(a[href]:hover) {
-		background: var(--btn-plain-bg-hover);
 	}
 
 	.watchlist-poster {

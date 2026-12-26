@@ -1,16 +1,43 @@
 ---
 import { siteConfig } from "@/config/siteConfig";
-import BackToTop from "./BackToTop.astro";
-import BackToBottom from "./BackToBottom.astro";
+import { Icon } from "astro-icon/components";
 import FloatingMusic from "./FloatingMusic.astro";
+
+const { backToTop, backToBottom } = siteConfig.floatingControls;
+const scrollButtons = [
+  { enabled: backToTop, edge: "top", label: "返回顶部", icon: "ri:arrow-up-s-line" },
+  { enabled: backToBottom, edge: "bottom", label: "返回底部", icon: "ri:arrow-down-s-line" },
+];
+
 ---
 
 <div class="floating-controls-container">
   <slot />
   {siteConfig.floatingControls.music && <FloatingMusic />}
-  {siteConfig.floatingControls.backToTop && <BackToTop />}
-  {siteConfig.floatingControls.backToBottom && <BackToBottom />}
+  {scrollButtons.filter(({ enabled }) => enabled).map(({ edge, label, icon }) => (
+    <button
+      type="button"
+      class="floating-control-button floating-scroll-button"
+      data-scroll-edge={edge}
+      aria-label={label}
+      title={label}
+    >
+      <Icon name={icon} />
+    </button>
+  ))}
 </div>
+
+<script>
+  import { getScrollBehavior } from "@/utils/post/motion-level";
+
+  // Scroll controls adapted from astro-koharu FloatingGroup (AGPL-3.0).
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".floating-scroll-button")) {
+    button.addEventListener("click", () => {
+      const top = button.dataset.scrollEdge === "top" ? 0 : document.documentElement.scrollHeight;
+      window.scrollTo({ top, behavior: getScrollBehavior() });
+    });
+  }
+</script>
 
 <style is:global>
   /* Visual treatment adapted from astro-koharu FloatingGroup (AGPL-3.0). */
@@ -67,28 +94,32 @@ import FloatingMusic from "./FloatingMusic.astro";
     align-items: flex-end; /* 右对齐 */
     pointer-events: none; /* 容器不阻挡点击 */
     
-    /* 默认桌面端位置 - 对应 BackToTop 的位置 */
+    /* 桌面端默认位置 */
     --floating-controls-right: 2rem;
     right: var(--floating-controls-right);
     bottom: 4rem;
   }
 
-  /* 响应式调整 - 保持原有的位置逻辑 */
+  /* 窄屏断点优先决定右侧间距。 */
+  @media (min-resolution: 2dppx) {
+    .floating-controls-container {
+      --floating-controls-right: max(0.5rem, 2rem - 2vw);
+      bottom: max(3rem, 4rem - 5vh);
+    }
+  }
+
   @media (max-width: 1024px) {
     .floating-controls-container {
       --floating-controls-right: 1rem;
-      bottom: 4rem;
     }
   }
 
   @media (max-width: 768px) {
     .floating-controls-container {
       --floating-controls-right: 0.75rem;
-      bottom: 4rem;
     }
     .floating-controls-container .floating-music,
-    .floating-controls-container #back-to-top-wrapper,
-    .floating-controls-container #back-to-bottom-wrapper {
+    .floating-controls-container .floating-scroll-button {
       display: none;
     }
   }
@@ -96,30 +127,12 @@ import FloatingMusic from "./FloatingMusic.astro";
   @media (max-width: 480px) {
     .floating-controls-container {
       --floating-controls-right: 0.5rem;
-      bottom: 4rem;
     }
   }
 
-  /* 高缩放比例适配 */
-  @media (min-resolution: 2dppx) {
-    .floating-controls-container {
-      --floating-controls-right: max(0.5rem, 2rem - 2vw);
-      bottom: max(3rem, 4rem - 5vh);
-    }
-  }
-  
-  /* 横屏模式适配 */
-  @media (orientation: landscape) and (max-height: 500px) {
-    .floating-controls-container {
-      bottom: 4rem; 
-    }
-  }
-
-  /* 极低分辨率适配 */
   @media (max-width: 320px) {
     .floating-controls-container {
         --floating-controls-right: 0.125rem;
-        bottom: 4rem;
     }
   }
 </style>

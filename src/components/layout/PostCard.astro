@@ -19,9 +19,7 @@ interface Props {
 	category: string | null;
 	image: string;
 	description: string;
-	draft: boolean;
 	pinned?: boolean;
-	style: string;
 }
 const {
 	entry,
@@ -33,7 +31,6 @@ const {
 	image,
 	description,
 	pinned,
-	style,
 } = Astro.props;
 const className = Astro.props.class;
 const categoryAppearance = category ? categoryConfig[category.trim()] : undefined;
@@ -42,8 +39,7 @@ const remarkPluginFrontmatter = await getPostRenderMetadata(entry);
 const basePath = getFileDirFromPath(entry.filePath || "");
 const words = remarkPluginFrontmatter.words as number | undefined;
 const excerpt = description || remarkPluginFrontmatter.excerpt;
-const wordLabel =
-	words === 1 ? i18n(I18nKey.wordCount) : i18n(I18nKey.wordsCount);
+const wordLabel = i18n(I18nKey.wordCount);
 
 const updatedDate = siteConfig.showLastModified && updated
 	&& formatDateToYYYYMMDD(updated) !== formatDateToYYYYMMDD(published)
@@ -59,7 +55,6 @@ const updatedDate = siteConfig.showLastModified && updated
     "card-base flex w-full overflow-hidden rounded-(--radius-large) cursor-pointer",
     className,
   ]}
-  style={style}
   data-url={url}
   role="link"
   tabindex="0"

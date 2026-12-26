@@ -4,18 +4,13 @@ import { isHomePage } from "@/utils/navigation";
 import { getPaginationPageUrl } from "@/utils/pagination";
 import { initPageFeatures } from "@/utils/page-features-init";
 
-void initPageFeatures()
-	.catch((error) => console.warn("页面功能初始化失败:", error));
-// Swup 导航后初始化页面功能。
-document.addEventListener("astro:page-load", initPageFeatures);
+function loadPageFeatures() {
+	void initPageFeatures().catch((error) => console.warn("页面功能初始化失败:", error));
+}
 
-document.addEventListener("click", (event) => {
-	const panel = document.getElementById("nav-menu-panel");
-	const target = event.target;
-	if (!panel || !(target instanceof Node) || panel.contains(target)) return;
-	if (target instanceof Element && target.closest("#nav-menu-switch, #scheme-switch")) return;
-	panel.classList.add("mobile-menu-closed");
-});
+loadPageFeatures();
+// Swup 导航后初始化页面功能。
+document.addEventListener("astro:page-load", loadPageFeatures);
 
 // Navigation lifecycle ported from LyraVoid/Shirone Layout.astro (MIT).
 function isPaginationVisit(targetUrl: string): boolean {
@@ -145,12 +140,10 @@ const setup = () => {
 		if (!scrollStarted) finishVisit();
 	});
 	window.swup.hooks.on("visit:abort", finishVisit);
-	if (window.swup.hooks.exists("scroll:end")) {
-		window.swup.hooks.on("scroll:start", () => {
-			if (visitActive) scrollStarted = true;
-		});
-		window.swup.hooks.on("scroll:end", finishVisit);
-	}
+	window.swup.hooks.on("scroll:start", () => {
+		if (visitActive) scrollStarted = true;
+	});
+	window.swup.hooks.on("scroll:end", finishVisit);
 	const moduleKey = (s: HTMLScriptElement) => s.src || s.textContent;
 	const executedModules = new Set(
 		Array.from(

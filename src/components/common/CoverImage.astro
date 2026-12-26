@@ -13,7 +13,6 @@ interface Props {
 	basePath?: string;
 	preview?: boolean; // 预览模式（文章列表页，小尺寸）；false 为详情页（大尺寸）
 	loading?: "eager" | "lazy";
-	deferSrc?: boolean;
 }
 
 const {
@@ -24,7 +23,6 @@ const {
 	basePath = "/",
 	preview = false,
 	loading = "eager",
-	deferSrc = false,
 } = Astro.props;
 const className = Astro.props.class;
 
@@ -46,9 +44,6 @@ const localWidths = localWidth
 // 图片样式
 const imageClass = "w-full h-full object-cover";
 const imageStyle = `object-position: ${position};`;
-const shouldDeferRemoteSrc = deferSrc && !isLocal;
-const transparentPlaceholder =
-	"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3C/svg%3E";
 const remoteSrc = isPublic ? url(src) : src;
 ---
 
@@ -58,7 +53,7 @@ const remoteSrc = isPublic ? url(src) : src;
   preview ? 'min-h-[150px] md:min-h-0' : 'min-h-[300px]'
 ]}>
   <!-- 本地封面生成响应式 AVIF 和 WebP，远程封面直接加载 -->
-  {img && !shouldDeferRemoteSrc && (
+  {img && (
     <Picture
       src={img}
       alt={alt || ""}
@@ -79,9 +74,9 @@ const remoteSrc = isPublic ? url(src) : src;
     />
   )}
 
-  {!isLocal && (!img || shouldDeferRemoteSrc) && (
+  {!isLocal && !img && (
     <img
-      src={shouldDeferRemoteSrc ? transparentPlaceholder : remoteSrc}
+      src={remoteSrc}
       width={preview ? 396 : 1200}
       height={preview ? 240 : 800}
       alt={alt || ""}
@@ -92,15 +87,12 @@ const remoteSrc = isPublic ? url(src) : src;
       style={imageStyle}
       loading={loading}
       decoding="auto"
-      data-lazy-src={shouldDeferRemoteSrc ? remoteSrc : ""}
-      data-preview={preview ? "true" : "false"}
     />
   )}
 </div>
 
 <style>
-  img.cover-image-preview,
-  img[data-preview="true"] {
+  img.cover-image-preview {
     min-height: 150px;
     @media (min-width: 768px) {
       min-height: 0;

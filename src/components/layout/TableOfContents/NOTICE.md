@@ -8,9 +8,9 @@ and are licensed under [AGPL-3.0](LICENSE).
   `heading-scroll-lock.ts` and `motion-level.ts`.
 - `src/styles/toc.css`.
 
-Folumio patched `useTocGlide.ts` to follow reading progress from the current row's
-knot without spring animation, and
-`useHeadingTree.ts` to exclude Folumio's permalink from directory labels.
+Folumio highlights and follows the active heading without spring animation.
+The table of contents uses Astro's rendered heading list and excludes Folumio's
+permalink marker from labels.
 
 Folumio supplies the article layout, theme colors, translated labels, drawer state,
 and local import paths.

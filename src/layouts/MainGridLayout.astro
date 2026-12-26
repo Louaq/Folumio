@@ -4,7 +4,6 @@ import LeftSideBar from "@components/layout/LeftSideBar.astro";
 import Navbar from "@components/layout/Navbar.astro";
 import HeaderYiyan from "@components/layout/HeaderYiyan.astro";
 import type { MarkdownHeading } from "astro";
-import { showSidebarOnMobile } from "@/utils/widget-manager";
 import { isHomePage } from "@/utils/navigation";
 import Layout from "./Layout.astro";
 
@@ -69,7 +68,7 @@ const bannerMetadata = await Astro.slots.render("banner-metadata");
           if (saved?.url === location.href && saved.top > 0) {
             history.scrollRestoration = "manual";
             root.dataset.reloadScroll = String(saved.top);
-            if (saved.blockCount !== undefined) root.dataset.reloadBlockCount = String(saved.blockCount);
+            root.dataset.reloadBlockCount = String(saved.blockCount);
             if (saved.commentHeight) root.dataset.reloadCommentHeight = String(saved.commentHeight);
             if (saved.anchor) root.dataset.reloadAnchor = JSON.stringify(saved.anchor);
             root.classList.add("is-restoring-scroll");
@@ -95,7 +94,7 @@ const bannerMetadata = await Astro.slots.render("banner-metadata");
 <div class="relative w-full z-30 pointer-events-none site-banner-layout">
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
     <div class="relative w-full max-w-(--page-width) mx-auto pointer-events-auto">
-        <div id="main-grid" class={`w-full left-0 right-0 grid grid-cols-1 grid-rows-[auto_1fr_auto] mx-auto gap-4 px-2 md:px-4 ${!showSidebarOnMobile ? 'mobile-no-sidebar' : ''} ${isPostPageCheck ? 'onload-animation' : ''}`}
+        <div id="main-grid" class={`w-full left-0 right-0 grid grid-cols-1 grid-rows-[auto_1fr_auto] mx-auto gap-4 px-2 md:px-4 ${isPostPageCheck ? 'onload-animation' : ''}`}
         >
             <div id="home-banner-wrapper" hidden={!showBanner} class:list={["min-w-0 lg:col-start-2 lg:row-start-1", showBanner && "transition-swup-fade transition-main"]}>
                 {showBanner && (
@@ -140,9 +139,7 @@ const bannerMetadata = await Astro.slots.render("banner-metadata");
         if (root.dataset.reloadScroll !== undefined) {
           const top = Number(root.dataset.reloadScroll);
           const blocks = Array.from(document.querySelectorAll(".custom-md :is(.expressive-code, .katex-display-container)"));
-          const preceding = root.dataset.reloadBlockCount === undefined
-            ? blocks.filter((block) => block.getBoundingClientRect().top + scrollY < top + innerHeight)
-            : blocks.slice(0, Number(root.dataset.reloadBlockCount));
+          const preceding = blocks.slice(0, Number(root.dataset.reloadBlockCount));
           for (const block of preceding) block.style.contentVisibility = "visible";
           const content = document.getElementById("swup-container");
           const grid = document.getElementById("main-grid");

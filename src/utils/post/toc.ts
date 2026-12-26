@@ -11,12 +11,6 @@ export interface Heading {
   children: Heading[];
 }
 
-/** Everything a TOC tree needs to render itself, shared through React context */
-export interface TocContextValue {
-  activeId: string;
-  onHeadingClick: (id: string) => void;
-}
-
 /** Build a hierarchical tree from a flat, document-ordered heading list */
 export function buildHeadingTree(flatHeadings: Array<{ id: string; text: string; level: number }>): Heading[] {
   const tree: Heading[] = [];
@@ -56,13 +50,6 @@ export function flattenHeadings(headings: Heading[]): Heading[] {
   return headings.flatMap((heading) => [heading, ...flattenHeadings(heading.children)]);
 }
 
-interface ReadingPosition {
-  /** Index into the section list, -1 while the line is above the first section */
-  index: number;
-  /** Fraction of the current section above the reading line, 0–1 */
-  progress: number;
-}
-
 const clamp01 = (value: number) => Math.min(Math.max(value, 0), 1);
 
 /**
@@ -76,13 +63,9 @@ export function readingLineAt(scrollY: number, viewportHeight: number, maxScroll
   return scrollY + offsetTop + reach * (viewportHeight - offsetTop);
 }
 
-/** Locate `line` among consecutive sections that open at `starts` (ascending) and close at `end` */
-export function locateReading(starts: number[], end: number, line: number): ReadingPosition {
+/** Index of the last heading at or above the reading line, or -1 above the first heading. */
+export function locateReading(starts: number[], line: number): number {
   let index = -1;
   while (index + 1 < starts.length && starts[index + 1] <= line) index++;
-  if (index < 0) return { index, progress: 0 };
-
-  const start = starts[index];
-  const span = (starts[index + 1] ?? end) - start;
-  return { index, progress: span > 0 ? clamp01((line - start) / span) : 1 };
+  return index;
 }

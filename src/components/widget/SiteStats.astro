@@ -3,8 +3,8 @@ import WidgetLayout from "@/components/common/WidgetLayout.astro";
 import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-import { getSortedPosts } from "@/utils/content-utils";
-import { calcRuntime } from "@/utils/site-runtime";
+import { getSitePostStats } from "@/utils/content-utils";
+import { getSiteRuntimeLabels } from "@/utils/site-runtime";
 
 interface Props {
 	class?: string;
@@ -15,32 +15,8 @@ const { class: className, style } = Astro.props;
 
 const siteStartDate = siteConfig.siteStartDate || "2025-01-01";
 
-const posts = await getSortedPosts();
-
-let totalWords = 0;
-for (const post of posts) {
-	if (post.body) {
-		// 移除 Markdown 空白字符后计算字数
-		const text = post.body
-			.replace(/\s+/g, " ") // 合并空白
-			.trim();
-
-		// 分别计算中文字符和英文单词
-		const chineseChars = text.match(/[\u4e00-\u9fa5]/g) || [];
-		const englishWords = text.match(/[a-zA-Z]+/g) || [];
-
-		totalWords += chineseChars.length + englishWords.length;
-	}
-}
-
-const now = new Date();
-const runtime = calcRuntime(new Date(siteStartDate), now);
-const lastPostDate = posts.reduce((latest, post) =>
-	Math.max(latest, post.data.published.getTime(), post.data.updated?.getTime() ?? 0), 0);
-const daysSinceLastUpdate = Math.max(0, Math.floor((now.getTime() - lastPostDate) / 86400000));
-const lastUpdateText = daysSinceLastUpdate === 0
-	? i18n(I18nKey.today)
-	: i18n(I18nKey.siteStatsDaysAgo).replace("{days}", String(daysSinceLastUpdate));
+const { totalWords, lastPostDate } = await getSitePostStats();
+const { runningTime, lastUpdate } = getSiteRuntimeLabels(siteStartDate, lastPostDate);
 const totalWordsText = totalWords >= 10000
 	? `${(totalWords / 10000).toFixed(2)} 万`
 	: totalWords.toLocaleString("zh-CN");
@@ -50,11 +26,11 @@ const totalWordsText = totalWords >= 10000
   <site-stats-summary class="grid grid-cols-3 gap-1 text-center" data-start-date={siteStartDate} data-last-post-date={lastPostDate}>
     <div class="flex min-w-0 flex-col items-center gap-1">
       <span class="text-[13px] text-(--content-meta)">{i18n(I18nKey.siteStatsRunningDays)}</span>
-      <span class="text-sm tabular-nums text-(--deep-text)" data-stat-id="running-days">{runtime.years}年{runtime.months}个月</span>
+      <span class="text-sm tabular-nums text-(--deep-text)" data-stat-id="running-days">{runningTime}</span>
     </div>
     <div class="flex min-w-0 flex-col items-center gap-1">
       <span class="text-[13px] text-(--content-meta)">{i18n(I18nKey.siteStatsLastUpdate)}</span>
-      <span class="text-sm tabular-nums text-(--deep-text)" data-stat-id="last-update">{lastPostDate ? lastUpdateText : "\u2014"}</span>
+      <span class="text-sm tabular-nums text-(--deep-text)" data-stat-id="last-update">{lastUpdate}</span>
     </div>
     <div class="flex min-w-0 flex-col items-center gap-1">
       <span class="text-[13px] text-(--content-meta)">{i18n(I18nKey.siteStatsTotalWords)}</span>
@@ -64,34 +40,16 @@ const totalWordsText = totalWords >= 10000
 </WidgetLayout>
 
 <script>
-  import I18nKey from "@/i18n/i18nKey";
-  import { i18n } from "@/i18n/translation";
-  import { calcRuntime } from "@/utils/site-runtime";
+  import { getSiteRuntimeLabels } from "@/utils/site-runtime";
 
   class SiteStatsSummary extends HTMLElement {
-    private timer: number | undefined;
-
     connectedCallback() {
-      this.update();
-      this.timer = window.setInterval(() => this.update(), 60 * 60 * 1000);
-    }
-
-    disconnectedCallback() {
-      window.clearInterval(this.timer);
-    }
-
-    private update() {
-      const now = new Date();
-      const runtime = calcRuntime(new Date(this.dataset.startDate!), now);
-      this.querySelector('[data-stat-id="running-days"]')!.textContent = `${runtime.years}年${runtime.months}个月`;
-
-      const lastPostDate = Number(this.dataset.lastPostDate);
-      if (lastPostDate) {
-        const days = Math.max(0, Math.floor((now.getTime() - lastPostDate) / 86400000));
-        this.querySelector('[data-stat-id="last-update"]')!.textContent = days === 0
-          ? i18n(I18nKey.today)
-          : i18n(I18nKey.siteStatsDaysAgo).replace("{days}", String(days));
-      }
+      const { runningTime, lastUpdate } = getSiteRuntimeLabels(
+        this.dataset.startDate!,
+        Number(this.dataset.lastPostDate),
+      );
+      this.querySelector('[data-stat-id="running-days"]')!.textContent = runningTime;
+      this.querySelector('[data-stat-id="last-update"]')!.textContent = lastUpdate;
     }
   }
 

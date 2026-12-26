@@ -3,12 +3,12 @@
 
 /* 移动端无侧边栏布局优化 */
 @media (width < 1024px) {
-    .mobile-no-sidebar {
+    #main-grid {
         display: block !important;
         width: 100% !important;
     }
 
-    .mobile-no-sidebar main {
+    #main-grid > main {
         width: 100% !important;
         max-width: 100% !important;
         margin: 0 !important;
@@ -16,7 +16,7 @@
         padding-right: 0 !important;
     }
 
-    .mobile-no-sidebar #content-wrapper {
+    #main-grid #content-wrapper {
         width: 100% !important;
         max-width: 100% !important;
         margin: 0 !important;
@@ -291,10 +291,6 @@ body[data-page-type="home"] #home-banner-wrapper .banner-stage__copy p {
     max-height: calc(100dvh - 3rem);
     overflow-y: auto;
     scrollbar-width: thin;
-    gap: 1rem;
-  }
-
-  #left-sidebar > div {
     gap: 1rem;
   }
 }

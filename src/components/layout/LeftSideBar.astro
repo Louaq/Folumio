@@ -4,11 +4,6 @@ import SiteStats from "@/components/widget/SiteStats.astro";
 import TechInfo from "@/components/widget/TechInfo.astro";
 import PostPageTOC from "./PostPageTOC.astro";
 import type { MarkdownHeading } from "astro";
-import type { WidgetComponentConfig } from "@/types/config";
-import {
-	getComponentStyle,
-	getComponentsByPosition,
-} from "@/utils/widget-manager";
 
 interface Props {
 	class?: string;
@@ -18,60 +13,16 @@ interface Props {
 
 const { class: className, isPost = false, postHeadings = [] } = Astro.props;
 
-const isVisible = (component: WidgetComponentConfig) =>
-	isPost ? component.showPost : component.type !== "toc";
-
-const topComponents = getComponentsByPosition("top").filter(isVisible);
-const stickyComponents = getComponentsByPosition("sticky").filter(isVisible);
-
-const componentMap = {
-	announcement: Announcement,
-	stats: SiteStats,
-	techInfo: TechInfo,
-	toc: PostPageTOC,
-};
-
-function renderComponent(
-	component: WidgetComponentConfig,
-	index: number,
-) {
-	return {
-		Component: componentMap[component.type],
-		props: {
-			class: component.class ?? "",
-			style: getComponentStyle(component, index),
-			...component.customProps,
-			...(component.type === "toc" ? { headings: postHeadings } : {}),
-		},
-	};
-}
 ---
 
 <div id="left-sidebar" class:list={[className, "w-full gap-5"]}>
-  <!-- 随页面滚动的组件区域 -->
-  {
-    topComponents.length > 0 && (
-      <div class="flex flex-col w-full gap-5 shrink-0">
-        {topComponents.map((component, index) => {
-          const { Component, props } = renderComponent(component, index);
-          return <Component {...props} />;
-        })}
-      </div>
-    )
-  }
-
-  {
-    stickyComponents.length > 0 && (
-      <div
-        class="flex flex-col w-full gap-5 shrink-0"
-      >
-        {stickyComponents.map((component, index) => {
-          const { Component, props } = renderComponent(component, index);
-          return <Component {...props} />;
-        })}
-      </div>
-    )
-  }
+  {isPost ? (
+    <PostPageTOC class="onload-animation" headings={postHeadings} />
+  ) : (
+    <>
+      <Announcement class="onload-animation" />
+      <SiteStats style="animation-delay: 50ms" />
+      <TechInfo style="animation-delay: 100ms" />
+    </>
+  )}
 </div>
-
-<!-- 左侧边栏显示/隐藏由父布局传入的 Tailwind 类控制 -->

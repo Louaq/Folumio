@@ -4,7 +4,6 @@ import { getContainerRenderer as getMDXRenderer } from "@astrojs/mdx";
 import rss, { type RSSFeedItem } from "@astrojs/rss";
 import { getSortedPosts } from "@utils/content-utils";
 import { getPostUrlForEntry } from "@utils/navigation";
-import type { APIContext } from "astro";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import sanitizeHtml from "sanitize-html";
 import { siteConfig } from "@/config";
@@ -18,7 +17,7 @@ function stripInvalidXmlChars(str: string): string {
 	);
 }
 
-export async function GET(context: APIContext): Promise<Response> {
+export async function GET(): Promise<Response> {
 	const blog = await getSortedPosts();
 	const rssMode = siteConfig.rss?.mode ?? "full";
 
@@ -51,7 +50,7 @@ export async function GET(context: APIContext): Promise<Response> {
 	return rss({
 		title: siteConfig.title,
 		description: siteConfig.subtitle || "No description",
-		site: context.site ?? "https://louaq.io",
+		site: siteConfig.site_url,
 		customData: `<templateTheme>Folumio</templateTheme>
 		<templateThemeVersion>${pkg.version}</templateThemeVersion>
 		<templateThemeUrl>https://github.com/Louaq/Folumio</templateThemeUrl>

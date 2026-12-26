@@ -9,7 +9,6 @@ import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
 import { getFileDirFromPath, getResolvedPostPath } from "@utils/navigation";
 import PostMetadata from "@/components/layout/PostMeta.astro";
-import PostStaleNoticeBanner from "@/components/layout/PostStaleNoticeBanner.astro";
 import { profileConfig } from "@/config/profileConfig";
 import { siteConfig } from "@/config/siteConfig";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
@@ -103,10 +102,27 @@ const jsonLd = {
 
 
       {shouldShowOutdatedNotice && (
-        <PostStaleNoticeBanner
-          title={i18n(I18nKey.lastModifiedNoticeTitle)}
-          body={staleNoticeBody}
-        />
+        <div class="mb-6 onload-animation">
+          <div
+            class="post-outdated-notice relative grid w-full items-stretch overflow-hidden rounded-lg bg-(--btn-plain-bg-hover) px-3.5 py-2 sm:px-4 sm:py-2.5"
+            role="note"
+          >
+            <div class="flex w-full items-center gap-2.5">
+              <span class="shrink-0 font-bold text-(--primary) text-[14.5px] sm:text-[15px]">
+                {i18n(I18nKey.lastModifiedNoticeTitle)}
+              </span>
+              <span
+                class="shrink-0 text-neutral-300 dark:text-neutral-600"
+                aria-hidden="true"
+              >
+                |
+              </span>
+              <span class="min-w-0 flex-1 dark:text-neutral-400 text-[14px] sm:text-[14.5px]">
+                {staleNoticeBody}
+              </span>
+            </div>
+          </div>
+        </div>
       )}
 
 
@@ -121,7 +137,6 @@ const jsonLd = {
         siteConfig.license.enable && (
           <License
             title={entry.data.title}
-            id={entry.id}
             pubDate={entry.data.published}
             author={entry.data.author}
             sourceLink={entry.data.sourceLink}

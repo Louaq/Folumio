@@ -6,14 +6,14 @@ import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import { getArchiveGroups, getTagList } from "@/utils/content-utils";
+import { getArchiveGroups } from "@/utils/content-utils";
 
 export const getStaticPaths = (async ({ paginate }) => {
-	const [tags, { byTag }] = await Promise.all([getTagList(), getArchiveGroups()]);
+	const { tags, byTag } = await getArchiveGroups();
 	const pageSize = siteConfig.pagination.postsPerPage;
 
 	return tags.flatMap((tagItem) => {
-		return paginate(byTag.get(tagItem.name.trim()) ?? [], {
+		return paginate(byTag.get(tagItem.name)!, {
 			pageSize,
 			params: { tag: tagItem.name },
 		});

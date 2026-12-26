@@ -1,7 +1,6 @@
 ---
 import Comment from "@components/comment/index.astro";
 import GroupSection from "./_friends/GroupSection.astro";
-import ApplicationInfo from "./_friends/ApplicationInfo.astro";
 import FriendInformation from "./_friends/FriendInformation.astro";
 import {
 	commentConfig,
@@ -35,9 +34,7 @@ const description =
 		{friendGroupList.map((group) => <GroupSection group={group} />)}
 
 		{friendsPageConfig.showCustomContent !== false && (
-			<FriendInformation>
-				<ApplicationInfo />
-			</FriendInformation>
+			<FriendInformation />
 		)}
 		{isCommentEnabled && <div class="mt-6"><Comment /></div>}
 	</div>

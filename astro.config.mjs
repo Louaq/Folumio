@@ -72,9 +72,9 @@ const collapsibleConfig = expressiveCodeConfig.pluginCollapsible;
 const collapsibleOptions =
 	collapsibleConfig?.enable === true
 		? {
-				lineThreshold: collapsibleConfig.lineThreshold ?? 15,
-				previewLines: collapsibleConfig.previewLines ?? 8,
-				defaultCollapsed: collapsibleConfig.defaultCollapsed ?? true,
+				lineThreshold: collapsibleConfig.lineThreshold,
+				previewLines: collapsibleConfig.previewLines,
+				defaultCollapsed: collapsibleConfig.defaultCollapsed,
 				expandedAnnouncement: i18n(I18nKey.codeCollapsibleExpanded),
 				collapsedAnnouncement: i18n(I18nKey.codeCollapsibleCollapsed),
 			}

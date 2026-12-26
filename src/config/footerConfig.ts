@@ -1,6 +1,8 @@
 import type { FooterConfig } from "../types/config";
 import { getEnabledFriendGroups } from "./friendsConfig";
 
+const DEFAULT_VISITOR_API_URL = "https://events.vercount.one/api/v2/log";
+
 export const footerConfig: FooterConfig = {
 	// 探索
 	explore: {
@@ -37,9 +39,11 @@ export const footerConfig: FooterConfig = {
 		// 页脚访客计数（Vercount）
 		visitorCount: {
 			enable: true,
-			apiUrl: "https://events.vercount.one/api/v2/log",
+			apiUrl: DEFAULT_VISITOR_API_URL,
 			showSitePv: true, // 全站访问量
 			showSiteUv: true, // 全站访客数
 		},
 	},
 };
+
+export const visitorApiUrl = footerConfig.information.visitorCount?.apiUrl || DEFAULT_VISITOR_API_URL;

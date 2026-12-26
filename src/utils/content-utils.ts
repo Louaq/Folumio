@@ -8,8 +8,7 @@ type PostEntry = CollectionEntry<"posts">;
 let sortedPostsPromise: Promise<PostEntry[]> | undefined;
 let archivePostsPromise: Promise<ArchivePost[]> | undefined;
 let archiveGroupsPromise: Promise<ArchiveGroups> | undefined;
-let tagListPromise: Promise<Tag[]> | undefined;
-let categoryListPromise: Promise<Category[]> | undefined;
+let sitePostStatsPromise: Promise<{ totalWords: number; lastPostDate: number }> | undefined;
 
 // Content collections are immutable during one build. Cache the shared derivations so
 // every generated route does not scan and sort the complete collection again.
@@ -52,9 +51,18 @@ export function getArchivePostsList(): Promise<ArchivePost[]> {
 	return archivePostsPromise;
 }
 
+type Tag = {
+	name: string;
+	count: number;
+};
+
+type Category = Tag & { url: string };
+
 type ArchiveGroups = {
 	byTag: Map<string, ArchivePost[]>;
 	byCategory: Map<string, ArchivePost[]>;
+	tags: Tag[];
+	categories: Category[];
 };
 
 function addToArchiveGroup(groups: Map<string, ArchivePost[]>, key: string, post: ArchivePost) {
@@ -63,87 +71,45 @@ function addToArchiveGroup(groups: Map<string, ArchivePost[]>, key: string, post
 	else groups.set(key, [post]);
 }
 
+function countArchiveGroups(groups: Map<string, ArchivePost[]>): Tag[] {
+	return Array.from(groups, ([name, posts]) => ({ name, count: posts.length }))
+		.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+}
+
 export function getArchiveGroups(): Promise<ArchiveGroups> {
 	archiveGroupsPromise ??= getArchivePostsList().then((posts) => {
 		const byTag = new Map<string, ArchivePost[]>();
 		const byCategory = new Map<string, ArchivePost[]>();
+		const uncategorizedLabel = i18n(I18nKey.uncategorized);
+		const uncategorizedKey = uncategorizedLabel.toLowerCase();
+
 		for (const post of posts) {
-			addToArchiveGroup(byCategory, post.category, post);
+			const category = !post.category || post.category.toLowerCase() === uncategorizedKey
+				? uncategorizedLabel
+				: post.category;
+			addToArchiveGroup(byCategory, category, post);
 			for (const tag of new Set(post.tags.map((tag) => tag.trim()))) {
-				addToArchiveGroup(byTag, tag, post);
+				if (tag) addToArchiveGroup(byTag, tag, post);
 			}
 		}
-		return { byTag, byCategory };
+
+		const tags = countArchiveGroups(byTag);
+		const categories = countArchiveGroups(byCategory).map((category) => ({
+			...category,
+			url: getCategoryUrl(category.name),
+		}));
+
+		return { byTag, byCategory, tags, categories };
 	});
 	return archiveGroupsPromise;
 }
 
-type Tag = {
-	name: string;
-	count: number;
-};
-
 export async function getTagList(): Promise<Tag[]> {
-	if (tagListPromise) return tagListPromise;
-
-	tagListPromise = getSortedPosts().then((allBlogPosts) => {
-		const countMap: { [key: string]: number } = {};
-		allBlogPosts.forEach((post: { data: { tags: string[] } }) => {
-			post.data.tags.forEach((tag: string) => {
-				if (!countMap[tag]) countMap[tag] = 0;
-				countMap[tag]++;
-			});
-		});
-
-		const keys: string[] = Object.keys(countMap).sort((a, b) => {
-			return a.toLowerCase().localeCompare(b.toLowerCase());
-		});
-
-		return keys.map((key) => ({ name: key, count: countMap[key] }));
-	});
-
-	return tagListPromise;
+	return (await getArchiveGroups()).tags;
 }
 
-type Category = {
-	name: string;
-	count: number;
-	url: string;
-};
-
 export async function getCategoryList(): Promise<Category[]> {
-	if (categoryListPromise) return categoryListPromise;
-
-	categoryListPromise = getSortedPosts().then((allBlogPosts) => {
-		const count: { [key: string]: number } = {};
-		allBlogPosts.forEach((post: { data: { category: string | null } }) => {
-			if (!post.data.category) {
-				const ucKey = i18n(I18nKey.uncategorized);
-				count[ucKey] = count[ucKey] ? count[ucKey] + 1 : 1;
-				return;
-			}
-
-			const categoryName = post.data.category.trim();
-
-			count[categoryName] = count[categoryName] ? count[categoryName] + 1 : 1;
-		});
-
-		const lst = Object.keys(count).sort((a, b) => {
-			return a.toLowerCase().localeCompare(b.toLowerCase());
-		});
-
-		const ret: Category[] = [];
-		for (const c of lst) {
-			ret.push({
-				name: c,
-				count: count[c],
-				url: getCategoryUrl(c),
-			});
-		}
-		return ret;
-	});
-
-	return categoryListPromise;
+	return (await getArchiveGroups()).categories;
 }
 
 export function getCategoryUrl(category: string | null): string {
@@ -176,4 +142,21 @@ export function getPostRenderMetadata(entry: CollectionEntry<"posts">) {
 		metadataCache.set(entry.id, pending);
 	}
 	return pending;
+}
+
+/** Share sitewide totals across all pages that render the sidebar. */
+export function getSitePostStats() {
+	sitePostStatsPromise ??= getSortedPosts().then(async (posts) => {
+		let lastPostDate = 0;
+		const metadata = await Promise.all(posts.map((post) => {
+			lastPostDate = Math.max(lastPostDate, post.data.published.getTime(), post.data.updated?.getTime() ?? 0);
+			return getPostRenderMetadata(post);
+		}));
+		const totalWords = metadata.reduce(
+			(total, { words }) => total + (typeof words === "number" ? words : 0),
+			0,
+		);
+		return { totalWords, lastPostDate };
+	});
+	return sitePostStatsPromise;
 }

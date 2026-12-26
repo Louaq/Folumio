@@ -79,13 +79,9 @@ export type SiteConfig = {
 
 export enum LinkPreset {
 	Home = 0,
-	Archive = 1,
 	About = 2,
 	Friends = 3,
 	Watchlist = 7,
-	Categories = 8,
-	Tags = 9,
-	Articles = 11,
 	Essays = 12,
 }
 
@@ -137,7 +133,6 @@ export type CommentConfig = {
 export type LIGHT_DARK_MODE = "light" | "system" | "dark";
 
 export type ExpressiveCodeConfig = {
-	theme?: string;
 	darkTheme: string;
 	lightTheme: string;
 	pluginCollapsible?: PluginCollapsibleConfig;
@@ -151,7 +146,6 @@ export type PluginCollapsibleConfig = {
 };
 
 export type AnnouncementConfig = {
-	// enable 属性已移除，现在通过 sidebarLayoutConfig 统一控制
 	title?: string; // 公告栏标题
 	content: string; // 公告栏内容（支持 HTML）
 };
@@ -210,42 +204,6 @@ export type FooterConfig = {
 			showSiteUv?: boolean; // 显示全站访客数（UV）
 		};
 		copyright: { name: string; url: string };
-	};
-};
-
-// 组件配置类型定义
-export type WidgetComponentType =
-	| "announcement"
-	| "stats"
-	| "techInfo"
-	| "toc";
-
-export type WidgetComponentConfig = {
-	type: WidgetComponentType; // 组件类型
-	enable: boolean; // 是否启用该组件
-	showPost: boolean; // 是否在文章详情页显示该组件
-	position: "top" | "sticky"; // 组件位置：top=固定在顶部，sticky=粘性定位（可滚动）
-	order?: number; // 组件显示顺序（数字越小越靠前）
-	class?: string; // CSS 类名，用于应用样式和动画
-	animationDelay?: number; // 动画延迟时间（毫秒），用于错开动画效果
-	style?: string; // 自定义内联样式
-	responsive?: {
-		hidden?: ("mobile" | "tablet" | "desktop")[]; // 在指定设备上隐藏
-	};
-	customProps?: Record<string, unknown>; // 自定义属性，用于扩展组件功能
-};
-
-export type SidebarLayoutConfig = {
-	components: WidgetComponentConfig[]; // 侧边栏组件配置列表
-	defaultAnimation?: {
-		enable: boolean; // 是否启用默认动画
-		baseDelay: number; // 基础延迟时间（毫秒）
-		increment: number; // 递增延迟时间（毫秒），每个组件依次增加的延迟
-	};
-	responsive?: {
-		layout: {
-			mobile: "hidden" | "drawer" | "sidebar"; // 移动端布局模式：hidden=不显示侧边栏，drawer=抽屉模式，sidebar=显示侧边栏
-		};
 	};
 };
 

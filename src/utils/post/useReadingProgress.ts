@@ -1,118 +1,53 @@
-/**
- * useReadingProgress Hook
- *
- * Follows the article's reading line. The current heading is React state; section progress streams to
- * `subscribeFrame` listeners on every frame, so per-frame visuals never re-render the tree.
- *
- * Section offsets are cached relative to the article. One article-position read per frame
- * keeps progress correct when content above it expands; visibility and size changes remeasure headings.
- *
- * @example
- * ```tsx
- * const { flat, activeIndex, subscribeFrame } = useReadingProgress(headings);
- * ```
- */
-
+import { useEffect, useState } from 'react';
 import { getLockedHeadingId } from './heading-scroll-lock';
 import { flattenHeadings, type Heading, locateReading, readingLineAt } from './toc';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-interface ReadingFrame {
-  /** Heading whose section holds the reading line, '' above the first heading */
-  id: string;
-  /** Fraction of that section above the reading line, 0–1 */
-  progress: number;
-}
-
-type ReadingFrameListener = (frame: ReadingFrame) => void;
-
-export interface ReadingProgress {
-  /** Every heading in document order */
-  flat: Heading[];
-  /** Document-order index of the heading under the reading line, -1 above the first heading */
-  activeIndex: number;
-  /** Subscribe to the reading position; a new listener immediately receives the latest frame */
-  subscribeFrame: (listener: ReadingFrameListener) => () => void;
-}
-
-export function useReadingProgress(headings: Heading[]): ReadingProgress {
-  const flat = useMemo(() => flattenHeadings(headings), [headings]);
-  const order = useMemo(() => new Map(flat.map((heading, index) => [heading.id, index])), [flat]);
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const listeners = useRef(new Set<ReadingFrameListener>());
-  const latest = useRef<ReadingFrame>({ id: '', progress: 0 });
-
-  const subscribeFrame = useCallback((listener: ReadingFrameListener) => {
-    listeners.current.add(listener);
-    listener(latest.current);
-    return () => {
-      listeners.current.delete(listener);
-    };
-  }, []);
+/** Track the active heading using offsets measured relative to the article. */
+export function useReadingProgress(headings: Heading[]): string {
+  const [activeId, setActiveId] = useState('');
 
   useEffect(() => {
-    setActiveIndex(-1);
-    latest.current = { id: '', progress: 0 };
+    setActiveId('');
+    const article = document.querySelector('#post-container article');
+    if (!article) return;
 
-    const article = document.querySelector('article');
-    const elements = flat.map((heading) => document.getElementById(heading.id));
-    if (!article || elements.length === 0 || elements.some((element) => !element)) return;
-    const headingElements = elements as HTMLElement[];
-    const headingAncestors = new Set<Element>();
-    for (const element of headingElements) {
-      let ancestor: Element | null = element;
-      while (ancestor && ancestor !== article) {
-        headingAncestors.add(ancestor);
-        ancestor = ancestor.parentElement;
-      }
-    }
-    headingAncestors.add(article);
+    const elements = flattenHeadings(headings)
+      .map(({ id }) => document.getElementById(id))
+      .filter((element): element is HTMLElement => element !== null && article.contains(element));
+    if (elements.length === 0) return;
 
-    let visibleIndexes: number[] = [];
+    let visible: HTMLElement[] = [];
     let starts: number[] = [];
     let offsetTop = 0;
-    let end = 0;
-    let currentIndex = -1;
+    let currentId = '';
     let frame = 0;
     let disposed = false;
     let needsMeasure = true;
 
-    const measure = () => {
-      const box = article.getBoundingClientRect();
-      // Match the anchor landing point and account for browser pixel rounding.
-      offsetTop = Number.parseFloat(getComputedStyle(headingElements[0]).scrollMarginTop) + 1;
-      visibleIndexes = headingElements.flatMap((element, index) => (element.getClientRects().length ? [index] : []));
-      starts = visibleIndexes.map((index) => headingElements[index].getBoundingClientRect().top - box.top);
-      end = box.height;
-      needsMeasure = false;
-    };
-
     const update = () => {
       frame = 0;
-      if (needsMeasure) measure();
+      const articleTop = article.getBoundingClientRect().top;
+      if (needsMeasure) {
+        // Match the anchor landing point and account for browser pixel rounding.
+        offsetTop = Number.parseFloat(getComputedStyle(elements[0]).scrollMarginTop) + 1;
+        visible = elements.filter((element) => element.getClientRects().length > 0);
+        starts = visible.map((element) => element.getBoundingClientRect().top - articleTop);
+        needsMeasure = false;
+      }
+
+      const scrollY = window.scrollY;
       const maxScrollY = document.documentElement.scrollHeight - window.innerHeight;
-      const articleTop = article.getBoundingClientRect().top + window.scrollY;
-      const line = readingLineAt(window.scrollY, window.innerHeight, maxScrollY, offsetTop) - articleTop;
-      let position = locateReading(starts, end, line);
+      const line = readingLineAt(scrollY, window.innerHeight, maxScrollY, offsetTop) - articleTop - scrollY;
+      // Keep the clicked heading active during smooth scrolling.
+      const lockedId = getLockedHeadingId();
+      const id = lockedId && visible.some((element) => element.id === lockedId)
+        ? lockedId
+        : visible[locateReading(starts, line)]?.id ?? '';
 
-      // A TOC click pins its heading while the smooth scroll runs. The sections it flies past were
-      // skipped: they should not become active.
-      const lockedIndex = order.get(getLockedHeadingId() ?? '') ?? -1;
-      const lockedVisibleIndex = lockedIndex >= 0 ? visibleIndexes.indexOf(lockedIndex) : -1;
-      if (lockedVisibleIndex >= 0) {
-        position = { index: lockedVisibleIndex, progress: position.index === lockedVisibleIndex ? position.progress : 0 };
+      if (id !== currentId) {
+        currentId = id;
+        setActiveId(id);
       }
-
-      const index = visibleIndexes[position.index] ?? -1;
-      if (index !== currentIndex) {
-        currentIndex = index;
-        setActiveIndex(index);
-      }
-      latest.current = {
-        id: flat[index]?.id ?? '',
-        progress: position.progress,
-      };
-      for (const listener of listeners.current) listener(latest.current);
     };
 
     const schedule = () => {
@@ -125,22 +60,12 @@ export function useReadingProgress(headings: Heading[]): ReadingProgress {
       schedule();
     };
 
-    // Coalesce initial, font and resize measurements after the header commits its DOM.
     schedule();
     window.addEventListener('scroll', schedule, { passive: true });
-    // The heading scroll lock releases on `scrollend`; re-read once it has
     window.addEventListener('scrollend', schedule);
     window.addEventListener('resize', remeasure);
     const observer = new ResizeObserver(remeasure);
     observer.observe(article);
-    const visibilityObserver = new MutationObserver((records) => {
-      if (records.some((record) => headingAncestors.has(record.target as Element))) remeasure();
-    });
-    visibilityObserver.observe(article, {
-      attributes: true,
-      subtree: true,
-      attributeFilter: ['class', 'style', 'hidden', 'open'],
-    });
     document.fonts.ready.then(remeasure);
 
     return () => {
@@ -150,9 +75,8 @@ export function useReadingProgress(headings: Heading[]): ReadingProgress {
       window.removeEventListener('scrollend', schedule);
       window.removeEventListener('resize', remeasure);
       observer.disconnect();
-      visibilityObserver.disconnect();
     };
-  }, [flat, order]);
+  }, [headings]);
 
-  return { flat, activeIndex, subscribeFrame };
+  return activeId;
 }

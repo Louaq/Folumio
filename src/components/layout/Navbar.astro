@@ -142,27 +142,5 @@ function setupNavbarActiveSync() {
     document.addEventListener("astro:page-load", updateNavbarActiveLinks);
 }
 
-function loadButtonScript() {
-    const navbar = document.getElementById("navbar")!;
-    const menuBtn = document.getElementById("nav-menu-switch");
-    const menuPanel = document.getElementById("nav-menu-panel");
-
-    if (menuBtn) {
-        menuBtn.onclick = () => {
-            navbar.classList.add("mobile-nav-animated");
-            menuPanel?.classList.toggle("mobile-menu-closed");
-        };
-    }
-    document.addEventListener("swup:visit:start", () => {
-        menuPanel?.classList.add("mobile-menu-closed");
-    });
-    window.matchMedia("(min-width: 1024px)").addEventListener("change", () => {
-        navbar.classList.remove("mobile-nav-animated");
-        menuPanel?.classList.add("mobile-menu-closed");
-    });
-}
-
 setupNavbarActiveSync();
-loadButtonScript();
-
 </script>
