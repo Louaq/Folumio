@@ -20,15 +20,6 @@ function track(img: HTMLImageElement): void {
 	img.addEventListener("error", clear);
 }
 
-function initMarkdownImages(): void {
-	const imgs = document.querySelectorAll<HTMLImageElement>(
-		".custom-md img.markdown-img",
-	);
-	for (const img of imgs) {
-		track(img);
-	}
-}
-
 function collectDeferredBlocks(): HTMLElement[] {
 	return Array.from(
 		document.querySelectorAll<HTMLElement>(
@@ -53,5 +44,7 @@ export function warmBlocksBeforeElement(target: Element): () => void {
 }
 
 export function initPostRendering(post: HTMLElement): void {
-	if (post.querySelector(".custom-md img.markdown-img")) initMarkdownImages();
+	for (const img of post.querySelectorAll<HTMLImageElement>(".custom-md img.markdown-img")) {
+		track(img);
+	}
 }

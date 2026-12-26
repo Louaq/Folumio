@@ -23,14 +23,8 @@ export function GithubCardComponent(properties, children) {
 		);
 
 	const repo = properties.repo;
-	const cardUuid = `GC${Math.random().toString(36).slice(-6)}`; // Collisions are not important
-
-	const nAvatar = h(`div#${cardUuid}-avatar`, { class: "gc-avatar" });
-	const nLanguage = h(
-		`span#${cardUuid}-language`,
-		{ class: "gc-language" },
-		"-",
-	);
+	const nAvatar = h("div", { class: "gc-avatar" });
+	const nLanguage = h("span", { class: "gc-language" }, "-");
 
 	const nTitle = h("div", { class: "gc-titlebar" }, [
 		h("div", { class: "gc-titlebar-left" }, [
@@ -44,158 +38,23 @@ export function GithubCardComponent(properties, children) {
 		h("div", { class: "github-logo" }),
 	]);
 
-	const nDescription = h(
-		`div#${cardUuid}-description`,
-		{ class: "gc-description" },
-		"Loading repository info...",
-	);
-
-	const nStars = h(`div#${cardUuid}-stars`, { class: "gc-stars" }, "-");
-	const nForks = h(`div#${cardUuid}-forks`, { class: "gc-forks" }, "-");
-	const nLicense = h(`div#${cardUuid}-license`, { class: "gc-license" }, "-");
-
-	const nScript = h(
-		`script#${cardUuid}-script`,
-		{},
-		`
-      (() => {
-        const repo = ${JSON.stringify(repo)};
-        const cardId = ${JSON.stringify(cardUuid)};
-        const cachePrefix = "github-card:";
-        const cacheKey = cachePrefix + repo;
-        const cacheTtl = 1000 * 60 * 60 * 24 * 7;
-        const cacheLimit = 32;
-        const requestTimeout = 3500;
-        const memoryCache = window.__githubCardCache || (window.__githubCardCache = new Map());
-
-        const el = (name) => document.getElementById(cardId + "-" + name);
-        const compact = (value) => Intl.NumberFormat("en-us", {
-          notation: "compact",
-          maximumFractionDigits: 1,
-        }).format(value || 0).replaceAll("\\u202f", "");
-
-        const normalize = (data) => ({
-          description: data.description?.replace(/:[a-zA-Z0-9_]+:/g, "") || "Description not set",
-          language: data.language || "-",
-          forks: data.forks,
-          stars: data.stargazers_count,
-          license: data.license?.spdx_id || "no-license",
-          avatarUrl: data.owner?.avatar_url || "",
-        });
-
-        const render = (data) => {
-          if (!data) return;
-          el("description").innerText = data.description || "Description not set";
-          el("language").innerText = data.language || "-";
-          el("forks").innerText = compact(data.forks);
-          el("stars").innerText = compact(data.stars);
-          el("license").innerText = data.license || "no-license";
-
-          const avatarEl = el("avatar");
-          if (data.avatarUrl) {
-            avatarEl.style.backgroundImage = "url(" + data.avatarUrl + "&s=32)";
-            avatarEl.style.backgroundColor = "transparent";
-          }
-
-          const card = el("card");
-          card?.classList.remove("fetch-waiting", "fetch-error");
-        };
-
-        const readStorageCache = (key) => {
-          try {
-            const payload = JSON.parse(localStorage.getItem(key) || "null");
-            if (!payload || !payload.data || !payload.updatedAt) return null;
-            return payload;
-          } catch {
-            return null;
-          }
-        };
-
-        const pruneStorageCache = () => {
-          const entries = [];
-          const cutoff = Date.now() - cacheTtl;
-          for (const key of Object.keys(localStorage)) {
-            if (!key.startsWith(cachePrefix)) continue;
-            const payload = readStorageCache(key);
-            if (!payload || payload.updatedAt <= cutoff) localStorage.removeItem(key);
-            else entries.push({ key, updatedAt: payload.updatedAt });
-          }
-          entries.sort((a, b) => b.updatedAt - a.updatedAt);
-          for (const { key } of entries.slice(cacheLimit)) localStorage.removeItem(key);
-        };
-
-        const remember = (payload) => {
-          memoryCache.delete(repo);
-          memoryCache.set(repo, payload);
-          if (memoryCache.size > cacheLimit) memoryCache.delete(memoryCache.keys().next().value);
-        };
-
-        const writeCache = (data) => {
-          const payload = { data, updatedAt: Date.now() };
-          remember(payload);
-          try {
-            localStorage.setItem(cacheKey, JSON.stringify(payload));
-            pruneStorageCache();
-          } catch {
-            // Ignore storage quota and private-mode failures.
-          }
-        };
-
-        const cached = memoryCache.get(repo) || readStorageCache(cacheKey);
-        try {
-          pruneStorageCache();
-        } catch {
-          // Ignore private-mode failures.
-        }
-        if (cached?.data) {
-          render(cached.data);
-          if (Date.now() - cached.updatedAt < cacheTtl) {
-            remember(cached);
-            return;
-          }
-          memoryCache.delete(repo);
-        }
-
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), requestTimeout);
-
-        fetch("https://api.github.com/repos/" + repo, {
-          referrerPolicy: "no-referrer",
-          signal: controller.signal,
-        }).then((response) => {
-          if (!response.ok) throw new Error("GitHub API returned " + response.status);
-          return response.json();
-        }).then((rawData) => {
-          const data = normalize(rawData);
-          writeCache(data);
-          render(data);
-        }).catch(() => {
-          const card = el("card");
-          card?.classList.remove("fetch-waiting");
-          card?.classList.add("fetch-error");
-          if (!cached?.data) {
-            el("description").innerText = "Repository info unavailable";
-          }
-        }).finally(() => {
-          clearTimeout(timer);
-        });
-      })();
-    `,
-	);
+	const nDescription = h("div", { class: "gc-description" }, "Loading repository info...");
+	const nStars = h("div", { class: "gc-stars" }, "-");
+	const nForks = h("div", { class: "gc-forks" }, "-");
+	const nLicense = h("div", { class: "gc-license" }, "-");
 
 	return h(
-		`a#${cardUuid}-card`,
+		"a",
 		{
 			class: "card-github fetch-waiting no-styling",
 			href: `https://github.com/${repo}`,
 			target: "_blank",
-			repo,
+			"data-github-repo": repo,
 		},
 		[
 			nTitle,
 			nDescription,
 			h("div", { class: "gc-infobar" }, [nStars, nForks, nLicense, nLanguage]),
-			nScript,
 		],
 	);
 }

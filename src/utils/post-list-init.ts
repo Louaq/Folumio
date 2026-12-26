@@ -5,8 +5,8 @@ import { navigateToPage } from "@/utils/navigation";
  *
  * 卡片本身没有 <a>，跳转完全依赖这段委托脚本。而该组件只在列表页渲染，
  * 它的 <script> 也就只在列表页出现；swup 不会执行新页面的脚本，于是
- * 「先落地文章页 → 再点首页」时卡片会完全点不动。改由 Layout 常驻脚本调用。
- * 监听器挂在 document 上，重复调用会先移除再绑定，是幂等的。
+ * 「先落地文章页 → 再点首页」时卡片会完全点不动。
+ * 首次进入有文章卡片的页面时加载此模块，之后复用 document 上的监听器。
  */
 let mouseDownData: { x: number; y: number; target: HTMLElement | null } = {
 	x: 0,
@@ -81,14 +81,6 @@ function handlePostCardKeydown(e: KeyboardEvent) {
 	}
 }
 
-export function initPostList(): void {
-	document.removeEventListener("mousedown", handlePostCardMouseDown);
-	document.removeEventListener("click", handlePostCardClick);
-	document.removeEventListener("keydown", handlePostCardKeydown);
-
-	document.addEventListener("mousedown", handlePostCardMouseDown, {
-		passive: true,
-	});
-	document.addEventListener("click", handlePostCardClick);
-	document.addEventListener("keydown", handlePostCardKeydown);
-}
+document.addEventListener("mousedown", handlePostCardMouseDown, { passive: true });
+document.addEventListener("click", handlePostCardClick);
+document.addEventListener("keydown", handlePostCardKeydown);

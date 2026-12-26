@@ -2,6 +2,10 @@
   --ec-codeBg: #f5f7fa;
 }
 
+.expressive-code .copy .feedback {
+  display: none !important;
+}
+
 .custom-md .expressive-code {
   & .frame {
     overflow: hidden;
