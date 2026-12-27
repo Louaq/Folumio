@@ -70,23 +70,6 @@ export const zh_CN: Translation = {
 	[Key.siteStatsDaysAgo]: "{days}天前",
 	[Key.today]: "今天",
 
-	// Player messages adapted from astro-koharu (AGPL-3.0).
-	[Key.musicPlay]: "播放",
-	[Key.musicPause]: "暂停",
-	[Key.musicMute]: "静音",
-	[Key.musicPrevTrack]: "上一曲",
-	[Key.musicNextTrack]: "下一曲",
-	[Key.musicVolume]: "音量 {percent}%",
-	[Key.musicProgress]: "播放进度",
-	[Key.musicPlayModeOrder]: "顺序播放",
-	[Key.musicPlayModeRandom]: "随机播放",
-	[Key.musicPlayModeLoop]: "单曲循环",
-	[Key.musicLoading]: "加载播放列表…",
-	[Key.musicLoadError]: "加载失败: {error}",
-	[Key.musicRetry]: "重试",
-	[Key.musicEmpty]: "暂无曲目",
-	[Key.musicClosePanel]: "关闭面板",
-
 	// 页脚访客计数
 	[Key.visitorSitePv]: "访问量",
 	[Key.visitorSiteUv]: "访客数",

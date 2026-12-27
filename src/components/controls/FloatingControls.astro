@@ -1,7 +1,6 @@
 ---
 import { siteConfig } from "@/config/siteConfig";
 import { Icon } from "astro-icon/components";
-import FloatingMusic from "./FloatingMusic.astro";
 
 const { backToTop, backToBottom } = siteConfig.floatingControls;
 const scrollButtons = [
@@ -13,7 +12,6 @@ const scrollButtons = [
 
 <div class="floating-controls-container">
   <slot />
-  {siteConfig.floatingControls.music && <FloatingMusic />}
   {scrollButtons.filter(({ enabled }) => enabled).map(({ edge, label, icon }) => (
     <button
       type="button"
@@ -118,7 +116,6 @@ const scrollButtons = [
     .floating-controls-container {
       --floating-controls-right: 0.75rem;
     }
-    .floating-controls-container .floating-music,
     .floating-controls-container .floating-scroll-button {
       display: none;
     }

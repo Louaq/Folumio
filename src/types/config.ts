@@ -20,7 +20,6 @@ export type SiteConfig = {
 	font: FontConfig;
 
 	floatingControls: {
-		music: boolean;
 		backToTop: boolean;
 		backToBottom: boolean;
 	};

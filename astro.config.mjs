@@ -138,7 +138,7 @@ export default defineConfig({
 					...Object.values(categoryConfig).map(({ icon }) => icon.slice("lucide:".length)),
 				],
 				"ph": ["planet-duotone"],
-				"ri": ["arrow-up-s-line", "arrow-down-s-line", "github-fill", "mail-line", "music-2-line", "music-2-fill", "subway-line"],
+				"ri": ["arrow-up-s-line", "arrow-down-s-line", "github-fill", "mail-line", "subway-line"],
 				"tabler": [
 					"archive", "arrow-left", "arrow-right", "arrow-up-right", "book", "chevron-down", "chevron-left", "chevron-right", "chevrons-down",
 					"external-link", "eye", "file-pencil", "files", "folder-open", "home", "home-pin", "link", "movie", "pin",

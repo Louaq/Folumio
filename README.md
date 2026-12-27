@@ -43,7 +43,6 @@
 - 🏠 首页一言、文章置顶
 - 🧭 桌面端三栏布局、移动端抽屉导航，主导航使用 Tabler 线性图标，有独立标题的页面使用 `页面标题 | 站点标题` 作为浏览器标签标题
 - 🧩 右侧栏组件：重要提醒、博客统计、技术信息，文章详情页显示目录；支持配置组件开关、顺序和吸顶位置
-- 🎵 悬浮音乐播放器（唱片封面、播放列表、进度和音量控制，可展开收起，Swup 换页不中断）
 - 🏷️ 分类、标签、归档、RSS、站点地图
 - 🎬 追番 / 观影清单（动画、电影、剧集）
 - 🔗 友链分组与权重排序、紧凑头像列表、带动画的悬停详情、博客信息复制及申请友链选项卡
@@ -141,17 +140,6 @@ PDF 预览和视频播放默认关闭，使用对应指令时请在文章 frontm
 | `::pdf` | `src`（或 `url`）、`title`、`height` | 使用自托管的 pdf.js viewer，带翻页/缩放/搜索/下载工具栏；跨域 PDF 需源站开启 CORS；`height` 默认 `90vh` |
 | `::video` | `src`（或 `url`）、`poster`、`title` | Video.js 播放器，支持 mp4 / webm，`.m3u8` 自动走 hls.js；高度随视频比例自适应 |
 
-## 悬浮音乐
-
-- 页面右下角的音乐按钮可展开和收起播放器，组件位于 `src/components/controls/music`。
-- 播放：支持上一首、下一首、进度拖动、音量和播放列表；收起面板或站内切换页面时继续播放
-- 接口地址：固定使用同源 `/ncm`，由服务器反向代理到网易云兼容接口（适配层见 `src/utils/music-source.ts`）
-- 歌单：站点根路径 `/music.json`，由服务器上的 `scan.mjs` 生成，不在仓库内
-- 开发时 `/ncm`、`/music.json`、`/assets/music` 会被代理到线上站点（见 `astro.config.mjs`）
-- 歌单在首次展开面板时加载，桌面端和移动端均可使用
-- 首次播放通过 `/ncm/token` 完成 PoW 会话认证，随后携带同源 Cookie 获取 `standard` 音源；401 时只重新认证并重试一次
-- 音源为短时签名地址，不缓存或记录；无音源的歌曲自动跳过，过期后重新取链；当前自有 API 不提供歌词
-
 ## 配置
 
 站点外观与功能开关都在 `src/config/` 下：
@@ -205,7 +193,7 @@ PDF 预览和视频播放默认关闭，使用对应指令时请在文章 frontm
 - 构建：`MEILISEARCH_ADMIN_KEY`、`MEILISEARCH_INDEX_NAME`、`PUBLIC_MEILISEARCH_SEARCH_KEY`、`PUBLIC_MEILISEARCH_INDEX_NAME`
 - 部署：`SSH_KEY`、`SSH_HOST`、`SSH_PORT`、`SSH_USER`、`DEPLOY_PATH`
 
-仓库里也有 `vercel.json`、`netlify.toml`，可以托管 `dist/` 静态页面。音乐功能还需要同源 `/ncm` 接口、`/music.json` 歌单及 `/assets/music` 封面资源；这两个托管配置未提供对应服务，需另行部署并配置代理。
+仓库里也有 `vercel.json`、`netlify.toml`，可以托管 `dist/` 静态页面。
 
 ## 目录结构（节选）
 
