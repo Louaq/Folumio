@@ -2,6 +2,7 @@
 import Announcement from "@/components/widget/Announcement.astro";
 import SiteStats from "@/components/widget/SiteStats.astro";
 import TechInfo from "@/components/widget/TechInfo.astro";
+import { rightSidebarConfig } from "@/config/SiderbarConfig";
 import PostPageTOC from "./PostPageTOC.astro";
 import type { MarkdownHeading } from "astro";
 
@@ -12,17 +13,39 @@ interface Props {
 }
 
 const { class: className, isPost = false, postHeadings = [] } = Astro.props;
-
+const { components, defaultAnimation } = rightSidebarConfig;
+const visibleComponents = components
+	.filter((component) => component.enable && (isPost ? component.showPost : component.type !== "toc"))
+	.sort((a, b) => a.order - b.order);
+const positions = ["top", "sticky"] as const;
 ---
 
 <div id="left-sidebar" class:list={[className, "w-full gap-5"]}>
-  {isPost ? (
-    <PostPageTOC class="onload-animation" headings={postHeadings} />
-  ) : (
-    <>
-      <Announcement class="onload-animation" />
-      <SiteStats style="animation-delay: 50ms" />
-      <TechInfo style="animation-delay: 100ms" />
-    </>
-  )}
+  {positions.map((position) => {
+    const group = visibleComponents.filter((component) => component.position === position);
+    return group.length > 0 && (
+      <div data-position={position} class="flex flex-col gap-4">
+        {group.map((component, index) => {
+          const delay = component.animationDelay ?? (defaultAnimation.enable
+            ? defaultAnimation.baseDelay + index * defaultAnimation.increment
+            : 0);
+          const props = {
+            class: component.class,
+            style: delay > 0 ? `animation-delay: ${delay}ms` : undefined,
+          };
+
+          switch (component.type) {
+            case "announcement":
+              return <Announcement {...props} config={component.config} />;
+            case "stats":
+              return <SiteStats {...props} config={component.config} />;
+            case "techInfo":
+              return <TechInfo {...props} />;
+            case "toc":
+              return <PostPageTOC {...props} headings={postHeadings} />;
+          }
+        })}
+      </div>
+    );
+  })}
 </div>

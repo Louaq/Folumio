@@ -1,9 +1,8 @@
 ---
 import { Icon } from "astro-icon/components";
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
-import { siteConfig } from "@/config";
+import { techInfoConfig } from "@/config/techInfoConfig";
 import { url } from "@/utils/navigation";
-import pkg from "../../../package.json";
 
 interface Props {
 	class?: string;
@@ -11,30 +10,10 @@ interface Props {
 }
 
 const { class: className, style } = Astro.props;
-const domain = new URL(siteConfig.site_url).hostname;
-const [packageManager, packageManagerVersion] = pkg.packageManager.split("@");
-
-const services = [
-	{ label: "构建平台", value: "腾讯云", icon: "/assets/images/tencent-cloud.svg", href: "https://cloud.tencent.com/" },
-	{ label: "图片存储", value: "图床小镇", icon: "/assets/images/imgbed.png", href: "https://vip.imgbed.cn/" },
-	{ label: "软件协议", value: "MIT" },
-	{ label: "文章许可", value: siteConfig.license.name },
-	{ label: "规范域名", value: domain },
-];
-
-const buildInfo = [
-	{ label: "Blog", value: pkg.version },
-	{ label: "Astro", value: pkg.dependencies.astro },
-	{ label: "Svelte", value: pkg.dependencies.svelte },
-	{ label: "React", value: pkg.dependencies.react },
-	{ label: "Node", value: process.version },
-	{ label: packageManager, value: packageManagerVersion },
-	{ label: "OS", value: process.platform },
-	{ label: "Arch", value: process.arch },
-];
+const { title, services, buildInfo } = techInfoConfig;
 ---
 
-<WidgetLayout name="技术信息" id="tech-info" class={className} style={style}>
+<WidgetLayout name={title} id="tech-info" class={className} style={style}>
 	<dl class="service-info">
 		{services.map(({ label, value, icon, href }) => (
 			<div>

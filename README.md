@@ -159,12 +159,10 @@ PDF 预览和视频播放默认关闭，使用对应指令时请在文章 frontm
 | 文件 | 内容 |
 | --- | --- |
 | `siteConfig.ts` | 站点信息、首页一言、主题色、悬浮按钮开关、文章 URL 模式、文章许可证信息、过期提醒阈值、页面开关、分页 |
-| `navBarConfig.ts` | 导航栏链接，预设入口及图标在 `src/constants/link-presets.ts` 中维护 |
-| `profileConfig.ts` | 名称、头像、简介 |
-| `quickLinksConfig.ts` | 导航栏和关于页共用的链接 |
-| `sidebarConfig.ts` | 右侧栏组件配置、显示顺序、文章页可见性、吸顶定位及动画 |
+| `navBarConfig.ts` | 导航栏链接、关于页共用的快捷链接及个人资料（名称、头像、简介），导航预设入口及图标在 `src/constants/link-presets.ts` 中维护 |
+| `SiderbarConfig.ts` | 右侧栏组件开关、文章页可见性、顺序、定位、动画延迟、公告和站点统计 |
+| `techInfoConfig.ts` | 技术信息的标题、服务条目和构建信息 |
 | `categoryConfig.ts` | 分类名称、Lucide 图标和配色 |
-| `announcementConfig.ts` | 侧边栏公告 |
 | `essaysConfig.ts` | 随笔页标题、简介及随笔列表 |
 | `commentConfig.ts` | 评论系统（Twikoo） |
 | `expressiveCodeConfig.ts` | 代码块主题 |

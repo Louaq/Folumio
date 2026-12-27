@@ -9,8 +9,6 @@ export {
 	getEnabledFriendGroups,
 } from "./friendsConfig"; 
 
-export { navBarConfig } from "./navBarConfig"; 
-export { profileConfig } from "./profileConfig"; 
-export { quickLinksConfig } from "./quickLinksConfig";
+export { navBarConfig, profileConfig, quickLinksConfig } from "./navBarConfig";
 
 export { siteConfig } from "./siteConfig";

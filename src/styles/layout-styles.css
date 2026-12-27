@@ -286,12 +286,15 @@ body[data-page-type="home"] #home-banner-wrapper .banner-stage__copy p {
 
 @media (min-width: 1024px) {
   #left-sidebar {
+    gap: 1rem;
+  }
+
+  #left-sidebar > [data-position="sticky"] {
     position: sticky;
     top: 1.5rem;
     max-height: calc(100dvh - 3rem);
     overflow-y: auto;
     scrollbar-width: thin;
-    gap: 1rem;
   }
 }
 

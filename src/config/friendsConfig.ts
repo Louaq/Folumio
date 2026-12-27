@@ -3,7 +3,7 @@ import type {
 	FriendLink,
 	FriendsPageConfig,
 } from "../types/config";
-import { profileConfig } from "./profileConfig";
+import { profileConfig } from "./navBarConfig";
 import { siteConfig } from "./siteConfig";
 
 // 本站友链信息，供友链页面展示及其他站长复制使用

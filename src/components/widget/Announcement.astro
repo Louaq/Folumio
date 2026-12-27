@@ -1,17 +1,15 @@
 ---
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
-import { announcementConfig } from "@/config/announcementConfig";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-
-const config = announcementConfig;
+import type { AnnouncementConfig } from "@/types/config";
 
 interface Props {
 	class?: string;
 	style?: string;
+	config: AnnouncementConfig;
 }
-const className = Astro.props.class;
-const style = Astro.props.style;
+const { class: className, style, config } = Astro.props;
 ---
 
 <WidgetLayout name={config.title || i18n(I18nKey.announcement)} id="announcement" class={className} style={style}>

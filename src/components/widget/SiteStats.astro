@@ -1,6 +1,7 @@
 ---
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
 import { siteConfig } from "@/config";
+import type { StatsConfig } from "@/config/SiderbarConfig";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { getSitePostStats } from "@/utils/content-utils";
@@ -9,9 +10,10 @@ import { getSiteRuntimeLabels } from "@/utils/site-runtime";
 interface Props {
 	class?: string;
 	style?: string;
+	config: StatsConfig;
 }
 
-const { class: className, style } = Astro.props;
+const { class: className, style, config } = Astro.props;
 
 const siteStartDate = siteConfig.siteStartDate || "2025-01-01";
 
@@ -20,22 +22,22 @@ const { runningTime, lastUpdate } = getSiteRuntimeLabels(siteStartDate, lastPost
 const totalWordsText = totalWords >= 10000
 	? `${(totalWords / 10000).toFixed(2)} 万`
 	: totalWords.toLocaleString("zh-CN");
+
+const stats = {
+	"running-days": { label: i18n(I18nKey.siteStatsRunningDays), value: runningTime },
+	"last-update": { label: i18n(I18nKey.siteStatsLastUpdate), value: lastUpdate },
+	"total-words": { label: i18n(I18nKey.siteStatsTotalWords), value: totalWordsText },
+};
 ---
 
 <WidgetLayout name={i18n(I18nKey.siteStats)} id="site-stats" class={`site-summary ${className ?? ""}`} style={style}>
-  <site-stats-summary class="grid grid-cols-3 gap-1 text-center" data-start-date={siteStartDate} data-last-post-date={lastPostDate}>
-    <div class="flex min-w-0 flex-col items-center gap-1">
-      <span class="text-[13px] text-(--content-meta)">{i18n(I18nKey.siteStatsRunningDays)}</span>
-      <span class="text-sm tabular-nums text-(--deep-text)" data-stat-id="running-days">{runningTime}</span>
-    </div>
-    <div class="flex min-w-0 flex-col items-center gap-1">
-      <span class="text-[13px] text-(--content-meta)">{i18n(I18nKey.siteStatsLastUpdate)}</span>
-      <span class="text-sm tabular-nums text-(--deep-text)" data-stat-id="last-update">{lastUpdate}</span>
-    </div>
-    <div class="flex min-w-0 flex-col items-center gap-1">
-      <span class="text-[13px] text-(--content-meta)">{i18n(I18nKey.siteStatsTotalWords)}</span>
-      <span class="text-sm tabular-nums text-(--deep-text)">{totalWordsText}</span>
-    </div>
+  <site-stats-summary class="grid grid-flow-col auto-cols-fr gap-1 text-center" data-start-date={siteStartDate} data-last-post-date={lastPostDate}>
+    {config.items.map((item) => (
+      <div class="flex min-w-0 flex-col items-center gap-1">
+        <span class="text-[13px] text-(--content-meta)">{stats[item].label}</span>
+        <span class="text-sm tabular-nums text-(--deep-text)" data-stat-id={item}>{stats[item].value}</span>
+      </div>
+    ))}
   </site-stats-summary>
 </WidgetLayout>
 
@@ -48,8 +50,9 @@ const totalWordsText = totalWords >= 10000
         this.dataset.startDate!,
         Number(this.dataset.lastPostDate),
       );
-      this.querySelector('[data-stat-id="running-days"]')!.textContent = runningTime;
-      this.querySelector('[data-stat-id="last-update"]')!.textContent = lastUpdate;
+      for (const stat of this.querySelectorAll<HTMLElement>('[data-stat-id="running-days"], [data-stat-id="last-update"]')) {
+        stat.textContent = stat.dataset.statId === "running-days" ? runningTime : lastUpdate;
+      }
     }
   }
 
