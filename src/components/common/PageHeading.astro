@@ -1,0 +1,16 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	title: string;
+	icon: string;
+	headingId?: string;
+}
+
+const { title, icon, headingId } = Astro.props;
+---
+
+<header class="page-heading">
+	<h1 id={headingId} class="section-title">{title}</h1>
+	<Icon name={icon} class="page-heading-mark" aria-hidden="true" />
+</header>

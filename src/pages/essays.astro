@@ -1,5 +1,6 @@
 ---
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
+import PageHeading from "@/components/common/PageHeading.astro";
 import { profileConfig, siteConfig } from "@/config";
 import { essaysConfig } from "@/config/essaysConfig";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
@@ -16,9 +17,7 @@ const essays = [...essaysConfig.items].sort((a, b) =>
 
 <MainGridLayout title={essaysConfig.title} description={essaysConfig.description}>
 	<section class="essays-page" aria-labelledby="essays-heading">
-		<header class="page-heading">
-			<h1 id="essays-heading" class="section-title">{essaysConfig.title}</h1>
-		</header>
+		<PageHeading title={essaysConfig.title} icon="tabler:file-pencil" headingId="essays-heading" />
 		{essays.length > 0 ? (
 			<ol class="essays-list">
 				{essays.map((essay) => {

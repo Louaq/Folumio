@@ -1,4 +1,5 @@
-﻿---
+---
+import PageHeading from "@/components/common/PageHeading.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
@@ -18,9 +19,7 @@ const title = i18n(I18nKey.tags);
 ---
 
 <MainGridLayout title={title} description={title}>
-	<header class="page-heading">
-		<h1 class="section-title">{title}</h1>
-	</header>
+	<PageHeading title={title} icon="tabler:tag" />
 	<div class="tags-page">
 		{tags.length === 0 ? (
 			<p>{i18n(I18nKey.noTags)}</p>

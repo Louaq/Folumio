@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import PageHeading from "@/components/common/PageHeading.astro";
 import Pagination from "@/components/common/Pagination.astro";
 import { Icon } from "astro-icon/components";
 import { siteConfig } from "@/config";
@@ -76,9 +77,7 @@ const statusColor = {
 	description={i18n(I18nKey.watchlistSubtitle)}
 >
 	<div class="watchlist-page">
-		<header class="page-heading">
-			<h1 class="section-title">{title}</h1>
-		</header>
+		<PageHeading title={title} icon="tabler:movie" />
 		<div class="watchlist-shell">
 			{page.data.length > 0 ? (
 				<>

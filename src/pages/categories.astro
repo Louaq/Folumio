@@ -1,98 +1,101 @@
-﻿---
+---
+import PageHeading from "@/components/common/PageHeading.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getCategoryList } from "@/utils/content-utils";
 
 const categories = await getCategoryList();
-const postCount = categories.reduce((total, category) => total + category.count, 0);
+const sortedCategories = [...categories].sort(
+	(a, b) =>
+		b.count - a.count ||
+		a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+);
+const postCount = sortedCategories.reduce(
+	(total, category) => total + category.count,
+	0,
+);
 const title = i18n(I18nKey.categories);
 ---
 
 <MainGridLayout title={title} description={title}>
-	<header class="page-heading">
-		<h1 class="section-title">{title}</h1>
-	</header>
-	<div class="categories-page py-6">
-		<p class="categories-summary">
-			<strong>{categories.length}</strong> 个分类
-			<span class="summary-divider">·</span>
-			<strong>{postCount}</strong> 篇文章
-		</p>
-		{categories.length === 0 ? (
-			<p class="empty-categories">{i18n(I18nKey.uncategorized)}</p>
+	<PageHeading title={title} icon="tabler:folder-open" />
+	<div class="categories-page">
+		{sortedCategories.length === 0 ? (
+			<p>{i18n(I18nKey.uncategorized)}</p>
 		) : (
-			<ul class="categories-page-list">
-				{categories.map((category) => (
-					<li>
-						<a href={category.url} class="category-row">
-							<span class="category-name">{category.name}</span>
-							<span class="category-leader" aria-hidden="true"></span>
-							<span class="category-count">{category.count}<span class="sr-only"> 篇文章</span></span>
-						</a>
-					</li>
-				))}
-			</ul>
+			<>
+				<p class="categories-summary">
+					共 <strong>{sortedCategories.length}</strong> 个分类
+					<span class="summary-divider">·</span>
+					<strong>{postCount}</strong> 篇文章
+				</p>
+				<ul class="categories-list" role="list">
+					{sortedCategories.map((category) => (
+						<li>
+							<a href={category.url} class="category-link">
+								<span class="category-name">{category.name}</span>
+								<span class="category-count">{category.count}<span class="sr-only"> 篇文章</span></span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</>
 		)}
 	</div>
 </MainGridLayout>
 
 <style>
 	.categories-page {
-		color: var(--juejin-text-primary);
-	}
-	.categories-summary {
-		margin-bottom: 2rem;
+		display: grid;
+		gap: 1rem;
+		padding-block: .5rem 2rem;
 		color: var(--content-meta);
 		font-size: .875rem;
 	}
 	.categories-summary strong {
 		color: var(--primary);
-		font-size: 1rem;
-		font-weight: 700;
+		font-variant-numeric: tabular-nums;
 	}
 	.summary-divider {
-		margin-inline: .75rem;
+		margin-inline: .5rem;
 	}
-	.categories-page-list {
+	.categories-list {
 		display: flex;
-		flex-direction: column;
-		gap: .75rem;
+		flex-wrap: wrap;
+		gap: .5rem;
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
-	.category-row {
+	.categories-list li {
+		max-width: 100%;
+	}
+	.category-link {
 		display: flex;
-		align-items: center;
-		gap: .65rem;
-		padding-block: .75rem;
+		align-items: baseline;
+		gap: .45rem;
+		padding: .35rem .65rem;
+		border: 1px solid var(--line-divider);
+		border-radius: var(--radius-lg);
+		color: var(--deep-text);
+		line-height: 1.45;
 	}
 	.category-name {
-		font-size: 1rem;
-		font-weight: 700;
 		overflow-wrap: anywhere;
 	}
-	.category-leader {
-		flex: 1;
-		min-width: 1rem;
-		border-bottom: 2px dotted var(--line-divider);
-	}
 	.category-count {
-		color: var(--primary);
-		font-size: .875rem;
+		font-size: .75rem;
 		font-weight: 400;
+		color: var(--content-meta);
 		font-variant-numeric: tabular-nums;
 	}
-	.category-row:hover .category-name {
+	.category-link:is(:hover, :focus-visible) {
+		background: var(--btn-plain-bg-hover);
 		color: var(--primary);
 	}
-	.category-row:focus-visible {
+	a:focus-visible {
 		outline: 2px solid var(--primary);
 		outline-offset: 4px;
-		border-radius: 4px;
-	}
-	.empty-categories {
-		color: var(--content-meta);
 	}
 </style>

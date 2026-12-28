@@ -1,4 +1,5 @@
 ---
+import PageHeading from "@/components/common/PageHeading.astro";
 import ArchiveList from "@/components/layout/ArchiveList.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
@@ -9,8 +10,6 @@ const posts = await getArchivePostsList();
 const title = i18n(I18nKey.archive);
 ---
 <MainGridLayout title={title}>
-	<header class="page-heading">
-		<h1 class="section-title">{title}</h1>
-	</header>
+	<PageHeading title={title} icon="tabler:archive" />
 	<ArchiveList posts={posts} />
 </MainGridLayout>
