@@ -36,7 +36,6 @@ export const zh_CN: Translation = {
 	[Key.watchlist]: "观影",
 	[Key.watchlistTitle]: "观影清单",
 	[Key.watchlistSubtitle]: "这里记录我正在看、已经看完和打算看的动画。",
-	[Key.watchlistRatingNote]: "星标旁的数字是作品评分，满分 10 分。",
 	[Key.watchlistEmpty]: "暂无观影记录",
 	[Key.watchlistEmptyReason]: "还没有添加任何观影记录，快去配置文件中添加吧",
 

@@ -1,7 +1,6 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import Pagination from "@/components/common/Pagination.astro";
-import PageCover from "@/components/common/PageCover.astro";
 import { Icon } from "astro-icon/components";
 import { siteConfig } from "@/config";
 import {
@@ -48,6 +47,7 @@ if (!siteConfig.pages.watchlist) {
 }
 
 const { page } = Astro.props;
+const title = i18n(I18nKey.watchlistTitle);
 
 const makeWatchAnchorId = (item: WatchlistItem) => {
 	const raw = `anime ${item.title}`.trim();
@@ -57,10 +57,10 @@ const makeWatchAnchorId = (item: WatchlistItem) => {
 };
 
 const statusText = {
-	watching: "在看",
-	completed: "已看",
 	plan_to_watch: "想看",
-};
+	watching: "在看",
+	completed: "看过",
+} satisfies Record<WatchlistItem["status"], string>;
 
 const statusColor = {
 	watching: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20",
@@ -68,19 +68,18 @@ const statusColor = {
 		"text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20",
 	plan_to_watch:
 		"text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-900/20",
-};
+} satisfies Record<WatchlistItem["status"], string>;
 ---
 
 <MainGridLayout
-	title={i18n(I18nKey.watchlistTitle)}
+	title={title}
 	description={i18n(I18nKey.watchlistSubtitle)}
 >
 	<div class="watchlist-page">
-		<PageCover cover={watchlistConfig.cover} title={i18n(I18nKey.watchlistTitle)} description={i18n(I18nKey.watchlistSubtitle)} />
+		<header class="page-heading">
+			<h1 class="section-title">{title}</h1>
+		</header>
 		<div class="watchlist-shell">
-			{watchlistConfig.display.showRating && (
-				<p class="mb-4 text-sm text-(--juejin-text-secondary)">{i18n(I18nKey.watchlistRatingNote)}</p>
-			)}
 			{page.data.length > 0 ? (
 				<>
 					<div class="watchlist-grid">
@@ -139,11 +138,11 @@ const statusColor = {
 						/>
 					</div>
 					<h2 class="text-xl font-semibold text-black/80 dark:text-white/80 mb-3">
-						{i18n(I18nKey.watchlistEmpty)}
+					{i18n(I18nKey.watchlistEmpty)}
 					</h2>
-					<p class="text-black/60 dark:text-white/60 mb-4 max-w-md mx-auto">
-						{i18n(I18nKey.watchlistEmptyReason)}
-					</p>
+				<p class="text-black/60 dark:text-white/60 mb-4 max-w-md mx-auto">
+					{i18n(I18nKey.watchlistEmptyReason)}
+				</p>
 				</div>
 			)}
 		</div>
@@ -156,7 +155,7 @@ const statusColor = {
 	}
 
 	.watchlist-shell {
-		padding-bottom: 1rem;
+		padding-block: 1rem;
 	}
 
 	.watchlist-grid {

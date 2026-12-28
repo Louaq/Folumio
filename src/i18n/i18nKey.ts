@@ -34,7 +34,6 @@ enum I18nKey {
 	watchlist = "watchlist",
 	watchlistTitle = "watchlistTitle",
 	watchlistSubtitle = "watchlistSubtitle",
-	watchlistRatingNote = "watchlistRatingNote",
 	watchlistEmpty = "watchlistEmpty",
 	watchlistEmptyReason = "watchlistEmptyReason",
 

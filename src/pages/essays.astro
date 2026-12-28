@@ -1,6 +1,5 @@
 ---
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
-import PageCover from "@/components/common/PageCover.astro";
 import { profileConfig, siteConfig } from "@/config";
 import { essaysConfig } from "@/config/essaysConfig";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
@@ -13,24 +12,16 @@ if (!siteConfig.pages.essays) {
 const essays = [...essaysConfig.items].sort((a, b) =>
 	b.date.localeCompare(a.date),
 );
-const locale = siteConfig.lang.replace("_", "-");
-const fullDate = new Intl.DateTimeFormat(locale, {
-	year: "numeric",
-	month: "long",
-	day: "numeric",
-	timeZone: "UTC",
-});
 ---
 
 <MainGridLayout title={essaysConfig.title} description={essaysConfig.description}>
-	<section class="essays-page" aria-labelledby="page-cover-title">
-		<PageCover cover={essaysConfig.cover} title={essaysConfig.title} description={essaysConfig.description} />
+	<section class="essays-page" aria-labelledby="essays-heading">
+		<header class="page-heading">
+			<h1 id="essays-heading" class="section-title">{essaysConfig.title}</h1>
+		</header>
 		{essays.length > 0 ? (
 			<ol class="essays-list">
 				{essays.map((essay) => {
-					const date = new Date(essay.date);
-					const dateText = fullDate.format(date);
-
 					return (
 						<li class="essay-item">
 							<article class="essay-entry">
@@ -47,7 +38,7 @@ const fullDate = new Intl.DateTimeFormat(locale, {
 									)}
 									<div class="essay-author-info">
 										<span class="essay-author">{profileConfig.name}</span>
-										<time class="essay-date" datetime={essay.date} title={essay.date}>{dateText}</time>
+										<time class="essay-date" datetime={essay.date}>{essay.date}</time>
 									</div>
 								</header>
 								<p class="essay-content">{essay.content}</p>
@@ -88,18 +79,14 @@ const fullDate = new Intl.DateTimeFormat(locale, {
 
 	.essays-list {
 		display: grid;
+		gap: .875rem;
 		list-style: none;
-		margin: 0;
+		margin: 1rem 0 0;
 		padding: 0;
 	}
 
 	.essay-item {
 		min-width: 0;
-		padding: 1.25rem 0;
-	}
-
-	.essay-item + .essay-item {
-		border-top: 1px solid var(--line-divider);
 	}
 
 	.essay-item :global(.essay-avatar) {
@@ -110,7 +97,9 @@ const fullDate = new Intl.DateTimeFormat(locale, {
 	}
 
 	.essay-entry {
-		min-width: 0;
+		padding: 1rem;
+		border: 1px solid var(--line-divider);
+		border-radius: var(--radius-large);
 	}
 
 	.essay-header {
@@ -134,7 +123,8 @@ const fullDate = new Intl.DateTimeFormat(locale, {
 	}
 
 	.essay-date {
-		font-size: .85rem;
+		font-size: .8125rem;
+		font-variant-numeric: tabular-nums;
 		color: var(--content-meta);
 	}
 
@@ -142,7 +132,7 @@ const fullDate = new Intl.DateTimeFormat(locale, {
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 		font-size: .95rem;
-		line-height: 1.9;
+		line-height: 1.65;
 		margin: 0;
 	}
 
@@ -179,8 +169,8 @@ const fullDate = new Intl.DateTimeFormat(locale, {
 	}
 
 	@media (max-width: 640px) {
-		.essay-item {
-			padding: 1rem 0;
+		.essay-entry {
+			padding: .875rem;
 		}
 
 		.essay-item :global(.essay-avatar) {

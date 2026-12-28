@@ -4,7 +4,6 @@ import type { WatchlistConfig, WatchlistItem } from "./types";
 export type { WatchlistConfig, WatchlistItem } from "./types";
 
 export const watchlistConfig: WatchlistConfig = {
-	cover: "/assets/covers/8.webp",
 	items: animeItems,
 	display: {
 		sortBy: "date",

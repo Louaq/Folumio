@@ -7,12 +7,10 @@ type Essay = {
 export const essaysConfig: {
 	title: string;
 	description: string;
-	cover: string;
 	items: Essay[];
 } = {
 	title: "随笔",
 	description: "记录日常的片刻与想法。",
-	cover: "/assets/covers/7.webp",
 	items: [
 		{
 			date: "2026-12-23",
