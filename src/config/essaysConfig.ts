@@ -13,8 +13,8 @@ export const essaysConfig: {
 	description: "记录日常的片刻与想法。",
 	items: [
 		{
-			date: "2026-12-23",
-			content: "test test test",
+			date: "2026-12-28",
+			content: "放假！！！",
 		},
 		{
 			date: "2026-12-12",

@@ -6,7 +6,11 @@ import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getArchivePostsList } from "@/utils/content-utils";
 
 const posts = await getArchivePostsList();
+const title = i18n(I18nKey.archive);
 ---
-<MainGridLayout title={i18n(I18nKey.archive)}>
+<MainGridLayout title={title}>
+	<header class="page-heading">
+		<h1 class="section-title">{title}</h1>
+	</header>
 	<ArchiveList posts={posts} />
 </MainGridLayout>

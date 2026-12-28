@@ -13,104 +13,105 @@ const sortedTags = [...tags].sort(
 );
 const commonTags = sortedTags.filter((tag) => tag.count > 1);
 const singleTags = sortedTags.filter((tag) => tag.count === 1);
-const maxCount = sortedTags[0]?.count ?? 1;
 const groups = [commonTags, singleTags];
+const title = i18n(I18nKey.tags);
 ---
 
-<MainGridLayout title={i18n(I18nKey.tags)} description={i18n(I18nKey.tags)}>
-	<section
-		class="tags-page py-7 sm:py-9"
-		aria-label={i18n(I18nKey.tags)}
-	>
-		<div class="tags-header">
-			<p>
-				<strong>{tags.length}</strong> 个标签{sortedTags.length > 0 && (
-					<span> · 最常用 <a href={getTagUrl(sortedTags[0].name)}>{sortedTags[0].name}</a></span>
-				)}
-			</p>
-		</div>
+<MainGridLayout title={title} description={title}>
+	<header class="page-heading">
+		<h1 class="section-title">{title}</h1>
+	</header>
+	<div class="tags-page">
 		{tags.length === 0 ? (
 			<p>{i18n(I18nKey.noTags)}</p>
-		) : groups.map((group, index) => {
-			const cloud = (
-				<ul class="tags-cloud">
-					{group.map((tag) => (
-						<li>
-							<a
-								href={getTagUrl(tag.name)}
-								class:list={[
-									"tag-link",
-									{ "popular-tag": tag.count > 1 && tag.count >= maxCount / 2 },
-								]}
-								style={`--tag-size: ${14 + 8 * (tag.count - 1) / Math.max(1, maxCount - 1)}px`}
-							>
-								{tag.name}<sup>{tag.count}</sup>
-							</a>
-						</li>
-					))}
-				</ul>
-			);
-			return index === 0 ? cloud : group.length > 0 && (
-				<details class="single-tags" open>
-					<summary>还有 {singleTags.length} 个只出现过一次的标签</summary>
-					{cloud}
-				</details>
-			);
-		})}
-	</section>
+		) : (
+			<>
+				<p class="tags-summary">共 <strong>{tags.length}</strong> 个标签</p>
+				{groups.map((group, index) => {
+					if (group.length === 0) return null;
+					const list = (
+						<ul class="tags-list" role="list">
+							{group.map((tag) => (
+								<li>
+									<a href={getTagUrl(tag.name)} class="tag-link">
+										<span class="tag-name">{tag.name}</span>
+										<span class="tag-count">{tag.count}<span class="sr-only"> 篇文章</span></span>
+									</a>
+								</li>
+							))}
+						</ul>
+					);
+					return index === 0 ? (
+						<section class="common-tags" aria-labelledby="common-tags-title">
+							<h2 id="common-tags-title">常用标签</h2>
+							{list}
+						</section>
+					) : (
+						<details class="single-tags" open={commonTags.length === 0}>
+							<summary>只出现一次的标签 <span class="tag-count">（{group.length}）</span></summary>
+							{list}
+						</details>
+					);
+				})}
+			</>
+		)}
+	</div>
 </MainGridLayout>
 
 <style>
 	.tags-page {
+		display: grid;
+		gap: 1rem;
+		padding-block: .5rem 2rem;
 		color: var(--content-meta);
+		font-size: .875rem;
 	}
-	.tags-header {
-		margin-bottom: 2rem;
-		font-size: 14px;
-	}
-	.tags-header strong,
-	.tags-header a {
-		font-size: 18px;
-		font-weight: 600;
+	.tags-summary strong {
 		color: var(--primary);
+		font-variant-numeric: tabular-nums;
 	}
-	.tags-cloud {
+	.common-tags h2,
+	.single-tags summary {
+		color: var(--deep-text);
+		font-size: .95rem;
+		font-weight: 600;
+	}
+	.tags-list {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 12px 16px;
+		gap: .5rem;
 		list-style: none;
-		margin: 0;
+		margin: .65rem 0 0;
 		padding: 0;
 	}
-	.tag-link {
-		font-size: var(--tag-size);
-		line-height: 1.6;
-		overflow-wrap: anywhere;
-		transition: color 180ms ease;
+	.tags-list li {
+		max-width: 100%;
 	}
-	.tag-link sup {
-		margin-left: 3px;
-		font-size: 10px;
+	.tag-link {
+		display: flex;
+		align-items: baseline;
+		gap: .45rem;
+		padding: .35rem .65rem;
+		border: 1px solid var(--line-divider);
+		border-radius: var(--radius-lg);
+		color: var(--deep-text);
+		line-height: 1.45;
+	}
+	.tag-name {
+		overflow-wrap: anywhere;
+	}
+	.tag-count {
+		font-size: .75rem;
 		font-weight: 400;
 		color: var(--content-meta);
+		font-variant-numeric: tabular-nums;
 	}
-	.popular-tag {
-		color: var(--primary);
-		font-weight: 600;
-	}
-	.tag-link:hover {
+	.tag-link:is(:hover, :focus-visible) {
+		background: var(--btn-plain-bg-hover);
 		color: var(--primary);
 	}
-	.single-tags {
-		margin-top: 2rem;
-		font-size: 14px;
-	}
-	summary {
+	.single-tags summary {
 		cursor: pointer;
-	}
-	.single-tags .tags-cloud {
-		margin-top: 1.25rem;
 	}
 	a:focus-visible,
 	summary:focus-visible {

@@ -6,15 +6,9 @@ import { commentConfig, footerConfig, siteConfig } from "@/config";
 import { url as siteUrl } from "@/utils/navigation";
 
 <article class="about-page" aria-label={props.title}>
-  <section class="about-section" aria-labelledby="profile-title">
-    <div class="profile-intro">
-      <p>
-        <strong>很高兴，在这里与你相遇。</strong>
-        <br />
-        {"在医学影像与人工智能的交叉处，读论文、做研究，也把探索的过程记录下来。"}
-      </p>
-    </div>
-
+  <header class="about-intro">
+    <p class="intro-lead">很高兴，在这里与你相遇。</p>
+    <p>在医学影像与人工智能的交叉处，读论文、做研究，也把探索的过程记录下来。</p>
     <ul class="about-tags" role="list">
       <li>医学影像</li>
       <li>多模态学习</li>
@@ -23,23 +17,32 @@ import { url as siteUrl } from "@/utils/navigation";
       <li>深度学习</li>
       <li>实践记录</li>
     </ul>
+  </header>
 
-    <h4 class="subheading">研究与探索</h4>
+  <section class="about-section" aria-labelledby="research-title">
+    <h2 id="research-title">研究与探索</h2>
     <p>让影像中的信息被更好地理解。</p>
     <p class="muted">MRI · CT · PET · 多模态融合 · 医学图像分割 · 图像配准 · 图像重建 · 辅助诊断</p>
-    <ul class="article-list">
-      <li><strong>多模态，更多视角</strong> 关注 MRI、CT、PET 等不同成像模态的融合与分析。</li>
-      <li><strong>从影像到理解</strong> 探索深度学习在医学图像分割、配准与重建中的应用。</li>
-      <li><strong>把探索写下来</strong> 分享前沿论文的阅读心得、技术分析与实践经验。</li>
+    <ul class="research-list" role="list">
+      <li>
+        <strong>多模态，更多视角</strong>
+        <p>关注 MRI、CT、PET 等不同成像模态的融合与分析。</p>
+      </li>
+      <li>
+        <strong>从影像到理解</strong>
+        <p>探索深度学习在医学图像分割、配准与重建中的应用。</p>
+      </li>
+      <li>
+        <strong>把探索写下来</strong>
+        <p>分享前沿论文的阅读心得、技术分析与实践经验。</p>
+      </li>
     </ul>
   </section>
 
   <section class="about-section" aria-labelledby="blog-title">
-    <h3 id="blog-title" class="section-heading">
-      {" 关于本站"}
-    </h3>
+    <h2 id="blog-title">关于本站</h2>
     <p><strong>让知识慢慢积累。</strong> {props.startDate && `始于 ${props.startDate}，`}每一篇都是探索的足迹。</p>
-    <ul class="article-list">
+    <ul class="site-details">
       {footerConfig.information.poweredBy.map(({ name, url }) => (
         <li>
           <a href={url}>{name}</a>
@@ -54,10 +57,8 @@ import { url as siteUrl } from "@/utils/navigation";
   </section>
 
   <section class="about-section" aria-labelledby="contact-title">
-    <h3 id="contact-title" class="section-heading">
-      {" 联系方式"}
-    </h3>
-    <ul class="article-list">
+    <h2 id="contact-title">联系方式</h2>
+    <ul class="contact-links" role="list">
       {props.contactLinks.map(({ name, href, isInternal }) => (
         <li>
           <a href={href} data-no-swup={isInternal ? "" : undefined}>{name}</a>
