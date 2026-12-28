@@ -45,6 +45,7 @@ export const rightSidebarConfig: SidebarLayoutConfig = {
 			showPost: false,
 			order: 2,
 			position: "top",
+			class: "onload-animation",
 			config: {
 				// 按数组顺序显示运行时间、最近更新和总字数，移除对应项即可隐藏。
 				items: ["running-days", "last-update", "total-words"],
@@ -56,6 +57,7 @@ export const rightSidebarConfig: SidebarLayoutConfig = {
 			showPost: false,
 			order: 3,
 			position: "top",
+			class: "onload-animation",
 		},
 		{
 			type: "toc",
