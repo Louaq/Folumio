@@ -19,7 +19,7 @@ const { class: className, style, headings = [] } = Astro.props;
 
 <aside class:list={["koharu-toc-wrap koharu-toc", className]} style={style} aria-label={title} data-no-swup>
   <WidgetLayout name={title} id="post-toc" class="block">
-    <TableOfContents client:load headings={headings} />
+    <TableOfContents client:media="(min-width: 1024px)" headings={headings} />
   </WidgetLayout>
 </aside>
 

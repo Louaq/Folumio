@@ -33,6 +33,18 @@ const isPostPageCheck = postSlug !== undefined;
 const showBanner = isPostPageCheck || isHomePage(Astro.url.pathname);
 const bannerMetadata = await Astro.slots.render("banner-metadata");
 
+// 将文章正文中 expressive-code 外链样式表提升到 <head>，避免首屏与 Swup 换页 FOUC
+const ecStylesheets: string[] = [];
+const renderedPostContent = isPostPageCheck
+	? (await Astro.slots.render("default")).replace(
+			/<link\b(?=[^>]*\brel="stylesheet")[^>]*\bhref="([^"]*\/ec\.[^"]+\.css)"[^>]*>/g,
+			(_match, href: string) => {
+				if (!ecStylesheets.includes(href)) ecStylesheets.push(href);
+				return "";
+			},
+		)
+	: "";
+
 ---
 
 <Layout title={title} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug}>
@@ -82,6 +94,7 @@ const bannerMetadata = await Astro.slots.render("banner-metadata");
         html.is-restoring-scroll #top-row { visibility: visible; }
       }
     </style>
+    {ecStylesheets.map((href) => <link rel="stylesheet" href={href} />)}
     <slot name="head" />
 </Fragment>
 <div id="top-row" class="z-50 pointer-events-none fixed top-0 left-0 right-0 transition-[opacity,transform] duration-700">
@@ -122,7 +135,7 @@ const bannerMetadata = await Astro.slots.render("banner-metadata");
                 "lg:row-start-2 lg:col-start-2 lg:col-end-3",
             ]}>
                 <div id="content-wrapper" class:list={{ "onload-animation": !isPostPageCheck }}>
-                    <slot />
+                    {isPostPageCheck ? <Fragment set:html={renderedPostContent} /> : <slot />}
                 </div>
             </main>
 

@@ -2,6 +2,23 @@
   --ec-codeBg: #f5f7fa;
 }
 
+/* 配合 expressive-code-compact-tokens 插件：用短 class 替代每个 token 上的内联 style */
+.expressive-code .ec-line :where(span[class^="et"]) {
+  color: var(--0, inherit);
+  background-color: var(--0bg, transparent);
+  font-style: var(--0fs, inherit);
+  font-weight: var(--0fw, inherit);
+  text-decoration: var(--0td, inherit);
+}
+
+:root:not(.dark) .expressive-code .ec-line :where(span[class^="et"]) {
+  color: var(--1, inherit);
+  background-color: var(--1bg, transparent);
+  font-style: var(--1fs, inherit);
+  font-weight: var(--1fw, inherit);
+  text-decoration: var(--1td, inherit);
+}
+
 .expressive-code .copy .feedback {
   display: none !important;
 }

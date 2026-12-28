@@ -20,6 +20,7 @@ import remarkSectionize from "remark-sectionize";
 import { categoryConfig, expressiveCodeConfig, fontConfig, siteConfig } from "./src/config";
 import I18nKey from "./src/i18n/i18nKey";
 import { i18n } from "./src/i18n/translation";
+import { pluginCompactTokenStyles } from "./src/plugins/expressive-code-compact-tokens.mjs";
 import { pluginHeaderToolbar } from "./src/plugins/expressive-code-header-toolbar.mjs"; /* mac 风格标题栏：把复制/折叠按钮挪进 header */
 import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.mjs";
 import { PdfEmbedComponent } from "./src/plugins/rehype-component-pdf-embed.mjs";
@@ -147,8 +148,8 @@ export default defineConfig({
 			},
 		}),
 		expressiveCode({
-			// 默认会把 ec.*.css 以外链形式插在正文第一个代码块前，需二次请求，易出现代码块“先丑后美”的 FOUC
-			emitExternalStylesheet: false,
+			// 外链 ec.*.css 由 MainGridLayout 提升至 <head>，兼顾跨页缓存与无 FOUC
+			emitExternalStylesheet: true,
 			themes: [expressiveCodeConfig.darkTheme, expressiveCodeConfig.lightTheme],
 			useDarkModeMediaQuery: false,
 			themeCssSelector: (theme) => `[data-theme='${theme.name}']`,
@@ -166,6 +167,7 @@ export default defineConfig({
 				...(collapsiblePlugin ? [collapsiblePlugin] : []),
 				// 必须排在 collapsiblePlugin 之后：把复制/折叠按钮挪进标题栏
 				pluginHeaderToolbar(),
+				pluginCompactTokenStyles(),
 			],
 			defaultProps: {
 				wrap: false,
