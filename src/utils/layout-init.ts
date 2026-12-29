@@ -180,7 +180,9 @@ const setup = () => {
 			...visit.containers.map((container) => `${container} .onload-animation`),
 		].join(", ");
 		document.querySelectorAll(animations)
-			.forEach((element) => element.classList.remove("onload-animation"));
+			.forEach((element) => {
+				element.classList.remove("onload-animation");
+			});
 		document.documentElement.classList.remove("is-reload");
 
 		if (!visit.containers.includes("#left-sidebar-wrapper")) return;

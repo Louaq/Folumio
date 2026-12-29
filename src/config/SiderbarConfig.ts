@@ -36,7 +36,7 @@ export const rightSidebarConfig: SidebarLayoutConfig = {
 			animationDelay: 0,
 			config: {
 				title: "重要提醒",
-				content: `<p>天上白玉京，十二楼五城。仙人抚我顶，结发受长生</p>`
+				content: "<p>天上白玉京，十二楼五城。仙人抚我顶，结发受长生</p>",
 			},
 		},
 		{

@@ -51,7 +51,7 @@ export function open(target: HTMLImageElement) {
     const original = (): Keyframe => {
         const rect = target.getBoundingClientRect();
         const { objectFit, borderRadius } = getComputedStyle(target);
-        const radius = parseFloat(borderRadius) || 0;
+        const radius = Number.parseFloat(borderRadius) || 0;
         if (objectFit !== "cover" && objectFit !== "contain") {
             const sx = rect.width / base.width;
             return { ...keyframe(rect), clipPath: `inset(0px round ${radius / sx}px)` };
