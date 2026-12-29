@@ -207,7 +207,7 @@ export const animeItems: WatchlistItem[] = [
 	},
 	{
 		title: "凡人修仙传 年番4",
-		cover: "https://ss1.tupinayun.cn/autoupload/pzwl0/20261119/2v9M/0X0/034xGGVyz0tgYxxmuUZmdu.webp",
+		cover: "https://ss1.tupinayun.cn/autoupload/pzwl0/20261229/dPlG/0X0/p2937733578.webp",
 		status: "watching",
 		rating: 7.7,
 		startDate: "2026-06-13",
