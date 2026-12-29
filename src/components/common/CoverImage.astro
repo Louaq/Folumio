@@ -1,5 +1,5 @@
 ---
-import { Picture } from "astro:assets";
+import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import { getLocalImage, isLocalImage } from "./local-image";
 import { url } from "@/utils/navigation";
@@ -36,10 +36,7 @@ const publicCovers = import.meta.glob<ImageMetadata>(
 const img = isLocal
 	? await getLocalImage(src, basePath)?.()
 	: await publicCovers[`/public${src}`]?.();
-const localWidth = img && Math.min(preview ? 800 : 1600, img.width);
-const localWidths = localWidth
-	? [...new Set([400, 800, 1200, localWidth].filter((width) => width <= localWidth))]
-	: undefined;
+const localWidth = img && Math.min(800, img.width);
 
 // 图片样式
 const imageClass = "w-full h-full object-cover";
@@ -52,9 +49,9 @@ const remoteSrc = isPublic ? url(src) : src;
   'cover-image-shell overflow-hidden relative',
   preview ? 'min-h-[150px] md:min-h-0' : 'min-h-[300px]'
 ]}>
-  <!-- 本地封面生成响应式 AVIF 和 WebP，远程封面直接加载 -->
+  <!-- 本地封面按原比例生成单一 800w 档位 WebP，远程封面直接加载 -->
   {img && (
-    <Picture
+    <Image
       src={img}
       alt={alt || ""}
       class:list={[
@@ -64,13 +61,9 @@ const remoteSrc = isPublic ? url(src) : src;
       style={imageStyle}
       width={localWidth}
       loading={loading}
-      formats={['avif']}
-      fallbackFormat="webp"
+      format="webp"
       quality={50}
-      widths={localWidths}
-      sizes={preview ? "(max-width: 768px) 100vw, 28vw" : "(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1200px"}
       decoding="async"
-      pictureAttributes={{ class: 'contents' }}
     />
   )}
 
