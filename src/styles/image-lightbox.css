@@ -20,9 +20,13 @@
 
 .image-lightbox > img {
     position: fixed;
+    left: 0;
+    top: 0;
     max-width: none;
     max-height: none;
     object-fit: fill;
+    transform-origin: 0 0;
+    will-change: transform;
     touch-action: none;
     cursor: grab;
     user-select: none;

@@ -8,15 +8,33 @@
   let loading: Promise<typeof import("@/utils/image-lightbox")> | undefined;
   let visit = 0;
 
+  const preload = () => {
+    loading ??= import("@/utils/image-lightbox").then((mod) => {
+      viewer = mod;
+      return mod;
+    });
+    return loading;
+  };
+
+  document.addEventListener("pointerover", (event) => {
+    const target = event.target;
+    if (target instanceof HTMLImageElement && target.matches(selector)) {
+      preload();
+    }
+  }, { capture: true, passive: true });
+
   document.addEventListener("click", async (event) => {
     const target = event.target;
     if (!(target instanceof HTMLImageElement) || !target.matches(selector) || !target.naturalWidth) return;
     event.preventDefault();
+    if (viewer) {
+      viewer.open(target);
+      return;
+    }
     const token = ++visit;
-    loading ??= import("@/utils/image-lightbox");
-    viewer = await loading;
+    const mod = await preload();
     if (token !== visit) return;
-    viewer.open(target);
+    mod.open(target);
   }, { capture: true });
 
   document.addEventListener("swup:visit:start", () => {

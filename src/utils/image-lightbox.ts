@@ -15,17 +15,6 @@ export function open(target: HTMLImageElement) {
     image.alt = target.alt;
     image.draggable = false;
 
-    const tooltip = document.createElement("div");
-    tooltip.className = "image-lightbox-tooltip";
-    const button = document.createElement("button");
-    button.type = "button";
-    button.setAttribute("aria-label", "关闭图片预览");
-    button.textContent = "×";
-    tooltip.append(button);
-    dialog.append(image, tooltip);
-    document.body.append(dialog);
-    dialog.showModal();
-
     const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250;
     const ratio = target.naturalWidth / target.naturalHeight;
     const fit = (cover = false): Frame => {
@@ -39,16 +28,33 @@ export function open(target: HTMLImageElement) {
             top: (innerHeight - scale) / 2,
         };
     };
+
+    const base = fit();
+    image.style.width = `${base.width}px`;
+    image.style.height = `${base.height}px`;
+
+    const tooltip = document.createElement("div");
+    tooltip.className = "image-lightbox-tooltip";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", "关闭图片预览");
+    button.textContent = "×";
+    tooltip.append(button);
+    dialog.append(image, tooltip);
+    document.body.append(dialog);
+    dialog.showModal();
+
     const keyframe = (frame: Frame): Keyframe => ({
-        left: `${frame.left}px`, top: `${frame.top}px`,
-        width: `${frame.width}px`, height: `${frame.height}px`,
+        transform: `translate3d(${frame.left}px, ${frame.top}px, 0) scale(${frame.width / base.width}, ${frame.height / base.height})`,
     });
     const fullImage = "inset(0px round 0px)";
     const original = (): Keyframe => {
         const rect = target.getBoundingClientRect();
         const { objectFit, borderRadius } = getComputedStyle(target);
+        const radius = parseFloat(borderRadius) || 0;
         if (objectFit !== "cover" && objectFit !== "contain") {
-            return { ...keyframe(rect), clipPath: `inset(0px round ${borderRadius})` };
+            const sx = rect.width / base.width;
+            return { ...keyframe(rect), clipPath: `inset(0px round ${radius / sx}px)` };
         }
 
         const height = objectFit === "cover"
@@ -57,9 +63,11 @@ export function open(target: HTMLImageElement) {
         const width = height * ratio;
         const x = (width - rect.width) / 2;
         const y = (height - rect.height) / 2;
+        const sx = width / base.width;
+        const sy = height / base.height;
         return {
             ...keyframe({ left: rect.left - x, top: rect.top - y, width, height }),
-            clipPath: `inset(${Math.max(0, y)}px ${Math.max(0, x)}px round ${borderRadius})`,
+            clipPath: `inset(${Math.max(0, y / sy)}px ${Math.max(0, x / sx)}px round ${radius / sx}px)`,
         };
     };
     const currentKeyframe = (): Keyframe => ({
@@ -74,7 +82,7 @@ export function open(target: HTMLImageElement) {
             duration: animate ? duration : 0, easing: "ease", fill: "forwards",
         });
     };
-    animation = image.animate([original(), { ...keyframe(fit()), clipPath: fullImage }], {
+    animation = image.animate([original(), { ...keyframe(base), clipPath: fullImage }], {
         duration, easing: "ease", fill: "forwards",
     });
 
