@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components";
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
 import PageHeading from "@/components/common/PageHeading.astro";
 import { profileConfig, siteConfig } from "@/config";
@@ -10,9 +11,21 @@ if (!siteConfig.pages.essays) {
 	return Astro.redirect("/404/");
 }
 
-const essays = [...essaysConfig.items].sort((a, b) =>
-	b.date.localeCompare(a.date),
-);
+const essays = [...essaysConfig.items].sort((a, b) => {
+	const pinDiff = Number(Boolean(b.pinned)) - Number(Boolean(a.pinned));
+	return pinDiff !== 0 ? pinDiff : b.date.localeCompare(a.date);
+});
+
+const getGridLayout = (count: number) => {
+	if (count === 1) return "single";
+	if (count === 2 || count === 4) return "two";
+	return "three";
+};
+
+const getLinkHost = (rawUrl: string) =>
+	URL.canParse(rawUrl)
+		? new URL(rawUrl).hostname.replace(/^www\./, "")
+		: rawUrl;
 ---
 
 <MainGridLayout title={essaysConfig.title} description={essaysConfig.description}>
@@ -21,29 +34,38 @@ const essays = [...essaysConfig.items].sort((a, b) =>
 		{essays.length > 0 ? (
 			<ol class="essays-list">
 				{essays.map((essay) => {
+					const images = essay.images ?? [];
+					const tags = essay.tags ?? [];
 					return (
 						<li class="essay-item">
 							<article class="essay-entry">
 								<header class="essay-header">
 									{profileConfig.avatar && (
-											<ImageWrapper
-												src={profileConfig.avatar}
-												alt=""
-												width={48}
-												height={48}
-												class="essay-avatar"
-												loading="lazy"
-											/>
+										<ImageWrapper
+											src={profileConfig.avatar}
+											alt=""
+											width={36}
+											height={36}
+											class="essay-avatar"
+											loading="lazy"
+										/>
 									)}
-									<div class="essay-author-info">
+									<div class="essay-author-row">
 										<span class="essay-author">{profileConfig.name}</span>
-										<time class="essay-date" datetime={essay.date}>{essay.date}</time>
+										{essay.pinned && (
+											<span class="essay-pin">
+												<Icon name="tabler:pin-filled" class="essay-meta-icon" aria-hidden="true" />
+												置顶
+											</span>
+										)}
 									</div>
 								</header>
+
 								<p class="essay-content">{essay.content}</p>
-								{essay.images && essay.images.length > 0 && (
-									<div class="essay-images">
-										{essay.images.map((image) => (
+
+								{images.length > 0 && (
+									<div class="essay-images" data-layout={getGridLayout(images.length)}>
+										{images.map((image) => (
 											<img
 												src={image.startsWith("/") ? url(image) : image}
 												alt=""
@@ -53,6 +75,42 @@ const essays = [...essaysConfig.items].sort((a, b) =>
 										))}
 									</div>
 								)}
+
+								{essay.link && (
+									<a
+										class="essay-link-card"
+										href={essay.link.url}
+										target="_blank"
+										rel="noopener noreferrer"
+									>
+										<span class="essay-link-icon" aria-hidden="true">
+											<Icon name="tabler:link" />
+										</span>
+										<span class="essay-link-text">
+											<span class="essay-link-title">{essay.link.title}</span>
+											<span class="essay-link-host">{getLinkHost(essay.link.url)}</span>
+										</span>
+									</a>
+								)}
+
+								<footer class="essay-footer">
+									<div class="essay-meta">
+										<time class="essay-date" datetime={essay.date}>{essay.date}</time>
+										{essay.location && (
+											<span class="essay-location">
+												<Icon name="tabler:map-pin" class="essay-meta-icon" aria-hidden="true" />
+												{essay.location}
+											</span>
+										)}
+									</div>
+									{tags.length > 0 && (
+										<ul class="essay-tags" aria-label="标签">
+											{tags.map((tag) => (
+												<li class="essay-tag">#{tag}</li>
+											))}
+										</ul>
+									)}
+								</footer>
 							</article>
 						</li>
 					);
@@ -77,104 +135,243 @@ const essays = [...essaysConfig.items].sort((a, b) =>
 	}
 
 	.essays-list {
-		display: grid;
-		gap: .875rem;
+		column-count: 2;
+		column-gap: 0.875rem;
 		list-style: none;
 		margin: 1rem 0 0;
 		padding: 0;
 	}
 
 	.essay-item {
+		break-inside: avoid;
+		page-break-inside: avoid;
+		margin-bottom: 0.875rem;
 		min-width: 0;
 	}
 
-	.essay-item :global(.essay-avatar) {
-		width: 3rem;
-		height: 3rem;
-		flex: none;
-		border-radius: 50%;
-	}
-
 	.essay-entry {
-		padding: 1rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+		padding: 0.9375rem 1rem;
+		background: var(--card-bg);
 		border: 1px solid var(--line-divider);
 		border-radius: var(--radius-large);
+		transition: border-color 0.2s ease;
+	}
+
+	.essay-entry:hover {
+		border-color: var(--juejin-border-hover);
 	}
 
 	.essay-header {
 		display: flex;
 		align-items: center;
-		gap: .65rem;
-		margin-bottom: .65rem;
-		line-height: 1.5;
+		gap: 0.55rem;
+		line-height: 1.35;
 	}
 
-	.essay-author-info {
+	.essay-item :global(.essay-avatar) {
+		width: 2.125rem;
+		height: 2.125rem;
+		flex: none;
+		border-radius: 8px;
+	}
+
+	.essay-author-row {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		min-width: 0;
+	}
+
+	.essay-author {
+		font-size: 0.9375rem;
+		font-weight: 600;
+		color: var(--deep-text);
+	}
+
+	.essay-pin {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.2rem;
+		padding: 0.1rem 0.45rem;
+		font-size: 0.75rem;
+		font-weight: 500;
+		line-height: 1.3;
+		color: var(--primary);
+		background: var(--btn-plain-bg-hover);
+		border-radius: 999px;
+	}
+
+	.essay-content {
+		margin: 0;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		font-size: 0.9375rem;
+		line-height: 1.65;
+		color: var(--juejin-text-primary);
+	}
+
+	.essay-images {
+		display: grid;
+		gap: 0.375rem;
+	}
+
+	.essay-images[data-layout="single"] {
+		display: block;
+	}
+
+	.essay-images[data-layout="two"] {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.essay-images[data-layout="three"] {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.essay-images img {
+		display: block;
+		width: 100%;
+		min-width: 0;
+		border-radius: 8px;
+		border: 1px solid var(--line-divider);
+		cursor: zoom-in;
+		transition: opacity 0.2s ease;
+	}
+
+	.essay-images img:hover {
+		opacity: 0.92;
+	}
+
+	.essay-images[data-layout="single"] img {
+		height: auto;
+		max-height: 24rem;
+		object-fit: cover;
+	}
+
+	.essay-images[data-layout="two"] img,
+	.essay-images[data-layout="three"] img {
+		aspect-ratio: 1;
+		object-fit: cover;
+	}
+
+	.essay-link-card {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		padding: 0.55rem 0.75rem;
+		background: var(--juejin-tag-bg);
+		border-radius: 8px;
+		text-decoration: none;
+		color: inherit;
+		transition: background-color 0.2s ease;
+	}
+
+	.essay-link-card:hover {
+		background: var(--btn-regular-bg-hover);
+	}
+
+	.essay-link-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		flex: none;
+		border-radius: 6px;
+		background: var(--card-bg);
+		color: var(--primary);
+		font-size: 1rem;
+	}
+
+	.essay-link-text {
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
 	}
 
-	.essay-author {
-		font-size: .95rem;
-		font-weight: 600;
+	.essay-link-title {
+		font-size: 0.875rem;
+		font-weight: 500;
 		color: var(--deep-text);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
-	.essay-date {
-		font-size: .8125rem;
-		font-variant-numeric: tabular-nums;
+	.essay-link-host {
+		font-size: 0.75rem;
+		color: var(--content-meta);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.essay-footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.375rem 0.625rem;
+		padding-top: 0.125rem;
+		font-size: 0.8125rem;
 		color: var(--content-meta);
 	}
 
-	.essay-content {
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
-		font-size: .95rem;
-		line-height: 1.65;
+	.essay-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.55rem;
+	}
+
+	.essay-date {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.essay-location {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.2rem;
+	}
+
+	.essay-meta-icon {
+		width: 0.875rem;
+		height: 0.875rem;
+		flex: none;
+	}
+
+	.essay-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		list-style: none;
 		margin: 0;
+		padding: 0;
 	}
 
-	.essay-images {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: .5rem;
-		margin-top: .65rem;
-	}
-
-	.essay-images:has(img:only-child) {
-		display: block;
-	}
-
-	.essay-images img {
-		cursor: zoom-in;
-		display: block;
-		min-width: 0;
-		max-width: 100%;
-		border-radius: 8px;
-	}
-
-	.essay-images img:only-child {
-		width: auto;
-		height: auto;
-		max-height: 26rem;
-		object-fit: contain;
-	}
-
-	.essay-images img:not(:only-child) {
-		width: 100%;
-		aspect-ratio: 1;
-		object-fit: cover;
+	.essay-tag {
+		padding: 0.1rem 0.45rem;
+		font-size: 0.75rem;
+		line-height: 1.4;
+		color: var(--content-meta);
+		background: var(--juejin-tag-bg);
+		border-radius: 999px;
 	}
 
 	@media (max-width: 640px) {
-		.essay-entry {
-			padding: .875rem;
+		.essays-list {
+			column-count: 1;
 		}
 
-		.essay-item :global(.essay-avatar) {
-			width: 2.5rem;
-			height: 2.5rem;
+		.essay-entry {
+			padding: 0.875rem;
+		}
+
+		.essay-images[data-layout="single"] img {
+			max-height: 18rem;
 		}
 	}
 </style>

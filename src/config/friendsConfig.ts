@@ -50,14 +50,6 @@ const friendGroups: FriendGroup[] = [
 		enabled: true,
 		friends: [
 			{
-				title: "夏叶",
-				imgurl: "https://q1.qlogo.cn/g?b=qq&nk=7618557&s=640",
-				siteurl: "https://blog.cuteleaf.cn",
-				desc: "飞萤之火自无梦的长夜亮起，绽放在终竟的明天。",
-				weight: 100, // 权重，数字越大排序越靠前
-				enabled: true, // 是否启用
-			},
-			{
 				title: "纸鹿摸鱼处",
 				imgurl: "https://www.zhilu.site/api/avatar.png",
 				siteurl: "https://blog.zhilu.site/",

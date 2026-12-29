@@ -142,7 +142,7 @@ export default defineConfig({
 				"ri": ["arrow-up-s-line", "arrow-down-s-line", "github-fill", "mail-line", "subway-line"],
 				"tabler": [
 					"archive", "arrow-left", "arrow-right", "arrow-up-right", "book", "chevron-down", "chevron-left", "chevron-right", "chevrons-down",
-					"external-link", "eye", "file-pencil", "files", "folder-open", "home", "home-pin", "link", "movie", "pin",
+					"external-link", "eye", "file-pencil", "files", "folder-open", "home", "home-pin", "link", "map-pin", "movie", "pin", "pin-filled",
 					"satellite", "star-filled", "tag", "user", "x",
 				],
 			},
