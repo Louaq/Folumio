@@ -8,6 +8,7 @@ const { font: fontConfig } = siteConfig;
 const body = fontConfig.body;
 
 const bodyFamilyCss = `"${body.family}"`;
+const bodyFallbackFamilyCss = `"${body.family} Fallback"`;
 const fallbackCss = (fontConfig.fallback || []).join(", ");
 // 代码字体回退：Font API 注入的变量优先，禁用字体时退回此列表
 const monoFallbackCss = (fontConfig.code.fallbacks || ["monospace"]).join(", ");
@@ -28,9 +29,10 @@ const codeCssVariable = fontConfig.code
 	<Font cssVariable={codeCssVariable} preload={fontConfig.preload ?? true} />
 )}
 
-{/* Regular / Bold 切片共用字体族，异步加载样式表避免阻塞 FCP，浏览器按字重和页面用字加载。 */}
+{/* Regular / Bold 切片共用字体族，preload 提前拉取样式表 + 异步生效避免阻塞 FCP，浏览器按字重和页面用字加载。 */}
 {fontConfig.enable && body.css && (
 	<>
+		<link rel="preload" as="style" href={body.css} />
 		<link
 			id="body-font-css"
 			rel="stylesheet"
@@ -50,18 +52,26 @@ const codeCssVariable = fontConfig.code
 	 * markdown.css 等沿用：
 	 * - --font-family-custom / --font-family-fallback：正文
 	 * - --font-family-mono-fallback：代码（指向 Font API 注入的代码字体变量）
+	 * 回退字体按 Folumio Round 实际度量（850/-150/0 @ 1000 UPM）对齐，减少首屏 FOUT 跳动。
 	 */
 }
 <style
 	set:html={`
+	@font-face {
+		font-family: ${bodyFallbackFamilyCss};
+		src: local("PingFang SC"), local("Microsoft YaHei"), local("Hiragino Sans GB"), local("Noto Sans CJK SC");
+		ascent-override: 85%;
+		descent-override: 15%;
+		line-gap-override: 0%;
+	}
 	:root {
 		--font-family-custom: ${bodyFamilyCss};
-		--font-family-fallback: ${fallbackCss};
+		--font-family-fallback: ${bodyFallbackFamilyCss}, ${fallbackCss};
 		--font-family-mono-fallback: var(${fontConfig.code.cssVariable}, ${monoFallbackCss});
 	}
 	${
 		fontConfig.enable
-			? `body { font-family: ${bodyFamilyCss}, ${fallbackCss}; }`
+			? `body { font-family: ${bodyFamilyCss}, ${bodyFallbackFamilyCss}, ${fallbackCss}; }`
 			: ""
 	}
 `}
