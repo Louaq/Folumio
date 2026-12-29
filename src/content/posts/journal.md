@@ -7,9 +7,6 @@ tags: [计算机, 期刊, 人工智能, 生物医学工程]
 image: /assets/covers/manuscript-status.webp
 ---
 
-本文整理了 5 本在**人工智能、工程应用、医学影像 / 生物医学工程及计算机科学**方向关注度较高的 SCI 期刊，从基础指标、收稿偏好、出版模式与投稿建议四个维度做横向梳理，方便按文章定位与经费预算快速选刊。
-
-> [!NOTE]
 > 影响因子（JIF）、CiteScore、中科院分区、自引率、年发文量及版面费（APC）均随年度动态调整；下文综合了各期刊官网与 [LetPub SCI 期刊查询](https://www.letpub.com.cn/index.php?page=journalapp) 公开数据，正式投稿前请以官网及最新分区表为准。
 
 ## 一图速览：核心指标对比
