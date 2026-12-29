@@ -9,15 +9,15 @@ image: /assets/covers/manuscript-status.webp
 
 > 影响因子（JIF）、CiteScore、中科院分区、自引率、年发文量及版面费（APC）均随年度动态调整；下文综合了各期刊官网与 [LetPub SCI 期刊查询](https://www.letpub.com.cn/index.php?page=journalapp) 公开数据，正式投稿前请以官网及最新分区表为准。
 
-## 一图速览：核心指标对比
+## 核心指标对比
 
-| 期刊名称 | 简称 | 影响因子 | JCR / 中科院大类 | 自引率 | LetPub 评分 | 参考审稿周期 | 出版模式 |
-| --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| [Journal of Advanced Research](#1-journal-of-advanced-researchjare) | JARE | 17.1 | Q1 / 综合性 1 区 Top | 1.2% | 8.0 | 2–4 个月 | 全 OA |
-| [Engineering Applications of Artificial Intelligence](#2-engineering-applications-of-artificial-intelligenceeaai) | EAAI | 9.0 | Q1 / 工程技术 1 区 Top | 11.1% | 8.0 | 2–6 个月 | 混合 OA |
-| [IEEE Transactions on Biomedical Engineering](#3-ieee-transactions-on-biomedical-engineeringieee-tbme) | IEEE TBME | 4.4 | Q2 / 医学 2 区 | 2.3% | 8.0 | ~3 个月 | 混合 OA |
-| [Artificial Intelligence in Medicine](#4-artificial-intelligence-in-medicineaim) | AIM | 7.8 | Q1 / 医学 2 区 | 2.6% | 6.9 | 官方 ~7.2 周（含修回波动较大） | 混合 OA |
-| [Journal of King Saud University - Computer and Information Sciences](#5-journal-of-king-saud-university---computer-and-information-sciencesjksu-cis) | JKSU-CIS | 6.4 | Q1 / 计算机科学 2 区 | 4.7% | 8.4 | 2–4 个月 | 全 OA |
+| 期刊名称 | 简称 | 影响因子 | JCR / 中科院大类 | 自引率 | 参考审稿周期 | 出版模式 |
+| --- | --- | :---: | :---: | :---: | :---: | :---: |
+| [Journal of Advanced Research](#1-journal-of-advanced-researchjare) | JARE | 17.1 | Q1 / 综合性 1 区 Top | 1.2% | 2–4 个月 | 全 OA |
+| [Engineering Applications of Artificial Intelligence](#2-engineering-applications-of-artificial-intelligenceeaai) | EAAI | 9.0 | Q1 / 工程技术 1 区 Top | 11.1% | 2–6 个月 | 混合 OA |
+| [IEEE Transactions on Biomedical Engineering](#3-ieee-transactions-on-biomedical-engineeringieee-tbme) | IEEE TBME | 4.4 | Q2 / 医学 2 区 | 2.3% | ~3 个月 | 混合 OA |
+| [Artificial Intelligence in Medicine](#4-artificial-intelligence-in-medicineaim) | AIM | 7.8 | Q1 / 医学 2 区 | 2.6% | 官方 ~7.2 周（含修回波动较大） | 混合 OA |
+| [Journal of King Saud University - Computer and Information Sciences](#5-journal-of-king-saud-university---computer-and-information-sciencesjksu-cis) | JKSU-CIS | 6.4 | Q1 / 计算机科学 2 区 | 4.7% | 2–4 个月 | 全 OA |
 
 ---
 
@@ -25,7 +25,7 @@ image: /assets/covers/manuscript-status.webp
 
 ![Journal of Advanced Research 官网主页](https://ss1.tupinayun.cn/autoupload/pzwl0/coverImage/jare.webp)
 
-- **官方主页**：[ScienceDirect - Journal of Advanced Research](https://www.sciencedirect.com/journal/journal-of-advanced-research) ｜ [LetPub 详情](https://www.letpub.com.cn/index.php?journalid=10375&page=journalapp&view=detail)
+- **官方主页**：[ScienceDirect - Journal of Advanced Research](https://www.sciencedirect.com/journal/journal-of-advanced-research)
 - **出版社**：Elsevier（与开罗大学联合出版）
 - **ISSN / e-ISSN**：2090-1232 / 2090-1224
 - **关键指标**：影响因子 **17.095**（五年 IF **14.804**，实时 IF **10.903**），Scopus CiteScore **21.7**；JCR **Q1**；中科院大类 **综合性期刊 1 区 Top**、小类综合性期刊 1 区。
@@ -49,7 +49,7 @@ image: /assets/covers/manuscript-status.webp
 
 ![Engineering Applications of Artificial Intelligence 官网主页](https://ss1.tupinayun.cn/autoupload/pzwl0/coverImage/eaai.webp)
 
-- **官方主页**：[ScienceDirect - Engineering Applications of Artificial Intelligence](https://www.sciencedirect.com/journal/engineering-applications-of-artificial-intelligence) ｜ [LetPub 详情](https://www.letpub.com.cn/index.php?journalid=2513&page=journalapp&view=detail)
+- **官方主页**：[ScienceDirect - Engineering Applications of Artificial Intelligence](https://www.sciencedirect.com/journal/engineering-applications-of-artificial-intelligence)
 - **出版社**：Elsevier（国际自动控制联合会 IFAC 旗下相关期刊，创刊于 1988 年）
 - **ISSN / e-ISSN**：0952-1976 / 1873-6769
 - **关键指标**：影响因子 **8.998**（五年 IF **9.004**，实时 IF **4.763**），CiteScore **11.7**；JCR **Q1**；中科院大类 **工程技术 1 区 Top**（小类工程综合 1 区，人工智能 / 自动控制 / 电子电气 2 区）；**CCF-C**，EI 检索。
@@ -69,7 +69,7 @@ image: /assets/covers/manuscript-status.webp
 
 ![IEEE Transactions on Biomedical Engineering 官网主页](https://ss1.tupinayun.cn/autoupload/pzwl0/coverImage/ieee-tbme.webp)
 
-- **官方主页**：[IEEE Xplore - IEEE Transactions on Biomedical Engineering](https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=10) ｜ [LetPub 详情](https://www.letpub.com.cn/index.php?journalid=3367&page=journalapp&view=detail)
+- **官方主页**：[IEEE Xplore - IEEE Transactions on Biomedical Engineering](https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=10)
 - **投稿系统**：[ScholarOne Manuscripts (EMBS)](https://mc.manuscriptcentral.com/embs-ieee)
 - **出版社**：IEEE（EMBS 生物医学工程学会旗舰汇刊）
 - **ISSN / e-ISSN**：0018-9294 / 1558-2531
@@ -94,7 +94,7 @@ image: /assets/covers/manuscript-status.webp
 
 ![Artificial Intelligence in Medicine 官网主页](https://ss1.tupinayun.cn/autoupload/pzwl0/coverImage/aim.webp)
 
-- **官方主页**：[ScienceDirect - Artificial Intelligence in Medicine](https://www.sciencedirect.com/journal/artificial-intelligence-in-medicine) ｜ [LetPub 详情](https://www.letpub.com.cn/index.php?journalid=893&page=journalapp&view=detail)
+- **官方主页**：[ScienceDirect - Artificial Intelligence in Medicine](https://www.sciencedirect.com/journal/artificial-intelligence-in-medicine)
 - **出版社**：Elsevier
 - **ISSN / e-ISSN**：0933-3657 / 1873-2860
 - **关键指标**：影响因子 **7.797**（五年 IF **7.903**，实时 IF **4.671**），CiteScore **15.0**；JCR **Q1**；中科院大类 **医学 2 区**（小类人工智能、生物医学工程、医学信息学均为 2 区），EI 检索。
