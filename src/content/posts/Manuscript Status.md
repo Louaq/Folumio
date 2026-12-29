@@ -1,11 +1,10 @@
 ---
 title: 催稿信
 published: 2026-02-20 19:44:00
-expires: 2026-08-21 23:59:59
+updated: 2026-08-21 23:59:59
 description: "催稿信"
 category: 投稿
 tags: [TMI]
-image: /assets/covers/manuscript-status.webp
 ---
 
 ## 催稿信模板-主题：

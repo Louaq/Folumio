@@ -249,7 +249,7 @@ body[data-page-type="post"] #home-banner-wrapper .banner-stage--covered {
     grid-area: 2 / 1;
     align-self: end;
     padding: 1rem;
-    text-align: center;
+    text-align: left;
   }
 
   .banner-stage__copy p {

@@ -6,7 +6,6 @@ description: "Neural Networks期刊"
 category: 期刊
 tags: [期刊]
 image: /assets/covers/neural_networks.webp
-pinned: true
 ---
 
 
