@@ -97,12 +97,8 @@ function unlockScroll() {
 // 简易 Portal：将节点移动到 document.body，避免被页面滚动/transform 影响
 function portal(node: HTMLElement) {
 	document.body.appendChild(node);
-	return {
-		destroy() {
-			if (node.parentNode) {
-				node.parentNode.removeChild(node);
-			}
-		},
+	return () => {
+		node.remove();
 	};
 }
 
@@ -376,7 +372,7 @@ onMount(() => {
 </button>
 
 {#if isOpen}
-	<div class="search-portal-root" use:portal>
+	<div class="search-portal-root" {@attach portal}>
 		<!-- 遮罩层（portal 到 body，避免被滚动/transform 影响） -->
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
