@@ -6,23 +6,27 @@ const { backToTop, backToBottom } = siteConfig.floatingControls;
 const scrollButtons = [
   { enabled: backToTop, edge: "top", label: "返回顶部", icon: "ri:arrow-up-s-line" },
   { enabled: backToBottom, edge: "bottom", label: "返回底部", icon: "ri:arrow-down-s-line" },
-];
+].filter(({ enabled }) => enabled);
 
 ---
 
 <div class="floating-controls-container">
   <slot />
-  {scrollButtons.filter(({ enabled }) => enabled).map(({ edge, label, icon }) => (
-    <button
-      type="button"
-      class="floating-control-button floating-scroll-button"
-      data-scroll-edge={edge}
-      aria-label={label}
-      title={label}
-    >
-      <Icon name={icon} />
-    </button>
-  ))}
+  {scrollButtons.length > 0 && (
+    <div class="floating-scroll-group">
+      {scrollButtons.map(({ edge, label, icon }) => (
+        <button
+          type="button"
+          class="floating-scroll-button"
+          data-scroll-edge={edge}
+          aria-label={label}
+          title={label}
+        >
+          <Icon name={icon} />
+        </button>
+      ))}
+    </div>
+  )}
 </div>
 
 <script>
@@ -38,51 +42,102 @@ const scrollButtons = [
 </script>
 
 <style is:global>
-  /* Visual treatment adapted from astro-koharu FloatingGroup (AGPL-3.0). */
-  .floating-control-button {
+  .floating-scroll-group {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--juejin-border);
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--card-bg) 92%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    pointer-events: auto;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  :root.dark .floating-scroll-group {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  }
+
+  @media (hover: hover) {
+    .floating-scroll-group:hover {
+      border-color: var(--juejin-border-hover);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.09);
+    }
+
+    :root.dark .floating-scroll-group:hover {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+    }
+  }
+
+  .floating-scroll-button {
     position: relative;
-    z-index: 1;
     display: grid;
     place-items: center;
     width: 2.5rem;
-    height: 2.5rem;
+    height: 2.375rem;
     padding: 0;
-    border: 1px solid color-mix(in srgb, var(--theme-color) 10%, transparent);
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--page-bg) 85%, transparent);
-    color: var(--theme-color);
+    border: 0;
+    background: transparent;
+    color: var(--juejin-text-secondary);
     cursor: pointer;
-    pointer-events: auto;
     box-sizing: border-box;
-    backdrop-filter: blur(12px);
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--theme-color) 12%, transparent);
-    transition: scale .1s;
+    transition: color 0.2s ease, background-color 0.2s ease;
   }
-  .floating-control-button svg {
+
+  .floating-scroll-button:only-child {
+    height: 2.5rem;
+  }
+
+  .floating-scroll-button + .floating-scroll-button::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0.5rem;
+    right: 0.5rem;
+    height: 1px;
+    background: var(--line-divider);
+    pointer-events: none;
+  }
+
+  .floating-scroll-button svg {
     width: 1.25rem;
     height: 1.25rem;
+    transition: transform 0.15s ease;
   }
+
   @media (hover: hover) {
-    .floating-control-button:hover {
-      background: var(--page-bg);
-      border-color: color-mix(in srgb, var(--theme-color) 25%, transparent);
-      box-shadow: 0 6px 18px color-mix(in srgb, var(--theme-color) 18%, transparent);
+    .floating-scroll-button:hover {
+      background: var(--btn-plain-bg-hover);
+      color: var(--theme-color);
     }
   }
-  .floating-control-button:active {
-    scale: .9;
+
+  .floating-scroll-button:active {
+    background: var(--btn-plain-bg-active);
   }
-  @media (prefers-reduced-motion: reduce) {
-    .floating-control-button,
-    .floating-control-button:active {
-      transition: none;
-      scale: none;
-    }
+
+  .floating-scroll-button:active svg {
+    transform: scale(0.88);
   }
-  .floating-control-button:focus-visible {
+
+  .floating-scroll-button:focus-visible {
     outline: 2px solid var(--theme-color);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .floating-scroll-group,
+    .floating-scroll-button,
+    .floating-scroll-button svg {
+      transition: none;
+    }
+
+    .floating-scroll-button:active svg {
+      transform: none;
+    }
+  }
+
   .floating-controls-container {
     position: fixed;
     z-index: 1000;
@@ -116,7 +171,7 @@ const scrollButtons = [
     .floating-controls-container {
       --floating-controls-right: 0.75rem;
     }
-    .floating-controls-container .floating-scroll-button {
+    .floating-controls-container .floating-scroll-group {
       display: none;
     }
   }
