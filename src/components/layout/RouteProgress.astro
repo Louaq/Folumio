@@ -62,21 +62,23 @@ document.addEventListener("swup:visit:abort", hideProgress);
 .route-progress-line {
     position: absolute;
     top: 0;
+    left: 0;
+    width: 100%;
     height: 100%;
     border-radius: 999px;
     background: var(--primary);
+    transform-origin: left center;
+    will-change: transform;
     animation-play-state: paused !important;
 }
 
 .route-progress-line--1 {
-    left: calc(var(--route-tail-1) * 100% + 2px);
-    width: calc((var(--route-head-1) - var(--route-tail-1)) * 100% - 4px);
+    transform: translateX(calc(var(--route-tail-1) * 100%)) scaleX(calc(var(--route-head-1) - var(--route-tail-1)));
     animation: route-head-1 1750ms linear infinite, route-tail-1 1750ms linear infinite;
 }
 
 .route-progress-line--2 {
-    left: calc(var(--route-tail-2) * 100% + 2px);
-    width: calc((var(--route-head-2) - var(--route-tail-2)) * 100% - 4px);
+    transform: translateX(calc(var(--route-tail-2) * 100%)) scaleX(calc(var(--route-head-2) - var(--route-tail-2)));
     animation: route-head-2 1750ms linear infinite, route-tail-2 1750ms linear infinite;
 }
 
@@ -104,7 +106,7 @@ document.addEventListener("swup:visit:abort", hideProgress);
 @media (prefers-reduced-motion: reduce) {
     #route-progress { transition: none; }
     .route-progress-line { animation: none; }
-    .route-progress-line--1 { left: 25%; width: 50%; }
+    .route-progress-line--1 { transform: translateX(25%) scaleX(0.5); }
     .route-progress-line--2 { display: none; }
 }
 </style>

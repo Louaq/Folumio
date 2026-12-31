@@ -3,9 +3,8 @@
 The files below come from [cosZone/astro-koharu at 94ae3b76](https://github.com/cosZone/astro-koharu/tree/94ae3b76f72034f86fe5a828dcf7722c1bbd36ef)
 and are licensed under [AGPL-3.0](LICENSE).
 
-- This directory's TSX files.
-- `src/utils/post` files matching `use*.ts` and `toc*.ts`, plus
-  `heading-scroll-lock.ts` and `motion-level.ts`.
+- This directory's Astro template (`TocHeadingList.astro`).
+- `src/utils/post` files `toc.ts`, `toc-init.ts`, `heading-scroll-lock.ts`, and `motion-level.ts`.
 - `src/styles/toc.css`.
 
 Folumio highlights and follows the active heading without spring animation.

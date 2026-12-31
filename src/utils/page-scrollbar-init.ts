@@ -14,6 +14,7 @@ document.body.appendChild(rail);
 
 let hideTimer: ReturnType<typeof setTimeout>;
 let frame = 0;
+let metricsFrame = 0;
 let scrolling = false;
 let viewportHeight = 0;
 let scrollRange = 0;
@@ -108,6 +109,14 @@ rail.onkeydown = (event) => {
 	event.preventDefault();
 	window.scrollTo({ top: targets[event.key], behavior: "instant" });
 };
-window.addEventListener("resize", updateMetrics);
-new ResizeObserver(updateMetrics).observe(document.body);
+function scheduleMetrics(): void {
+	if (metricsFrame) return;
+	metricsFrame = requestAnimationFrame(() => {
+		metricsFrame = 0;
+		updateMetrics();
+	});
+}
+
+window.addEventListener("resize", scheduleMetrics, { passive: true });
+new ResizeObserver(scheduleMetrics).observe(document.body);
 updateMetrics();

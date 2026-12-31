@@ -1,0 +1,36 @@
+---
+import type { Heading } from "@/utils/post/toc";
+
+interface Props {
+	headings: Heading[];
+	depth?: number;
+}
+
+const { headings, depth = 0 } = Astro.props;
+---
+
+{headings.map((heading) => (
+	<div
+		class="heading-tree-item"
+		data-depth={depth}
+		style={`--toc-depth: ${depth}`}
+	>
+		<div class="toc-heading-row">
+			<a
+				href={`#${heading.id}`}
+				title={heading.text}
+				class="silk-heading-link"
+				data-level={heading.level}
+				data-toc-row={heading.id}
+				aria-label={heading.text}
+			>
+				<span class="heading-text">{heading.text}</span>
+			</a>
+		</div>
+		{heading.children.length > 0 && (
+			<div class="heading-children">
+				<Astro.self headings={heading.children} depth={depth + 1} />
+			</div>
+		)}
+	</div>
+))}

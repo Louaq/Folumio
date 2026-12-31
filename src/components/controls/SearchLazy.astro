@@ -1,14 +1,74 @@
 ---
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-import Search from "./Search.svelte";
 
 const labels = {
 	search: i18n(I18nKey.search),
 	searchLoading: i18n(I18nKey.searchLoading),
 	searchNoResults: i18n(I18nKey.searchNoResults),
 };
-
 ---
 
-<Search client:load labels={labels} />
+<button
+	type="button"
+	aria-label="Open search"
+	title={`${labels.search} · Ctrl K`}
+	class="search-trigger shrink-0"
+	data-search-trigger
+	data-search-labels={JSON.stringify(labels)}
+>
+	<svg
+		viewBox="0 0 24 24"
+		width="20"
+		height="20"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="1.8"
+		stroke-linecap="round"
+		aria-hidden="true"
+		class="search-trigger-icon"
+	>
+		<circle cx="10.5" cy="10.5" r="6.5" />
+		<path d="m16 16 4.5 4.5" />
+	</svg>
+	<span class="desktop-search-label">{labels.search}</span>
+	<kbd class="desktop-search-key">Ctrl+K</kbd>
+</button>
+
+<script>
+	import type { SearchLabels } from "@/utils/search-modal";
+
+	const getLabels = (): SearchLabels => {
+		const trigger = document.querySelector<HTMLButtonElement>("[data-search-trigger]");
+		const raw = trigger?.dataset.searchLabels;
+		return raw
+			? (JSON.parse(raw) as SearchLabels)
+			: { search: "搜索", searchLoading: "搜索中...", searchNoResults: "未找到结果" };
+	};
+
+	const open = () => {
+		void import("@/utils/search-modal").then(({ openSearchModal }) => {
+			openSearchModal(getLabels());
+		});
+	};
+
+	document.addEventListener("click", (event) => {
+		if ((event.target as Element | null)?.closest("[data-search-trigger]")) {
+			open();
+		}
+	});
+
+	document.addEventListener("keydown", (event) => {
+		if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+			event.preventDefault();
+			open();
+		}
+	});
+</script>
+
+<style>
+	.search-trigger-icon {
+		display: block;
+		color: inherit;
+	}
+</style>

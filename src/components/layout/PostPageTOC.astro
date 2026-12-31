@@ -3,7 +3,8 @@ import "@/styles/toc.css";
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
-import { TableOfContents } from "./TableOfContents";
+import { buildHeadingTree } from "@/utils/post/toc";
+import TocHeadingList from "./TableOfContents/TocHeadingList.astro";
 import type { MarkdownHeading } from "astro";
 
 const title = i18n(I18nKey.tableOfContents);
@@ -15,11 +16,29 @@ interface Props {
 }
 
 const { class: className, style, headings = [] } = Astro.props;
+const tree = buildHeadingTree(
+	headings.map(({ slug, text, depth }) => ({
+		id: slug,
+		// Astro collects heading text after the permalink '#' has been appended.
+		text: text.replace(/#$/, ""),
+		level: depth,
+	})),
+);
 ---
 
 <aside class:list={["koharu-toc-wrap koharu-toc", className]} style={style} aria-label={title} data-no-swup>
   <WidgetLayout name={title} id="post-toc" class="block">
-    <TableOfContents client:media="(min-width: 1024px)" headings={headings} />
+    {tree.length === 0 ? (
+      <div class="py-6 text-center text-muted-foreground">
+        <div class="text-sm">{i18n(I18nKey.tocEmpty)}</div>
+      </div>
+    ) : (
+      <nav class="toc-container toc-tree" aria-label={title}>
+        <div class="toc-tree-content">
+          <TocHeadingList headings={tree} />
+        </div>
+      </nav>
+    )}
   </WidgetLayout>
 </aside>
 

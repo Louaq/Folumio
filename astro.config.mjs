@@ -1,5 +1,3 @@
-import svelte from "@astrojs/svelte";
-import react from "@astrojs/react";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import createSwupIntegration from "@swup/astro";
 import tailwindcss from "@tailwindcss/vite";
@@ -113,7 +111,7 @@ export default defineConfig({
 			updateHead: {
 				awaitAssets: true,
 				// Keep client-injected styles that are absent from fetched page HTML.
-				persistTags: "#body-font-css, #katex-css, #twikoo-css, #twikoo-script, style[data-twikoo], style[data-vite-dev-id]",
+				persistTags: "#body-font-css, #katex-css, #image-lightbox-css, #search-modal-css, #twikoo-css, #twikoo-script, style[data-twikoo], style[data-vite-dev-id]",
 			},
 			updateBodyClass: false,
 			globalInstance: true,
@@ -193,8 +191,6 @@ export default defineConfig({
 				showCopyToClipboardButton: true,
 			},
 		}),
-		svelte(),
-		react(),
 		mdx(),
 		meilisearch(),
 	],
@@ -263,8 +259,6 @@ export default defineConfig({
 			],
 		},
 		resolve: {
-			// 避免多份 svelte 运行时导致 onMount 报 lifecycle_outside_component
-			dedupe: ["svelte"],
 			alias: {
 				"@rehype-callouts-theme": `rehype-callouts/theme/${siteConfig.rehypeCallouts.theme}`,
 			},

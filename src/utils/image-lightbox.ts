@@ -1,5 +1,14 @@
 // Adapted from KazariEX/bikariya (MIT), with blog-v3's 80% viewport sizing.
 // See LICENSES/bikariya.md.
+import lightboxStyles from "@/styles/image-lightbox.css?raw";
+
+if (!document.getElementById("image-lightbox-css")) {
+	const style = document.createElement("style");
+	style.id = "image-lightbox-css";
+	style.textContent = lightboxStyles;
+	document.head.appendChild(style);
+}
+
 type Frame = { left: number; top: number; width: number; height: number };
 type Point = { x: number; y: number };
 
@@ -44,8 +53,10 @@ export function open(target: HTMLImageElement) {
     document.body.append(dialog);
     dialog.showModal();
 
+    const transformFor = (frame: Frame) =>
+        `translate3d(${frame.left}px, ${frame.top}px, 0) scale(${frame.width / base.width}, ${frame.height / base.height})`;
     const keyframe = (frame: Frame): Keyframe => ({
-        transform: `translate3d(${frame.left}px, ${frame.top}px, 0) scale(${frame.width / base.width}, ${frame.height / base.height})`,
+        transform: transformFor(frame),
     });
     const fullImage = "inset(0px round 0px)";
     const original = (): Keyframe => {
@@ -76,10 +87,18 @@ export function open(target: HTMLImageElement) {
     });
     let animation: Animation;
     const move = (frame: Frame, animate = false) => {
+        if (!animate) {
+            animation.cancel();
+            image.style.transform = transformFor(frame);
+            image.style.clipPath = fullImage;
+            return;
+        }
         const from = currentKeyframe();
+        image.style.transform = "";
+        image.style.clipPath = "";
         animation.cancel();
         animation = image.animate([from, { ...keyframe(frame), clipPath: fullImage }], {
-            duration: animate ? duration : 0, easing: "ease", fill: "forwards",
+            duration, easing: "ease", fill: "forwards",
         });
     };
     animation = image.animate([original(), { ...keyframe(base), clipPath: fullImage }], {
@@ -121,14 +140,26 @@ export function open(target: HTMLImageElement) {
         pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
         initialize();
     });
+    let moveFrame = 0;
+    const cancelMoveFrame = () => {
+        if (!moveFrame) return;
+        cancelAnimationFrame(moveFrame);
+        moveFrame = 0;
+    };
     image.addEventListener("pointermove", (event) => {
         if (!pointers.has(event.pointerId)) return;
         pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-        const current = gesture();
-        zoom({ ...start, left: start.left + current.center.x - center.x, top: start.top + current.center.y - center.y },
-            current.center, distance ? current.distance / distance : 1);
+        if (moveFrame) return;
+        moveFrame = requestAnimationFrame(() => {
+            moveFrame = 0;
+            if (!pointers.size) return;
+            const current = gesture();
+            zoom({ ...start, left: start.left + current.center.x - center.x, top: start.top + current.center.y - center.y },
+                current.center, distance ? current.distance / distance : 1);
+        });
     });
     const release = (event: PointerEvent) => {
+        cancelMoveFrame();
         pointers.delete(event.pointerId);
         if (pointers.size) initialize();
     };
@@ -153,6 +184,7 @@ export function open(target: HTMLImageElement) {
     });
 
     const cleanup = () => {
+        cancelMoveFrame();
         dialog.close();
         dialog.remove();
         dismiss = undefined;
@@ -160,7 +192,10 @@ export function open(target: HTMLImageElement) {
     dismiss = cleanup;
     const hide = () => {
         if (dialog.classList.contains("is-closing")) return;
+        cancelMoveFrame();
         const from = currentKeyframe();
+        image.style.transform = "";
+        image.style.clipPath = "";
         animation.cancel();
         dialog.classList.add("is-closing");
         pointers.clear();

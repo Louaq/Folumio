@@ -35,21 +35,6 @@ export function buildHeadingTree(flatHeadings: Array<{ id: string; text: string;
   return tree;
 }
 
-/** Find a heading by ID anywhere in the tree */
-export function findHeadingById(headings: Heading[], id: string): Heading | null {
-  for (const heading of headings) {
-    if (heading.id === id) return heading;
-    const found = findHeadingById(heading.children, id);
-    if (found) return found;
-  }
-  return null;
-}
-
-/** Every heading in document order */
-export function flattenHeadings(headings: Heading[]): Heading[] {
-  return headings.flatMap((heading) => [heading, ...flattenHeadings(heading.children)]);
-}
-
 const clamp01 = (value: number) => Math.min(Math.max(value, 0), 1);
 
 /**

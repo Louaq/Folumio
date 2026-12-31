@@ -39,6 +39,13 @@ export async function initPageFeatures(): Promise<void> {
 		tasks.push(import("./post/rendering").then(({ initPostRendering }) => {
 			if (post.isConnected) initPostRendering(post);
 		}));
+		const tocNav = document.querySelector<HTMLElement>("#post-toc .toc-tree");
+		const article = post.querySelector<HTMLElement>("article");
+		if (tocNav && article) {
+			tasks.push(import("./post/toc-init").then(({ initPostToc }) => {
+				if (tocNav.isConnected && article.isConnected) initPostToc(tocNav, article);
+			}));
+		}
 	}
 
 	await Promise.all(tasks);

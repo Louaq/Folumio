@@ -14,3 +14,48 @@ const { title, icon, headingId } = Astro.props;
 	<h1 id={headingId} class="section-title">{title}</h1>
 	<Icon name={icon} class="page-heading-mark" aria-hidden="true" />
 </header>
+
+<style is:global>
+	.section-title {
+		font-size: 2.85rem;
+		line-height: 1.1;
+		font-weight: 800;
+		color: var(--content-meta);
+		opacity: .65;
+		mask-image: linear-gradient(black 45%, transparent);
+	}
+
+	.page-heading {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-block: .5rem 1rem;
+		overflow: hidden;
+	}
+
+	.page-heading-mark {
+		flex-shrink: 0;
+		width: 3.75rem;
+		height: 3.75rem;
+		color: var(--primary);
+		opacity: .26;
+		transform: rotate(-8deg);
+		mask-image: linear-gradient(black 45%, transparent);
+		pointer-events: none;
+		user-select: none;
+	}
+
+	@media (max-width: 639px) {
+		.section-title {
+			margin-bottom: .2rem;
+			font-size: 2.65rem;
+		}
+
+		.page-heading-mark {
+			width: 3rem;
+			height: 3rem;
+		}
+	}
+</style>
