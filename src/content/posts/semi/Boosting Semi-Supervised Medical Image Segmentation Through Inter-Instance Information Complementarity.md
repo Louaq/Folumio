@@ -5,6 +5,7 @@ expires: 2026-05-31 23:59:59
 description: "专家标注数据的获取仍然是医学图像分割的关键瓶颈"
 category: 半监督医学图像分割
 tags: [TNNLS]
+image: /assets/covers/response.webp
 ---
 
 

@@ -5,6 +5,7 @@ updated: 2026-08-21 23:59:59
 description: "催稿信"
 category: 投稿
 tags: [TMI]
+image: /assets/covers/video-test.webp
 ---
 
 ## 催稿信模板-主题：
