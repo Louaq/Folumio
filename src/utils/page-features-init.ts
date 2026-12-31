@@ -25,17 +25,6 @@ export async function initPageFeatures(): Promise<void> {
 
 	const post = document.getElementById("post-container");
 	if (post) {
-		if (post.dataset.pdf === "true") {
-			for (const iframe of post.querySelectorAll<HTMLIFrameElement>("iframe.pdf-embed-viewer[data-pdf-viewer-src]")) {
-				const viewerSrc = iframe.dataset.pdfViewerSrc!;
-				if (iframe.getAttribute("src") !== viewerSrc) iframe.src = viewerSrc;
-			}
-		}
-		if (post.dataset.video === "true") {
-			tasks.push(import("./post/video-embed-init").then(({ initVideoEmbeds }) => {
-				if (post.isConnected) return initVideoEmbeds(post);
-			}));
-		}
 		tasks.push(import("./post/rendering").then(({ initPostRendering }) => {
 			if (post.isConnected) initPostRendering(post);
 		}));

@@ -12,8 +12,6 @@ import PostMetadata from "@/components/layout/PostMeta.astro";
 import { profileConfig } from "@/config/navBarConfig";
 import { siteConfig } from "@/config/siteConfig";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
-import pdfEmbedStyles from "@/styles/pdf-embed.css?raw";
-import videoEmbedStyles from "@/styles/video-embed.css?raw";
 
 export async function getStaticPaths() {
 	const blogEntries = await getSortedPosts();
@@ -77,8 +75,6 @@ const jsonLd = {
 >
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    {entry.data.pdf && <style is:inline data-swup-optional set:html={pdfEmbedStyles} />}
-    {entry.data.video && <style is:inline data-swup-optional set:html={videoEmbedStyles} />}
   </Fragment>
   <div slot="banner-metadata" class="banner-post-information">
     <PostMetadata
@@ -94,8 +90,6 @@ const jsonLd = {
   <div class="flex flex-col gap-4 w-full min-w-0 relative">
     <div
       id="post-container"
-      data-pdf={entry.data.pdf ? "true" : undefined}
-      data-video={entry.data.video ? "true" : undefined}
       class="overflow-hidden z-10 relative w-full pb-6"
     >
 

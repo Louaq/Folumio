@@ -30,8 +30,6 @@
     "@swup/astro": "^1.8.0",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
-    "@videojs/hlsjs-video": "10.10.0",
-    "@videojs/html": "10.10.0",
     "astro": "7.5.4",
     "astro-expressive-code": "^0.44.4",
     "astro-icon": "^1.2.0",

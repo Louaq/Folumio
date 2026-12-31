@@ -51,13 +51,6 @@ export function parseDirectiveNode() {
 				node.type === "textDirective"
 			) {
 				const name = node.name ? node.name.toLowerCase() : "";
-				if (
-					(name === "pdf" || name === "video") &&
-					file.data.astro.frontmatter[name] !== true
-				) {
-					parent.children.splice(index, 1);
-					return [SKIP, index];
-				}
 
 				if (node.type === "containerDirective" && name === "code-tabs") {
 					const tabs = [];

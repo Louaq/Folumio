@@ -30,8 +30,6 @@ const postsCollection = defineCollection({
 		licenseName: z.string().optional().default(""),
 		licenseUrl: z.string().optional().default(""),
 		comment: z.boolean().optional().default(true),
-		pdf: z.boolean().optional().default(false),
-		video: z.boolean().optional().default(false),
 	}),
 });
 
