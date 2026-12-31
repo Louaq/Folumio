@@ -4,6 +4,7 @@ published: 2026-12-29 17:22:00
 description: "梳理 5 本适合人工智能、计算机与医工交叉方向投稿的 SCI 期刊详情、分区指标、收稿范围与选刊建议。"
 category: 投稿
 tags: [计算机, 期刊, 人工智能, 生物医学工程]
+pinned: true
 image: /assets/covers/manuscript-status.webp
 ---
 
