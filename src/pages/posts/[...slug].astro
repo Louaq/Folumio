@@ -98,20 +98,20 @@ const jsonLd = {
       {shouldShowOutdatedNotice && (
         <div class="mb-6 onload-animation">
           <div
-            class="post-outdated-notice relative grid w-full items-stretch overflow-hidden rounded-lg bg-(--btn-plain-bg-hover) px-3.5 py-2 sm:px-4 sm:py-2.5"
+            class="post-outdated-notice relative grid w-full items-stretch overflow-hidden rounded-lg bg-[#ffefd8] dark:bg-amber-500/15 px-3.5 py-2 sm:px-4 sm:py-2.5"
             role="note"
           >
             <div class="flex w-full items-center gap-2.5">
-              <span class="shrink-0 font-bold text-(--primary) text-[14.5px] sm:text-[15px]">
+              <span class="shrink-0 font-bold text-[#f08200] dark:text-[#ffa940] text-[14.5px] sm:text-[15px]">
                 {i18n(I18nKey.lastModifiedNoticeTitle)}
               </span>
               <span
-                class="shrink-0 text-neutral-300 dark:text-neutral-600"
+                class="shrink-0 text-[#f08200]/35 dark:text-[#ffa940]/35"
                 aria-hidden="true"
               >
                 |
               </span>
-              <span class="min-w-0 flex-1 dark:text-neutral-400 text-[14px] sm:text-[14.5px]">
+              <span class="min-w-0 flex-1 text-[#e67700] dark:text-[#ffc078] text-[14px] sm:text-[14.5px]">
                 {staleNoticeBody}
               </span>
             </div>
