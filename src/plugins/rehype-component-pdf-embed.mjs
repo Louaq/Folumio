@@ -26,7 +26,20 @@ export function PdfEmbedComponent(properties, children) {
 			? properties.height.trim()
 			: undefined;
 
-	const viewerSrc = `/pdfjs/web/viewer.html?file=${encodeURIComponent(rawSrc)}#zoom=page-width`;
+	const copyable =
+		typeof properties.copyable === "string" ? properties.copyable.trim() : undefined;
+
+	const previewUrl = new URL(rawSrc);
+	if (!previewUrl.searchParams.has("ci-process")) {
+		previewUrl.searchParams.set("ci-process", "doc-preview");
+	}
+	if (!previewUrl.searchParams.has("dstType")) {
+		previewUrl.searchParams.set("dstType", "html");
+	}
+	if (copyable === "0" || copyable === "1") {
+		previewUrl.searchParams.set("copyable", copyable);
+	}
+	const viewerSrc = previewUrl.toString();
 
 	return h(
 		"div",

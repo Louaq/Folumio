@@ -1,5 +1,5 @@
 @layer base {
-/* PDF 内嵌：pdf.js 自带 viewer（含工具栏），iframe 自托管于 /pdfjs/web/viewer.html */
+/* PDF 内嵌：腾讯云 COS 数据万象文档 HTML 预览 */
 .custom-md .pdf-embed {
   display: block;
   width: 100%;

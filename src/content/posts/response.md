@@ -12,4 +12,4 @@ pdf: true
 
 ## point-to-point response
 <!-- 预览PDF -->
-::pdf{src="https://1816472581.cdn.123clouddisk.com/1816472581/video/reviewer_response_template.pdf" title="CCF 2026 推荐目录"}
+::pdf{src="https://louaq-1304954362.cos.ap-guangzhou.myqcloud.com/reviewer_response_template.pdf" title="CCF 2026 推荐目录"}

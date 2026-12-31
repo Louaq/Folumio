@@ -83,7 +83,6 @@ pnpm preview   # 本地预览构建产物
 | `pnpm format` | 使用 Biome 格式化代码 |
 | `pnpm lint` | 使用 Biome 检查并修复代码 |
 | `pnpm new-post -- <文件名>` | 在 `src/content/posts/` 创建带 front-matter 的新文章 |
-| `pnpm prune-pdfjs` | 裁剪 `public/pdfjs/` 中用不到的 pdf.js 资源（升级 pdf.js 后重跑） |
 
 ## 写文章
 
