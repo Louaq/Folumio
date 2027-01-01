@@ -41,9 +41,11 @@ const { Content, headings } = await render(entry);
 const lastModified = new Date(entry.data.updated || entry.data.published);
 const daysDiff = Math.floor((Date.now() - lastModified.getTime()) / 86400000);
 const outdatedThreshold = siteConfig.outdatedThreshold ?? 1;
-const shouldShowOutdatedNotice =
-	siteConfig.showLastModified && daysDiff >= outdatedThreshold;
-const staleNoticeBody = i18n(I18nKey.lastModifiedDaysAgo).replace("{days}", daysDiff.toString()) + i18n(I18nKey.lastModifiedOutdated);
+const shouldShowOutdatedNotice = daysDiff >= outdatedThreshold;
+const [staleNoticePrefix, staleNoticeSuffix = ""] = i18n(
+	I18nKey.lastModifiedDaysAgo,
+).split("{days}");
+const staleNoticeTail = staleNoticeSuffix + i18n(I18nKey.lastModifiedOutdated);
 
 const jsonLd = {
 	"@context": "https://schema.org",
@@ -95,8 +97,13 @@ const jsonLd = {
 
 
 
-      {shouldShowOutdatedNotice && (
-        <div class="mb-6 onload-animation">
+      {siteConfig.showLastModified && (
+        <div
+          class="mb-6 onload-animation"
+          hidden={!shouldShowOutdatedNotice}
+          data-last-modified={lastModified.getTime()}
+          data-outdated-threshold={outdatedThreshold}
+        >
           <div
             class="post-outdated-notice relative grid w-full items-stretch overflow-hidden rounded-lg bg-[#ffefd8] dark:bg-amber-500/15 px-3.5 py-2 sm:px-4 sm:py-2.5"
             role="note"
@@ -112,7 +119,7 @@ const jsonLd = {
                 |
               </span>
               <span class="min-w-0 flex-1 text-[#e67700] dark:text-[#ffc078] text-[14px] sm:text-[14.5px]">
-                {staleNoticeBody}
+                {staleNoticePrefix}<span data-outdated-days>{daysDiff}</span>{staleNoticeTail}
               </span>
             </div>
           </div>

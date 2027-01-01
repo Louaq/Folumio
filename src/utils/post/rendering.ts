@@ -43,7 +43,21 @@ export function warmBlocksBeforeElement(target: Element): () => void {
 	};
 }
 
+function updateOutdatedNotice(post: HTMLElement): void {
+	const notice = post.querySelector<HTMLElement>("[data-last-modified]");
+	if (!notice) return;
+
+	const lastModified = Number(notice.dataset.lastModified);
+	const threshold = Number(notice.dataset.outdatedThreshold);
+	const days = Math.floor((Date.now() - lastModified) / 86400000);
+
+	notice.hidden = days < threshold;
+	const daysEl = notice.querySelector<HTMLElement>("[data-outdated-days]");
+	if (daysEl) daysEl.textContent = String(days);
+}
+
 export function initPostRendering(post: HTMLElement): void {
+	updateOutdatedNotice(post);
 	for (const img of post.querySelectorAll<HTMLImageElement>(".custom-md img.markdown-img")) {
 		track(img);
 	}
