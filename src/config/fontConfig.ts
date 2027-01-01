@@ -3,8 +3,11 @@ export const fontConfig = {
 	// 是否预加载代码字体（正文字体已切片，整包预加载无意义，见 body）
 	preload: false,
 	body: {
-		family: "Folumio Round",
-		css: "/font/chill-round/result.css",
+		family: "寒蝉全圆体",
+		css: [
+			"https://fontsapi.zeoseven.com/3/main/result.css",
+			"https://fontsapi.zeoseven.com/3/bold/result.css",
+		],
 	},
 
 	// 代码字体（通过 Astro Font API 自托管 + 子集化）

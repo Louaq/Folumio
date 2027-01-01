@@ -4,8 +4,16 @@ import { siteConfig } from "@/config";
 
 const { font: fontConfig } = siteConfig;
 
-// 正文字体（本地托管，按 unicode-range 加载切片）
+// 正文字体（按 unicode-range 加载切片）
 const body = fontConfig.body;
+const bodyCssList = Array.isArray(body.css) ? body.css : body.css ? [body.css] : [];
+const bodyFontOrigins = [
+	...new Set(
+		bodyCssList
+			.filter((href) => /^https?:\/\//.test(href))
+			.map((href) => new URL(href).origin),
+	),
+];
 
 const bodyFamilyCss = `"${body.family}"`;
 const bodyFallbackFamilyCss = `"${body.family} Fallback"`;
@@ -30,19 +38,26 @@ const codeCssVariable = fontConfig.code
 )}
 
 {/* Regular / Bold 切片共用字体族，preload 提前拉取样式表 + 异步生效避免阻塞 FCP，浏览器按字重和页面用字加载。 */}
-{fontConfig.enable && body.css && (
+{fontConfig.enable && bodyCssList.length > 0 && (
 	<>
-		<link rel="preload" as="style" href={body.css} />
-		<link
-			id="body-font-css"
-			rel="stylesheet"
-			href={body.css}
-			media="print"
-			onload="this.media='all'"
-		/>
-		<noscript>
-			<link rel="stylesheet" href={body.css} />
-		</noscript>
+		{bodyFontOrigins.map((origin) => (
+			<link rel="preconnect" href={origin} crossorigin />
+		))}
+		{bodyCssList.map((href) => (
+			<>
+				<link rel="preload" as="style" href={href} />
+				<link
+					data-body-font-css
+					rel="stylesheet"
+					href={href}
+					media="print"
+					onload="this.media='all'"
+				/>
+				<noscript>
+					<link rel="stylesheet" href={href} />
+				</noscript>
+			</>
+		))}
 	</>
 )}
 

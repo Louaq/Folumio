@@ -153,9 +153,9 @@ export type AnnouncementConfig = {
 export type BodyFont = {
 	family: string; // CSS font-family 名称
 	/**
-	 * 字体样式表路径，包含 @font-face、unicode-range 与 font-display。
+	 * 字体样式表路径（单个或多个字重），包含 @font-face、unicode-range 与 font-display。
 	 */
-	css: string;
+	css: string | string[];
 };
 
 // 代码字体（通过 Astro Font API / fontsource provider 自托管 + 子集化）

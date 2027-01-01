@@ -4,7 +4,7 @@ import LeftSideBar from "@components/layout/LeftSideBar.astro";
 import Navbar from "@components/layout/Navbar.astro";
 import HeaderYiyan from "@components/layout/HeaderYiyan.astro";
 import type { MarkdownHeading } from "astro";
-import { isHomePage, url } from "@/utils/navigation";
+import { isHomePage } from "@/utils/navigation";
 import Layout from "./Layout.astro";
 
 interface Props {
@@ -47,6 +47,8 @@ const renderedPostContent = isPostPageCheck
 const hasKatex =
 	isPostPageCheck &&
 	/<span\b[^>]*\sclass="(?:[^"]*\s)?katex(?:\s[^"]*)?"/.test(renderedPostContent);
+const katexCssUrl =
+	"https://s4.zstatic.net/npm/katex@0.19.4/dist/katex.min.css";
 
 ---
 
@@ -98,7 +100,12 @@ const hasKatex =
       }
     </style>
     {ecStylesheets.map((href) => <link rel="stylesheet" href={href} />)}
-    {hasKatex && <link id="katex-css" rel="stylesheet" href={url("/katex/katex.min.css")} />}
+    {hasKatex && (
+      <>
+        <link rel="preconnect" href="https://s4.zstatic.net" crossorigin />
+        <link id="katex-css" rel="stylesheet" href={katexCssUrl} />
+      </>
+    )}
     <slot name="head" />
 </Fragment>
 <div id="top-row" class="z-50 pointer-events-none fixed top-0 left-0 right-0 transition-[opacity,transform] duration-700">

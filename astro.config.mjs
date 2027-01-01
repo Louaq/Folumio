@@ -109,7 +109,7 @@ export default defineConfig({
 			updateHead: {
 				awaitAssets: true,
 				// Keep client-injected styles that are absent from fetched page HTML.
-				persistTags: "#body-font-css, #katex-css, #image-lightbox-css, #search-modal-css, #twikoo-css, #twikoo-script, style[data-twikoo], style[data-vite-dev-id]",
+				persistTags: "link[data-body-font-css], #katex-css, #image-lightbox-css, #search-modal-css, #twikoo-css, #twikoo-script, style[data-twikoo], style[data-vite-dev-id]",
 			},
 			updateBodyClass: false,
 			globalInstance: true,
