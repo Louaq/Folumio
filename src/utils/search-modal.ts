@@ -22,7 +22,7 @@ interface SearchHit {
 }
 
 const MEILISEARCH_HOST =
-	import.meta.env.PUBLIC_MEILISEARCH_HOST || "https://search.louaq.com";
+	import.meta.env.PUBLIC_MEILISEARCH_HOST || "https://search.louaq.io";
 const MEILISEARCH_SEARCH_KEY = import.meta.env.PUBLIC_MEILISEARCH_SEARCH_KEY;
 const MEILISEARCH_INDEX_NAME =
 	import.meta.env.PUBLIC_MEILISEARCH_INDEX_NAME || "blog";

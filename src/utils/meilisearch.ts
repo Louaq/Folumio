@@ -142,7 +142,7 @@ export default function meilisearch(): AstroIntegration {
 				const MEILISEARCH_HOST =
 					process.env.MEILISEARCH_HOST ||
 					process.env.PUBLIC_MEILISEARCH_HOST ||
-					"https://search.louaq.com";
+					"https://search.louaq.io";
 				const MEILISEARCH_ADMIN_KEY = process.env.MEILISEARCH_ADMIN_KEY;
 				const MEILISEARCH_INDEX_NAME =
 					process.env.MEILISEARCH_INDEX_NAME || "blog";
